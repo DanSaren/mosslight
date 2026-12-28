@@ -6,12 +6,14 @@ build() {
   local name=$1 pkgs=$2 dir=$3 now; shift 3
   now=$( { cat "$ROOT/$dir"/*; for p in $pkgs; do pacman -Q "$p"; done; } 2> /dev/null | sha256sum)
   if [ "$(cat "$native/.$name" 2> /dev/null)" = "$now" ] && [ -x "$native/$name" ]; then say "$name is up to date."; return; fi
-  say "Building $name..."
-  if "$@" > "$native/$name.log" 2>&1; then echo "$now" > "$native/.$name"; say "$name is built."; return; fi
+  say "Building $name... (this can take a minute)"
+  if "$@" 3>&1 > "$native/$name.log" 2>&1; then echo "$now" > "$native/.$name"; say "$name is built."; return; fi
   tail -5 "$native/$name.log" | sed 's/^/      /' >&2; bad=1; return 1
 }
+# what is used instead: the one built before, while it still runs, or else the stock one
+kept() { "$native/$1" --version > /dev/null 2>&1 && echo "The one you had keeps working." || echo "The stock one is used, $2."; }
 build scene "gcc" render make -B -C "$ROOT/render" || warn "The helpers did not build. Mosslight works without them, with a slower monitor. Log: $native/scene.log"
 wlroots=$(pacman -Qq | grep '^wlroots')
-build labwc "labwc $wlroots" compositor "$ROOT/compositor/build.sh" || warn "Our own window manager did not build. The stock one is used, without window effects. Log: $native/labwc.log"
-build foot "foot fcft" terminal "$ROOT/terminal/build.sh" || warn "Our own terminal did not build. The stock one is used, without a scroll bar. Log: $native/foot.log"
+build labwc "labwc $wlroots" compositor "$ROOT/compositor/build.sh" || warn "Our own window manager did not build. $(kept labwc "without window effects") Log: $native/labwc.log"
+build foot "foot fcft" terminal "$ROOT/terminal/build.sh" || warn "Our own terminal did not build. $(kept foot "without a scroll bar") Log: $native/foot.log"
 exit 0

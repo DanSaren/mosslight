@@ -74,4 +74,4 @@ After a labwc or wlroots update, run `mosslight-update` to get the window effect
 ## License
 Mosslight is free software under the [GPL-2.0](LICENSE). You may use, change and share it; versions you hand on stay under the same license, with their source.
 
-`compositor/` changes [labwc](https://github.com/labwc/labwc) (GPL-2.0), and `terminal/` changes [foot](https://codeberg.org/dnkl/foot) (MIT); both are fetched from their own projects while installing. The font Cinzel is by Natanael Gama, under the Open Font License in `fonts/`. All places, characters, items, cursors, tunes and sounds are original and made by the code here.
+`compositor/` changes [labwc](https://github.com/labwc/labwc) (GPL-2.0), and `terminal/` changes [foot](https://codeberg.org/dnkl/foot) (MIT). The source of foot comes along unchanged in `terminal/`, with its license inside; that of labwc is fetched while installing. The font Cinzel is by Natanael Gama, under the Open Font License in `fonts/`. All places, characters, items, cursors, tunes and sounds are original and made by the code here.
