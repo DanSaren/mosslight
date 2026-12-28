@@ -12,7 +12,9 @@ for f in $scripts; do
     '#!'*python3*) python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$f" || no "$f" ;;
   esac
   case "$f" in *.json) python3 -c 'import json, sys; json.load(open(sys.argv[1]))' "$f" 2> /dev/null || no "$f is not valid JSON" ;; esac
-  case "$f" in bin/mosslight*|*.sh|login/start) [ -x "$f" ] || [ "$f" = install/lib.sh ] || [[ $f == install/steps/* ]] || no "$f cannot be run (chmod +x)" ;; esac
+  case "$f" in bin/mosslight*|*.sh|login/start) [ -x "$f" ] || [ "$f" = install/lib.sh ] || [[ $f == install/steps/* || $f == terminal/prompts/* ]] || no "$f cannot be run (chmod +x)" ;; esac
+  # read by the shell of the terminal, not run
+  case "$f" in terminal/prompts/*.sh|bin/termrc) bash -n "$f" || no "$f" ;; esac
 done
 if command -v shellcheck > /dev/null; then shellcheck -S error "${sh[@]}" install/lib.sh || no "shellcheck"; fi
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
