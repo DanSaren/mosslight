@@ -9,7 +9,8 @@ permissions: { contents: read }
 jobs:
   install:
     runs-on: ubuntu-latest
-    container: { image: "archlinux:latest" }
+    # SYS_NICE: Arch gives labwc that privilege, and a container without it may not even start it
+    container: { image: "archlinux:latest", options: "--cap-add SYS_NICE" }
     timeout-minutes: 40
     steps:
       - name: A user, as on a new computer
