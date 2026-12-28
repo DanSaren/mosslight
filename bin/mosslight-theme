@@ -87,11 +87,11 @@ tb = bg if st.get('termBgMode') == 'match' else st['termBg'] if st.get('termBgMo
 tf = st['termFg'] if ok(st.get('termFg')) else text
 rgb = lambda x: ';'.join(str(int(x[i:i + 2], 16)) for i in (1, 3, 5))
 safe = lambda x: re.sub(r'["$`\\\x00-\x1f]', '', str(x))   # the file is read by bash
-place = next((w['name'] for w in idx.get('worlds', []) if w['id'] == world), world.title())
+spot = next((w for w in idx.get('worlds', []) if w['id'] == world), {}); place = spot.get('name', world.title()); tags = ' '.join(t for t in spot.get('tags', []) if isinstance(t, str))
 try: school = next((s['color'] for s in json.load(open(os.path.dirname(os.path.dirname(os.path.realpath(__file__))) + '/shell/core/schools.json')) if s['id'] == magic and ok(s.get('color'))), '#b98cff')
 except (OSError, ValueError): school = '#b98cff'
 word = lambda k, v: st[k] if isinstance(st.get(k), str) and re.fullmatch(r'[\w-]+', st[k]) else v
-put(d + '/term.env', ''.join(f'ML_{k}="{v}"\n' for k, v in (('BG', rgb(tb)), ('SPELL', rgb(school)), ('NAME', safe(place)), ('WELCOME', word('termWelcome', 'scene')), ('FACE', word('termFace', 'traveller')), ('CALL', int(st.get('termCall', True) is not False)), ('TALES', int(st.get('termTales', True) is not False)), ('A', rgb(accent)), ('B', rgb(accent2)), ('E', rgb(edge)), ('D', rgb(dim)), ('T', rgb(tf)), ('R', rgb(danger)), ('WORLD', world), ('STYLE', skin.get('scene', 'rendered')), ('GREET', int(st.get('termGreeting', True) is not False)), ('PROMPT', int(st.get('termPrompt', True) is not False)), ('SKY', st.get('skyTime', 'auto') if str(st.get('skyTime', 'auto')).isalpha() else 'auto'))))
+put(d + '/term.env', ''.join(f'ML_{k}="{v}"\n' for k, v in (('BG', rgb(tb)), ('SPELL', rgb(school)), ('NAME', safe(place)), ('PLACE', safe(spot.get('dir', ''))), ('TAGS', safe(tags)), ('WELCOME', word('termWelcome', 'scene')), ('FACE', word('termFace', 'traveller')), ('CALL', int(st.get('termCall', True) is not False)), ('TALES', int(st.get('termTales', True) is not False)), ('A', rgb(accent)), ('B', rgb(accent2)), ('E', rgb(edge)), ('D', rgb(dim)), ('T', rgb(tf)), ('R', rgb(danger)), ('WORLD', world), ('STYLE', skin.get('scene', 'rendered')), ('GREET', int(st.get('termGreeting', True) is not False)), ('PROMPT', int(st.get('termPrompt', True) is not False)), ('SKY', st.get('skyTime', 'auto') if str(st.get('skyTime', 'auto')).isalpha() else 'auto'))))
 put(d + '/foot.ini', f'''# Generated from the Mosslight palette. Put your own settings in foot-user.ini.
 font=Adwaita Mono:size={n('termFont', 11, 6, 32)}
 pad=14x12

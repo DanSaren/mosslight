@@ -124,7 +124,7 @@
      "k": "parallax",
      "b": 1,
      "t": "Depth",
-     "h": "The scene shifts gently as you move the mouse"
+     "h": "The picture shifts gently as you move the mouse. Costs more on a computer without a graphics card"
     },
     {
      "k": "clickSparks",
@@ -137,45 +137,6 @@
      "b": 1,
      "t": "Glint hunt",
      "h": "Now and then a glint appears. Click it to collect it."
-    },
-    {
-     "k": "nightTint",
-     "b": 1,
-     "t": "Dim pixel worlds at night",
-     "g": "Night in the pixel worlds"
-    },
-    {
-     "k": "nightFrom",
-     "n": [
-      0,
-      23,
-      1,
-      ":00"
-     ],
-     "t": "Night starts",
-     "if": "nightTint"
-    },
-    {
-     "k": "nightTo",
-     "n": [
-      0,
-      23,
-      1,
-      ":00"
-     ],
-     "t": "Night ends",
-     "if": "nightTint"
-    },
-    {
-     "k": "nightStrength",
-     "n": [
-      5,
-      70,
-      5,
-      "%"
-     ],
-     "t": "Darkness",
-     "if": "nightTint"
     }
    ]
   },
@@ -957,7 +918,8 @@
     {
      "k": "animate",
      "b": 1,
-     "t": "Animate the background"
+     "t": "Animate the background",
+     "h": "Drifting leaves, breathing lanterns and companions"
     },
     {
      "k": "density",
@@ -967,8 +929,9 @@
       0.1,
       "x"
      ],
-     "t": "Particles",
-     "words": "snow rain fireflies"
+     "t": "What drifts by",
+     "words": "snow rain fireflies",
+     "h": "Leaves, fireflies, snow. The painting stays the main thing"
     }
    ]
   },

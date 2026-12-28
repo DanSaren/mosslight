@@ -70,9 +70,7 @@ ShellRoot { id: g
             onBackingWindowVisibleChanged: if (backingWindowVisible && main) up.running = true
 
             // ---- the world
-            Loader { id: sc; anchors.fill: parent; sourceComponent: Theme.scene === "pixel" ? px : painted }
-            Component { id: px; PixelWorld { custom: Config.s.wallpaper !== ""; covered: App.away } }
-            Component { id: painted; Scenery { forged: Theme.scene === "rendered"; custom: Config.s.wallpaper !== ""; covered: App.away; mx: hov.hovered ? hov.point.position.x / Math.max(1, win.width) - .5 : mx; my: hov.hovered ? hov.point.position.y / Math.max(1, win.height) - .5 : my } }
+            Scenery { id: sc; anchors.fill: parent; custom: Config.s.wallpaper !== ""; covered: App.away; mx: hov.hovered ? hov.point.position.x / Math.max(1, win.width) - .5 : mx; my: hov.hovered ? hov.point.position.y / Math.max(1, win.height) - .5 : my }
             Image { anchors.fill: parent; visible: Config.s.wallpaper !== ""; source: visible ? App.fileUrl(Config.s.wallpaper) : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: win.width }
             HoverHandler { id: hov }
             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: "#b00a0818" } GradientStop { position: .3; color: "#300a0818" } GradientStop { position: .7; color: "#300a0818" } GradientStop { position: 1; color: "#a00a0818" } } }

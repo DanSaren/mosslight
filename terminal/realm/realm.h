@@ -71,7 +71,8 @@ rgb mix(rgb a, rgb b, float t);
 rgb scale(rgb c, float r, float g, float b);
 rgb dimmed(rgb c, float f);
 extern struct theme { rgb accent, accent2, edge, dim, text, danger, bg, spell; } th;
-extern char world_id[48], world_name[96], sky_time[12];
+extern char world_name[96], sky_time[12]; /* where we are; bin/mosslight-theme tells us in term.env */
+bool world_is(const char *tags);      /* whether it is a place like that: "cave cold" is either */
 extern const rgb rarity[6];           /* poor, common, uncommon, rare, epic, legendary */
 extern const char *const rarity_name[6];
 
@@ -79,7 +80,8 @@ extern const char *const rarity_name[6];
 typedef struct { uint32_t ch; rgb col; uint8_t kind; } Dot; /* kind: 0 lit by its surroundings, 1 gives light */
 typedef struct { char name[32]; int w, h; Dot *d; } Art;
 typedef struct { char *head; Art *art; int n; } Book;
-Book *book(const char *path);         /* "worlds/forest"; NULL if there is none */
+Book *book(const char *path);         /* "things/fish"; NULL if there is none */
+Book *world_letters(void);            /* what stands in this world, or in any place when it has no drawings */
 const char *head(Book *b, const char *key, const char *otherwise);
 Art *pose(Book *b, const char *name); /* NULL if there is none */
 void stamp(Art *a, int x, int y, bool flip, float light);
@@ -116,7 +118,7 @@ typedef struct {
 	Dot *base; rgb *behind; float *light; Lamp lamp[64]; Mote mote[90]; char air[16]; int mark_x, mark_w;
 	Guest guest[8]; int guests;           /* who comes and goes: set these before each world_draw() */
 } World;
-World *world_make(const char *id, int w, int h, int ground, unsigned seed);
+World *world_make(int w, int h, int ground, unsigned seed);
 void world_draw(World *o, double t, float lit); /* lit: 0 dark .. 1 as it is */
 void world_step(World *o, float dt);
 extern int world_clearing;            /* set before world_make(): so much room left and right of the middle */

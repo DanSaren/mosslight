@@ -1,0 +1,41 @@
+# What a world without letters.txt looks like: a road between hills, in the colours of the style.
+# 1: #ffcf6a glow
+# ink: D
+# paint: |=E /=E \=E _=E o=1
+# far: #3a4048 #24282e
+# far-high: .7
+# ground: .,'"`,;'
+# soil: #6a7060 #16181a
+# air: dust
+--- landmark gate
+   _.-"""-._        ¦   sssssssss
+  /  _____  \       ¦  s  sssss  s
+ |  /  .  \  |      ¦  s s  1  s s
+ | |  (o)  | |      ¦  s s 1A1 s s
+ | |       | |      ¦  s s     s s
+_|_|_______|_|_     ¦ ssssssssssssss
+--- landmark tower
+    |>       ¦     mR
+   _|_       ¦    mmm
+  /___\      ¦   zzzzz
+  |[o]|      ¦   s111s
+  |   |      ¦   s   s
+  |[o]|      ¦   s111s
+ _|___|_     ¦  sssssss
+--- stone
+ .--.   ¦  sss
+(____)  ¦ ssssss
+--- sign
+ .____>  ¦ nnnnnn
+   |     ¦   m
+   |     ¦   m
+--- lamp
+ ,=.  ¦ mmm
+ [o]  ¦ m1m
+  |   ¦  m
+ _|_  ¦ mmm
+--- grass
+\|/,  ¦ BBBB
+--- bush
+ .~~.   ¦  BBBB
+(_~_~)  ¦ BBBBBB

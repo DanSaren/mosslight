@@ -20,7 +20,7 @@ Scope {
     Helper { want: Config.ready && Config.s.clipHistory; cmd: ["wl-paste", "--type", "image", "--watch", "cliphist", "-max-items", String(Config.s.clipMax), "store"] }
     Helper { want: Config.ready && Config.s.hostClipboard && virt.vbox; cmd: ["VBoxClient", "--clipboard", "--foreground"] }
     readonly property string snd: Quickshell.shellDir + "/../sounds/"
-    Track { want: Config.ready && Config.s.ambience; level: Config.s.ambienceVolume; name: "mosslight-ambience"; file: r.snd + "amb-" + (App.weather === "rain" ? "rain" : (Theme.worldNow.ambience || Theme.world)) + ".wav" }
+    Track { want: Config.ready && Config.s.ambience && file !== ""; level: Config.s.ambienceVolume; name: "mosslight-ambience"; file: App.weather === "rain" ? r.snd + "amb-rain.wav" : Theme.worldNow.ambience || "" }
     readonly property var songs: Registry.music
     property int first: Math.floor(Math.random() * 1000)
     Track { id: band; want: Config.ready && Config.s.melody; level: Config.s.melodyVolume; name: "mosslight-music"; gap: 9000; file: r.songs.length ? r.songs[(r.first + turn) % r.songs.length] : "" }

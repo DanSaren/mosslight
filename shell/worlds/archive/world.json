@@ -1,0 +1,31 @@
+{
+  "name": "The Candle Archive",
+  "blurb": "Every book here has read you, too",
+  "order": 13,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "page",
+    "day": "page"
+  },
+  "hours": [
+    20,
+    21
+  ],
+  "tags": [
+    "ghost",
+    "machine",
+    "books"
+  ],
+  "palette": {
+    "bg": "#160f12",
+    "panel": "#231819",
+    "raised": "#3a2723",
+    "edge": "#a87a45",
+    "text": "#f7ead0",
+    "dim": "#bfa685",
+    "accent": "#f0b65a",
+    "accent2": "#8fa8ff",
+    "danger": "#e35d55"
+  }
+}

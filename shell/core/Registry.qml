@@ -17,6 +17,8 @@ Singleton {
     function ofKind(k) { return modules.filter(m => m.kind === k) }
     function url(m, file) { return "file://" + m.dir + "/" + (file || m.main) }
     function hasIcon(set, name) { return (icons[set] || []).includes(name) }
+    // a world of some kind ("cave", "meadow"...: its "tags"), always the same one; null if there is none
+    function scenery(tag) { var l = worlds.filter(w => (w.tags || []).includes(tag)), n = 0; for (var i = 0; i < tag.length; i++) n += tag.charCodeAt(i); return l.length ? l[n % l.length] : null }
     function rescan() { scan.running = true }
     // for the small edits made while the desktop runs, such as those of the style workshop
     signal refreshed

@@ -6,7 +6,7 @@ root=$(dirname "$(dirname "$(realpath "$0")")"); what=${1:-desktop}; pic=${2:-/t
 [[ $pic == *.jpg ]] && as=(-t jpeg -q 88)
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/mosslight-smoke.XXXXXX"); mkdir -p "$tmp/run" "$tmp/state/looks/$(id -un)" "$tmp/.config/mosslight/labwc" "$tmp/.local/share/icons"; chmod 700 "$tmp/run"
 cp -R ~/.local/share/icons/{Mosslight*,hicolor} "$tmp/.local/share/icons/" 2> /dev/null
-printf '{"style": "%s", "world": "%s", "heroName": "Traveller", "nightTint": false, "welcomed": true}' "${3:-realms}" "${4:-forest}" > "$tmp/.config/mosslight/settings.json"
+printf '{"style": "%s", "world": "%s", "heroName": "Traveller", "welcomed": true}' "${3:-realms}" "${4:-forest}" > "$tmp/.config/mosslight/settings.json"
 clean=(env -i "PATH=$PATH" "USER=$(id -un)" "HOME=$tmp" "XDG_RUNTIME_DIR=$tmp/run" LANG=C.UTF-8 "MOSSLIGHT_LOGIN_STATE=$tmp/state" WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 LIBSEAT_BACKEND=noop MOSSLIGHT_TEST=1)
 draw=(WLR_RENDERER=pixman QT_QUICK_BACKEND=software QT_QPA_PLATFORM=wayland)
 end() { kill -- "-$pid" 2> /dev/null; sleep 1; kill -9 -- "-$pid" 2> /dev/null; rm -rf "$tmp"; }

@@ -11,7 +11,7 @@ static Book *load(void) {
 		if (sscanf(l, "%d | %47[^|] | %f-%f | %119[^|] | %159[^\n]", &f->rare, f->name, &f->from, &f->to, f->about, where) != 6) continue;
 		for (char *s = f->name + strlen(f->name); s > f->name && s[-1] == ' ';) *--s = 0;
 		for (char *s = f->about + strlen(f->about); s > f->about && s[-1] == ' ';) *--s = 0;
-		f->rare = MAX(0, MIN(5, f->rare)); snprintf(f->id, sizeof f->id, "%.23s", b->art[i].name); f->here = strstr(where, "any") || strstr(where, world_id); f->art = &b->art[i]; n++;
+		f->rare = MAX(0, MIN(5, f->rare)); snprintf(f->id, sizeof f->id, "%.23s", b->art[i].name); f->here = strstr(where, "any") || world_is(where); f->art = &b->art[i]; n++;
 	}
 	return b;
 }
@@ -39,7 +39,7 @@ SPELL(fishing, 310, "fishing", "A rod, a lake and no hurry. fishing book shows w
 	for (int k = K_SIZE;; k = key(st == REEL || st == THROW ? 33 : unfocused ? 250 : 80)) {
 		double t = now() - t0; float dt = MIN(.3, t - last); last = t;
 		if (k == K_ESC || k == 'q' || k == K_GONE) break;
-		if (k == K_SIZE || !o) { world_free(o); o = world_make(world_id, W, MAX(5, H * 11 / 20), 1, seed); }
+		if (k == K_SIZE || !o) { world_free(o); o = world_make(W, MAX(5, H * 11 / 20), 1, seed); }
 		bool hit = k == ' ' || k == '\n'; double s = t - since;
 		#define GO(x) (st = (x), since = t, s = 0)
 		int shore = o->h, dock = W - (W >= 60 ? 27 : 14), bx = MAX(4, dock - 10 - (int)((seed + caught * 7) % MAX(1, dock / 3 + 1))), by = shore + MAX(1, (H - shore) / 3), rx = dock + 10, ry = H - 8;

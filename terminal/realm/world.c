@@ -1,5 +1,5 @@
 /*
- * Places made of letters. A file in terminal/art/worlds says what stands there; where the small things stand is
+ * Places made of letters. letters.txt in the folder of a world says what stands there; where the small things stand is
  * different every time. Letters are lit: by the hour of the day, and by whatever in the drawing gives light.
  */
 #include "realm.h"
@@ -38,8 +38,8 @@ static void stand(World *o, Art *a, int x, int y, float far) {
 static void two(const char *s, rgb *a, rgb *b) { *a = ink(s, 0); const char *q = strchr(s, ' '); *b = q ? ink(q, *a) : *a; }
 
 int world_clearing;
-World *world_make(const char *id, int w, int h, int ground, unsigned seed) {
-	char f[80]; snprintf(f, sizeof f, "worlds/%s", id); Book *b = book(f); if (!b) b = book("worlds/forest");
+World *world_make(int w, int h, int ground, unsigned seed) {
+	Book *b = world_letters();
 	World *o = calloc(1, sizeof *o); o->b = b; o->w = w; o->h = h; o->ground = ground;
 	o->base = calloc(w * h, sizeof(Dot)); o->behind = calloc(w * h, sizeof(rgb)); o->light = calloc(w * h * 3, sizeof(float)); rnd_seed(seed);
 	/* the sky */

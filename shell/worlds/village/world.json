@@ -1,0 +1,32 @@
+{
+  "name": "Frosthollow",
+  "blurb": "Snowfall under the aurora",
+  "order": 5,
+  "outdoors": true,
+  "cold": true,
+  "air": {
+    "night": "snow",
+    "day": "snow"
+  },
+  "hours": [
+    1,
+    2,
+    21
+  ],
+  "tags": [
+    "cold",
+    "road"
+  ],
+  "best": "night",
+  "palette": {
+    "bg": "#141631",
+    "panel": "#1f2247",
+    "raised": "#2e3364",
+    "edge": "#7480c4",
+    "text": "#eef0ff",
+    "dim": "#a6acd6",
+    "accent": "#ffcf7d",
+    "accent2": "#8ff0cf",
+    "danger": "#ff7a90"
+  }
+}

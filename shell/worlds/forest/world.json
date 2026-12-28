@@ -1,0 +1,33 @@
+{
+  "name": "Mosslight Forest",
+  "blurb": "Fireflies and hanging lanterns",
+  "order": 1,
+  "outdoors": true,
+  "cold": false,
+  "air": {
+    "night": "fly",
+    "day": "leaf"
+  },
+  "hours": [
+    7,
+    8,
+    18
+  ],
+  "tags": [
+    "forest",
+    "meadow",
+    "road"
+  ],
+  "best": "dusk",
+  "palette": {
+    "bg": "#10201c",
+    "panel": "#18302a",
+    "raised": "#23443a",
+    "edge": "#5f8f5a",
+    "text": "#eef3d8",
+    "dim": "#9db79a",
+    "accent": "#ffc857",
+    "accent2": "#7ddc8c",
+    "danger": "#f0705a"
+  }
+}

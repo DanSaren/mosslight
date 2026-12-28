@@ -46,7 +46,7 @@ SPELL(hero, 100, "hero", "Your character, and what this computer is made of") {
 		text(x, 5, dimmed(th.dim, a), "Level"); gauge(x + 9, 5, bar, fill * into / MAX(1, of), th.spell, mix(th.bg, th.spell, .16f)); text(x + 10 + bar, 5, dimmed(th.dim, .8f * a), "%d of %d", into, of);
 		struct { const char *k; char v[96]; } R[8]; int r = 0; memset(R, 0, sizeof R);
 		#define ROW(key, ...) (R[r].k = key, snprintf(R[r++].v, sizeof R[0].v, __VA_ARGS__))
-		ROW("Realm", "%s", *world_name ? world_name : world_id); ROW("Heart", "%s, %d cores", *cpu ? cpu : u.machine, MAX(1, cores)); ROW("Soul", "%s %s", u.sysname, u.release);
+		ROW("Realm", "%s", world_name); ROW("Heart", "%s, %d cores", *cpu ? cpu : u.machine, MAX(1, cores)); ROW("Soul", "%s %s", u.sysname, u.release);
 		ROW("Bags", "%s free of %s", size_of(room), size_of(disk)); ROW("Tomes", "%d packages", MAX(0, packs - 3)); ROW("Awake", "%s", awake); ROW("Beside you", "%s", pal); ROW("Ahead", "%s, %d of 3 bounties done", quests, MIN(3, json_len(json_get(json_get(journal(), "bounty"), "paid"))));
 		for (int i = 0; i < r; i++) { float q = ease(t * 2.2f - .5f - i * .1f); text(x, 7 + i - (i > 7), dimmed(th.accent2, q), "%s", R[i].k); char s[100]; clean(s, sizeof s, R[i].v); if (wide(s) > W - x - 13) s[MAX(0, W - x - 13)] = 0; text(x + 12, 7 + i, dimmed(th.text, q), "%s", s); }
 		if (t >= 1) break;

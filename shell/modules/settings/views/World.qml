@@ -5,10 +5,9 @@ import qs.kit
 // Where you are now; every other place is in the gallery behind the button.
 Column { id: v; property var w; spacing: 18
     readonly property bool own: w.s.wallpaper !== ""
-    readonly property string phase: { if (w.s.skyTime !== "auto") return w.s.skyTime; var h = Theme.hourNow; return h < 6 || h >= 20 ? "night" : h < 9 ? "dawn" : h < 16.5 ? "day" : "dusk" }
     function go(id) { w.s.journey = false; w.s.wallpaper = ""; w.s.world = id }
     Hero { width: parent.width; over: v.own ? "Your own picture" : w.s.journey ? "The journey has brought you to" : "You are in"; title: v.own ? w.s.wallpaper.split("/").pop() : Theme.worldNow.name; hint: v.own ? "" : Theme.worldNow.blurb || ""
-        picture: Item { WorldPic { visible: !v.own; anchors.fill: parent; world: Theme.worldNow; large: true; phase: v.phase } Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 900; source: v.own ? App.fileUrl(w.s.wallpaper) : "" } }
+        picture: Item { WorldPic { visible: !v.own; anchors.fill: parent; world: Theme.worldNow; large: true; phase: Theme.phase } Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 900; source: v.own ? App.fileUrl(w.s.wallpaper) : "" } }
         onStep: d => { var l = Registry.worlds, i = l.findIndex(x => x.id === Theme.world); v.go(l[(i + d + l.length) % l.length].id) }
         Btn { height: 38; icon: "globe"; text: "All " + Registry.worlds.length + " worlds"; onClicked: w.pane = all } }
     Component { id: all; Gallery { title: "Worlds"; items: Registry.worlds.map(x => Object.assign({ hint: x.blurb }, x)); isOn: x => !v.own && Theme.world === x.id

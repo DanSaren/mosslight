@@ -1,6 +1,7 @@
 .pragma library
 // Words and things for Tales.qml: where companions can be sent, what they bring home, and what happened on the way.
 var PLACES = [
+    // the id is also the kind of world it looks like: one with that among its "tags"
     { id: "meadow", name: "The near meadow", icon: "leaf", minutes: 10, glints: [1, 2], find: .35, about: "Clover, bees, and a gate that squeaks" },
     { id: "road", name: "The old road", icon: "compass", minutes: 45, glints: [2, 4], find: .55, about: "Milestones, most of them honest" },
     { id: "barrow", name: "The barrow downs", icon: "shield", minutes: 120, glints: [4, 7], find: .75, about: "Quiet hills with doors in them" },

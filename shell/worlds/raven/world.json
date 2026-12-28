@@ -1,0 +1,33 @@
+{
+  "name": "Ravenmoor",
+  "blurb": "A castle that keeps late hours",
+  "order": 10,
+  "outdoors": true,
+  "cold": false,
+  "air": {
+    "night": "leaf",
+    "day": "leaf"
+  },
+  "hours": [
+    0,
+    23
+  ],
+  "tags": [
+    "ghost",
+    "barrow",
+    "cold"
+  ],
+  "ground": 0.93,
+  "best": "night",
+  "palette": {
+    "bg": "#120f1c",
+    "panel": "#1d182c",
+    "raised": "#2e2644",
+    "edge": "#7a6aa8",
+    "text": "#f0eafa",
+    "dim": "#a99fc4",
+    "accent": "#ffae54",
+    "accent2": "#b58cf0",
+    "danger": "#ff6680"
+  }
+}

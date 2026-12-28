@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); REALM = os.
 HOME = tempfile.mkdtemp(prefix='mosslight-term.'); bad = []
 os.makedirs(HOME + '/.config/mosslight'); os.makedirs(HOME + '/.local/share/mosslight'); os.makedirs(HOME + '/.cache/mosslight'); os.makedirs(HOME + '/road/deep/deeper')
 shutil.copy(ROOT + '/shell/core/defaults.json', HOME + '/x.json')
-open(HOME + '/.config/mosslight/term.env', 'w').write('ML_A="237;181;74"\nML_B="143;181;103"\nML_E="140;106;56"\nML_D="198;180;143"\nML_T="245;233;205"\nML_R="224;96;74"\nML_BG="0;0;0"\nML_SPELL="185;140;255"\nML_WORLD="forest"\nML_NAME="Test"\nML_GREET="1"\nML_PROMPT="1"\nML_FACE="hearts"\nML_TALES="1"\nML_WELCOME="scene"\nML_SKY="auto"\n')
+open(HOME + '/.config/mosslight/term.env', 'w').write('ML_A="237;181;74"\nML_B="143;181;103"\nML_E="140;106;56"\nML_D="198;180;143"\nML_T="245;233;205"\nML_R="224;96;74"\nML_BG="0;0;0"\nML_SPELL="185;140;255"\nML_PLACE="' + ROOT + '/shell/worlds/forest"\nML_TAGS="forest cave"\nML_NAME="Test"\nML_GREET="1"\nML_PROMPT="1"\nML_FACE="hearts"\nML_TALES="1"\nML_WELCOME="scene"\nML_SKY="auto"\n')
 open(HOME + '/.local/share/mosslight/journal.json', 'w').write('{"xp": 99, "calling": "mage", "quests": [{"t": "A \\u001b]0;evil\\u0007 quest \\ud83d\\ude00", "done": false}, {"t": "", "done": true}, {}], "fish": {"dace": {"n": 1, "best": 3}}}')
 evil = 'evil\x1b]0;owned\x07\x1b[2J'
 for n in (evil, 'wide \u754c\u754c\u754c name', 'x' * 200, '-n', 'a.png'): open(HOME + '/road/' + n, 'w').write('hello\n')
@@ -69,15 +69,16 @@ def dungeon(seed):
     r = subprocess.run([REALM, 'delve', '--bot', str(seed), '9000', '--god'], env=env, capture_output=True, text=True, timeout=50)
     if r.returncode or not r.stdout.startswith('won'): bad.append(f'dungeon {seed} could not be finished: {r.stdout}{r.stderr[-500:]}')
 def drawings():
-    for d, _, files in os.walk(ROOT + '/terminal/art'):
+    for d, _, files in list(os.walk(ROOT + '/terminal/art')) + list(os.walk(ROOT + '/shell/worlds')):
         for f in files:
             if not f.endswith('.txt'): continue
             for i, l in enumerate(open(d + '/' + f, encoding='utf-8'), 1):
                 a, _, m = l.rstrip('\n').partition('¦')
                 if m.strip() and not l.startswith('#') and len(m.rstrip()) > len(a): bad.append(f'{f}:{i}: more colours than letters')
     ids = lambda p: {f.rsplit('.', 1)[0] for f in os.listdir(ROOT + p)}
-    for what, a, b in (('world', '/shell/worlds', '/terminal/art/worlds'), ('companion', '/shell/companions', '/terminal/art/friends')):
-        for x in ids(a) - ids(b) - {'thumbs'}: bad.append(f'the {what} {x} has no drawing in terminal/art')
+    for x in ids('/shell/companions') - ids('/terminal/art/friends'): bad.append(f'the companion {x} has no drawing in terminal/art')
+    for x in ids('/shell/worlds'):
+        if not os.path.exists(f'{ROOT}/shell/worlds/{x}/letters.txt'): bad.append(f'the world {x} has no letters.txt')
 try:
     play([REALM, 'arrive', HOME], (80, 24)); play([REALM, 'arrive', HOME + '/road/deep/deeper'], (80, 24)); drawings()
     if len(sys.argv) < 2: os.environ.pop('REALM', None)

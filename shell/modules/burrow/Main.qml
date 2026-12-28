@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import qs.core
 import qs.kit
-import "../../scene/paint.js" as P
+import "../../kit/draw.js" as P
 
 // Where the companions live: who comes along, what they are called and what they wear, and the deeds.
 FloatingWindow {

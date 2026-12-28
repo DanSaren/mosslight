@@ -1,6 +1,7 @@
 #!/bin/sh
 # Fits shipped artwork to this screen once and remembers the result.
-#   fit WORLD PHASE W H        prints the picture prefix, a tab, then its lights as JSON
+#   fit WORLD PHASE W H [LOOK]   prints the picture, what stands in front, and its lights as JSON, with tabs between.
+#                                LOOK is what a style asks for as "scene": rendered, painted or pixel
 #   friend WHO SCARF HAT LANTERN PCT    prints the path of a companion's sheet of pictures at PCT percent size;
 #                                       "pixels" for the pixel style, "portrait" for the burrow
 root=$(dirname "$(dirname "$(realpath "$0")")"); c="${XDG_CACHE_HOME:-$HOME/.cache}/mosslight"; n="$root/native/scene"
@@ -8,14 +9,18 @@ export MOSS_THREADS=${MOSS_THREADS:-2}      # this happens while somebody is wor
 fresh() { [ -s "$1" ] && [ ! "$2" -nt "$1" ]; }
 case "$1" in
 fit)
-  for p in "$3" dusk night day dawn; do a="$root/art/scenes/$2-$p"; [ -s "$a.json" ] && break; done; [ -s "$a.json" ] && [ -s "$a-bg.png" ] || { echo none; exit; }
-  j=$(cat "$a.json"); o="$c/scenes/$4x$5"; b="$o/$(basename "$a")"
-  if ! fresh "$b-bg.png" "$a-bg.png" || ! fresh "$b-fg.png" "$a-fg.png"; then printf '%s\t%s\n' "$a" "$j"; fi
-  if [ -x "$n" ]; then
-    mkdir -p "$o"
-    for l in bg fg; do fresh "$b-$l.png" "$a-$l.png" || nice -n 10 "$n" resize "$a-$l.png" "$4" "$5" "$b-$l.png" || b="$a"; done
-  else b="$a"; fi
-  printf '%s\t%s\n' "$b" "$j" ;;
+  # a world's own folder wins over the one that came along; a time of day it has no picture for borrows another
+  for d in "$HOME/.config/mosslight/worlds/$2" "$root/shell/worlds/$2"; do for p in "$3" dusk night day dawn; do for x in jpg png; do [ -s "$d/$p.$x" ] && break 3; done; done; done
+  [ -s "$d/$p.$x" ] || { echo none; exit; }
+  look=${6:-rendered}; back="$d/$p.$x"; front="$d/$p-front.png"; [ -s "$front" ] || front=; lamps=$(cat "$d/$p.json" 2> /dev/null || echo '{"lamps":[]}')
+  tell() { printf '%s\t%s\t%s\n' "$1" "$2" "$lamps"; }
+  [ -x "$n" ] || { tell "$back" "$front"; exit; }
+  o="$c/scenes/$4x$5"; k="$o/$2-$p-$look"; b="$k.jpg"; f="${front:+$k-front.png}"; [ "$look" = pixel ] && b="$k.png"
+  made() { fresh "$2" "$1" && fresh "$2" "$n"; }
+  # the first time takes a moment: show it as it is until then
+  made "$back" "$b" || { [ "$look" = rendered ] && tell "$back" "$front"; mkdir -p "$o"; rm -f "$o"/*-[bf]g.png; find "$c/scenes" -type f -atime +60 -delete; nice -n 10 "$n" fit "$back" "$4" "$5" "$b" "$look" || b="$back"; }
+  [ -z "$f" ] || made "$front" "$f" || nice -n 10 "$n" fit "$front" "$4" "$5" "$f" "$look" || f="$front"
+  tell "$b" "$f" ;;
 friend|portrait|pixels)
   # frames are 164 px at 100 percent, twelve in a row; "portrait" is only the sitting and happy ones, drawn large
   mkdir -p "$c/friends"; px=$(((164 * $6 + 50) / 100)); k="$c/friends/$2-$3-$4-$5"; full="$root/art/friends/$2.png"; own="$HOME/.config/mosslight/companions/$2/sheet.png"

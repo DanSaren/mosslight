@@ -1,0 +1,31 @@
+{
+  "name": "Glowcap Hollow",
+  "blurb": "Down here the mushrooms are the sky",
+  "order": 14,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "spore",
+    "day": "spore"
+  },
+  "hours": [
+    2,
+    3,
+    4
+  ],
+  "tags": [
+    "cave",
+    "star"
+  ],
+  "palette": {
+    "bg": "#0a1218",
+    "panel": "#101d27",
+    "raised": "#1a303c",
+    "edge": "#4c8fa0",
+    "text": "#e2f7f5",
+    "dim": "#8db3b8",
+    "accent": "#4fe6d8",
+    "accent2": "#c98bff",
+    "danger": "#ff6f8e"
+  }
+}

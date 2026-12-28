@@ -1,5 +1,6 @@
 # Drawings made of letters
 Each file is plain text. Yours go in `~/.config/mosslight/terminal/art/`, with the same folders, and win over these.
+What stands in a world is `letters.txt` in the folder of that world (`shell/worlds/<id>`, or `~/.config/mosslight/worlds/<id>`).
 
     # key: value                     what holds for the whole file
     --- name                         a drawing begins
@@ -14,10 +15,10 @@ Each file is plain text. Yours go in `~/.config/mosslight/terminal/art/`, with t
 
 | folder | drawings in a file |
 |---|---|
-| `worlds/<id>` | `landmark...` (one of them is chosen, at most 9 lines), `hang...` from above, `sky...` in the air, anything else stands around |
+| `letters.txt` in the folder of a world | `landmark...` (one of them is chosen, at most 9 lines), `hang...` from above, `sky...` in the air, anything else stands around |
 | `friends/<id>` | `awake`, `happy`, `asleep`, looking to the right |
 | `heroes/<calling>` | `portrait` |
-| `things/` | the chest, the fish, the people of the dungeon |
+| `things/` | the chest, the fish, the people of the dungeon, and `anywhere`: what a world without `letters.txt` looks like |
 
 A world also has `ground` (its letters) and `soil` (their colour, and the earth's), `far` (two rows of hills) and `far-high` (0 to 1),
 `air` and `air-night` (`fly leaf petal seed spore ember bubble sand dust page spray snow`), `night dawn day dusk` (the sky, above and at the

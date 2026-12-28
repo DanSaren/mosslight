@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """Finds every style, world, module and icon and writes ~/.cache/mosslight/index.json.
 Drop a folder (or file) in one of these places and it exists; nothing has to be registered:
-    shell/styles/<id>/style.json     shell/worlds/<id>.json     shell/modules/<id>/module.json     shell/companions/<id>.json
+    shell/styles/<id>/style.json     shell/worlds/<id>/world.json     shell/modules/<id>/module.json     shell/companions/<id>.json
     terminal/prompts/<id>.sh
     ~/.config/mosslight/{styles,worlds,modules,companions,terminal/prompts}/...   (yours; they win over a built-in with the same id)
 Prints problems it found. Broken entries are skipped and shown in Settings > Modules."""
@@ -39,7 +39,7 @@ def style_ok(d, p):
     if pal != 'world' and not (isinstance(pal, dict) and all(k in pal for k in ('bg', 'panel', 'raised', 'edge', 'text', 'dim', 'accent', 'accent2', 'danger'))): return 'palette needs all nine colours, or "world"'
 def friend_ok(d, p):
     if not os.path.exists(os.path.dirname(p) + '/sheet.png'): return 'sheet.png is missing: 12 pictures in a row, 6 rows'
-idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': scan('worlds', '*.json', {'name': str, 'palette': dict}),
+idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': [],
        'modules': scan('modules', '*/module.json', MODULE, module_ok), 'companions': scan('companions', '*.json', {'name': str}) + scan('companions', '*/companion.json', {'name': str}, friend_ok), 'icons': {}, 'problems': problems}
 # prompts of the terminal: "# name: ..." and the like at the top, then a bash function
 idx['prompts'] = []
@@ -55,9 +55,15 @@ for base, mine in ((ROOT + '/terminal/prompts', False), (HOME + '/.config/mossli
         if 'name' not in d: problems.append({'path': p, 'why': 'its first line should be "# name: ..."'}); continue
         idx['prompts'] = [q for q in idx['prompts'] if q['id'] != d['id']] + [d]
 idx['prompts'].sort(key=lambda d: (d.get('order', 500), d['name']))
-for w in idx['worlds']:  # pictures of it: a small one, and the rendered ones by time of day
-    w['thumb'] = next((p for x in ('png', 'jpg') if os.path.exists(p := f"{w['dir']}/thumbs/{w['id']}.{x}")), '')
-    w['art'] = {t: p for t in ('dawn', 'day', 'dusk', 'night') if os.path.exists(p := f"{ROOT}/art/scenes/{w['id']}-{t}-bg.png")}
+# worlds: a folder with everything that belongs to one, or only a world.json (or worlds/<id>.json) with its name and colours
+need = {'name': str, 'palette': dict}; own = {}
+for w in scan('worlds', '*.json', need) + scan('worlds', '*/world.json', need): own[w['id']] = w
+idx['worlds'] = sorted(own.values(), key=lambda d: (d.get('order', 500), d['name']))
+for w in idx['worlds']:
+    here = w['dir'] if os.path.exists(w['dir'] + '/world.json') else f"{w['dir']}/{w['id']}"; w['dir'] = here
+    first = lambda *names: next((p for n in names if os.path.exists(p := f'{here}/{n}')), '')
+    w['art'] = {t: p for t in ('dawn', 'day', 'dusk', 'night') if (p := first(t + '.jpg', t + '.png'))}
+    w['thumb'] = first('thumb.jpg', 'thumb.png') or next(iter(w['art'].values()), ''); w['ambience'] = first('ambience.wav', 'ambience.ogg', 'ambience.flac', 'ambience.mp3')
 for s in glob.glob(ROOT + '/shell/icons/*/'): idx['icons'][os.path.basename(s[:-1])] = sorted(os.path.splitext(f)[0] for f in os.listdir(s) if f.endswith('.png'))
 idx['music'] = sorted(p for d in (ROOT + '/sounds/music', HOME + '/.config/mosslight/music') for p in glob.glob(d + '/*') if p.lower().endswith(('.flac', '.ogg', '.mp3', '.wav', '.opus')))
 s = json.dumps(idx)

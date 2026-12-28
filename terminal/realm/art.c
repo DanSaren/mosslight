@@ -4,7 +4,8 @@
 #include <unistd.h>
 
 struct theme th = { 0xedb54a, 0x8fb567, 0x8c6a38, 0xc6b48f, 0xf5e9cd, 0xe0604a, 0x000000, 0xb98cff };
-char root_dir[PATH_MAX], home_dir[PATH_MAX], world_id[48] = "forest", world_name[96], sky_time[12] = "auto";
+char root_dir[PATH_MAX], home_dir[PATH_MAX], world_name[96] = "Somewhere", sky_time[12] = "auto";
+static char world_dir[PATH_MAX], world_tags[160];
 const rgb rarity[6] = { 0x9d9d9d, 0xf2ece0, 0x4fd35a, 0x4a9dff, 0xb668ff, 0xff9a2e };
 const char *const rarity_name[6] = { "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary" };
 
@@ -13,14 +14,15 @@ __attribute__((constructor)) static void begin(void) {
 	ssize_t n = readlink("/proc/self/exe", root_dir, sizeof root_dir - 1); if (n > 0) root_dir[n] = 0;
 	for (int i = 0; i < 2; i++) { char *s = strrchr(root_dir, '/'); if (s) *s = 0; }
 	snprintf(home_dir, sizeof home_dir, "%s", getenv("HOME") ? getenv("HOME") : "");
-	char p[PATH_MAX + 64], l[256]; snprintf(p, sizeof p, "%s/.config/mosslight/term.env", home_dir);
+	char p[PATH_MAX + 64], l[1200]; snprintf(p, sizeof p, "%s/.config/mosslight/term.env", home_dir);
 	FILE *f = fopen(p, "r"); if (!f) return;
 	while (fgets(l, sizeof l, f)) {
-		char k[16], v[160]; if (sscanf(l, "ML_%15[A-Z]=\"%159[^\"]\"", k, v) != 2) continue;
+		char k[16], v[1024]; if (sscanf(l, "ML_%15[A-Z]=\"%1023[^\"]\"", k, v) != 2) continue;
 		int r, g, b; bool c = sscanf(v, "%d;%d;%d", &r, &g, &b) == 3; rgb x = (r & 255) << 16 | (g & 255) << 8 | (b & 255);
 		struct { const char *k; rgb *to; } t[] = { { "A", &th.accent }, { "B", &th.accent2 }, { "E", &th.edge }, { "D", &th.dim }, { "T", &th.text }, { "R", &th.danger }, { "BG", &th.bg }, { "SPELL", &th.spell } };
 		for (int i = 0; c && i < LEN(t); i++) if (!strcmp(k, t[i].k)) *t[i].to = x;
-		if (!strcmp(k, "WORLD") && !strchr(v, '/')) snprintf(world_id, sizeof world_id, "%s", v);
+		if (!strcmp(k, "PLACE")) snprintf(world_dir, sizeof world_dir, "%s", v);
+		if (!strcmp(k, "TAGS")) snprintf(world_tags, sizeof world_tags, "%s", v);
 		if (!strcmp(k, "NAME")) clean(world_name, sizeof world_name, v);
 		if (!strcmp(k, "SKY")) snprintf(sky_time, sizeof sky_time, "%.11s", v);
 	}
@@ -57,11 +59,23 @@ static uint32_t next_rune(const char **s) {
 	while (n-- && (*p & 0xc0) == 0x80) c = c << 6 | (*p++ & 63);
 	*s = (const char *)p; return c;
 }
+bool world_is(const char *tags) {
+	char have[sizeof world_tags + 2]; snprintf(have, sizeof have, " %s ", world_tags);
+	while (*tags) { int n = strcspn(tags, " "); char one[48]; snprintf(one, sizeof one, " %.*s ", MIN(n, 40), tags); if (n && strstr(have, one)) return true; tags += n; while (*tags == ' ') tags++; }
+	return false;
+}
+static Book *book_of(FILE *f);
 Book *book(const char *path) {
 	if (strstr(path, "..")) return NULL;
 	char p[PATH_MAX + 128]; snprintf(p, sizeof p, "%s/.config/mosslight/terminal/art/%s.txt", home_dir, path);
 	FILE *f = fopen(p, "r"); if (!f) { snprintf(p, sizeof p, "%s/terminal/art/%s.txt", root_dir, path); f = fopen(p, "r"); }
-	if (!f) return NULL;
+	return f ? book_of(f) : NULL;
+}
+Book *world_letters(void) {
+	char p[PATH_MAX + 16]; snprintf(p, sizeof p, "%s/letters.txt", world_dir); FILE *f = *world_dir ? fopen(p, "r") : NULL;
+	return f ? book_of(f) : book("things/anywhere");
+}
+static Book *book_of(FILE *f) {
 	size_t cap = 1 << 18; char *s = calloc(1, cap); size_t n = fread(s, 1, cap - 1, f); fclose(f); s[n] = 0;
 	Book *b = calloc(1, sizeof *b); b->head = s;
 	char *body = !strncmp(s, "---", 3) ? s : strstr(s, "\n---"); if (!body) return b;

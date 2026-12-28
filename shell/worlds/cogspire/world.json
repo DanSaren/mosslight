@@ -1,0 +1,31 @@
+{
+  "name": "Cogspire",
+  "blurb": "Behind the great clock, where the hours are made",
+  "order": 15,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "ember",
+    "day": "dust"
+  },
+  "hours": [
+    14,
+    15,
+    0
+  ],
+  "tags": [
+    "machine",
+    "ember"
+  ],
+  "palette": {
+    "bg": "#17100c",
+    "panel": "#251a13",
+    "raised": "#3d2b1d",
+    "edge": "#b57b3a",
+    "text": "#f9e9cf",
+    "dim": "#c0a27e",
+    "accent": "#f2b04b",
+    "accent2": "#5fb89a",
+    "danger": "#e5603f"
+  }
+}

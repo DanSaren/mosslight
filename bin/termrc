@@ -58,13 +58,13 @@ PROMPT_COMMAND=__ml_prompt
 
 # ---- what a new terminal opens with
 __ml_picture() {
-  local a=$__ml_bin/../art/scenes h ph f cw=9 r w b=0
+  local a=$ML_PLACE h ph f cw=9 r w b=0
   printf -v h '%(%-H)T' -1; case $ML_SKY in dawn|day|dusk|night) ph=$ML_SKY ;; *) if [ $h -lt 6 ] || [ $h -ge 20 ]; then ph=night; elif [ $h -lt 9 ]; then ph=dawn; elif [ $h -lt 17 ]; then ph=day; else ph=dusk; fi ;; esac
-  f=$a/$ML_WORLD-$ph; [ -r "$f-bg.png" ] || f=$a/$ML_WORLD-day
-  if [ -r "$f-bg.png" ] && [ -x "$__ml_bin/../native/scene" ] && [[ $TERM == foot* ]]; then
+  f=$a/$ph; for h in day dusk night dawn; do [ -r "$f.jpg" ] || f=$a/$h; done
+  if [ -r "$f.jpg" ] && [ -x "$__ml_bin/../native/scene" ] && [[ $TERM == foot* ]]; then
     printf '\e[16t'; IFS=';' read -rs -t .4 -d t _ _ r && [[ $r =~ ^[0-9]+$ ]] && cw=$r
     w=$(( ${COLUMNS:-$(tput cols)} * cw - 2 )); [ $w -gt 1300 ] && w=1300; [ "$ML_STYLE" = pixel ] && b=1
-    [ $w -ge 200 ] && "$__ml_bin/../native/scene" banner "$f-bg.png" "$f-fg.png" $w $(( w / 6 > 168 ? 168 : w / 6 )) $b && echo
+    [ $w -ge 200 ] && "$__ml_bin/../native/scene" banner "$f.jpg" "$f-front.png" $w $(( w / 6 > 168 ? 168 : w / 6 )) $b && echo
   fi
 }
 __ml_greet() {

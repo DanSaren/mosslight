@@ -1,0 +1,33 @@
+{
+  "name": "Sunspear Oasis",
+  "blurb": "Warm stone, cool water, old gods asleep",
+  "order": 11,
+  "outdoors": true,
+  "cold": false,
+  "air": {
+    "night": "fly",
+    "day": "sand"
+  },
+  "dry": true,
+  "hours": [
+    12,
+    13,
+    17
+  ],
+  "tags": [
+    "desert",
+    "ember"
+  ],
+  "best": "dusk",
+  "palette": {
+    "bg": "#1c1410",
+    "panel": "#2a1e16",
+    "raised": "#42301f",
+    "edge": "#b08447",
+    "text": "#fbeed3",
+    "dim": "#c5ab83",
+    "accent": "#ffc24d",
+    "accent2": "#4fd0c8",
+    "danger": "#ef6a4a"
+  }
+}

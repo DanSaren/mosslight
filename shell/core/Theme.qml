@@ -4,7 +4,7 @@ import Quickshell.Io
 import QtQuick
 import QtQml
 
-// Turns the chosen style (styles/<id>/style.json) and world (worlds/<id>.json) into values to draw with.
+// Turns the chosen style (styles/<id>/style.json) and world (worlds/<id>/world.json) into values to draw with.
 // Components ask for roles here ("accent", Surface { role: "btn" }), never for a particular style.
 Singleton {
     id: t
@@ -79,6 +79,8 @@ Singleton {
     Instantiator { model: t.fontFiles; FontLoader { required property string modelData; source: modelData } }
 
     readonly property int hourNow: hour.hours
+    // the light outside: by the clock, or as somebody chose it. bin/termrc and terminal/realm use the same hours
+    readonly property string phase: Config.s.skyTime !== "auto" ? Config.s.skyTime : hourNow < 6 || hourNow >= 20 ? "night" : hourNow < 9 ? "dawn" : hourNow < 17 ? "day" : "dusk"
     SystemClock { id: hour; precision: SystemClock.Hours }
 
     // keep window borders, title bars and the terminal in step with the shell

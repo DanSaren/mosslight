@@ -10,7 +10,7 @@ SPELL(camp, 200, "camp [MINUTES]", "Sit by the fire with your companion. With a 
 	for (int k = K_SIZE;; k = key(unfocused ? 250 : 80)) {
 		double t = now() - t0;
 		if (k == K_ESC || k == 'q' || k == K_GONE) break;
-		if (k == K_SIZE) { world_free(o); int g = MAX(3, MIN(7, H / 4)); world_clearing = MIN(30, W / 4); o = world_make(world_id, W, H, g, seed); for (int i = 0; i < 3; i++) o->amb[i] *= day_phase() ? .55f : .7f; o->top = scale(o->top, .6f, .6f, .6f); for (int i = 0; i < W * H; i++) o->behind[i] = scale(o->behind[i], .62f, .62f, .68f); flame = lamp(o, 0, 0, 0xffa552, 2.4f); }
+		if (k == K_SIZE) { world_free(o); int g = MAX(3, MIN(7, H / 4)); world_clearing = MIN(30, W / 4); o = world_make(W, H, g, seed); for (int i = 0; i < 3; i++) o->amb[i] *= day_phase() ? .55f : .7f; o->top = scale(o->top, .6f, .6f, .6f); for (int i = 0; i < W * H; i++) o->behind[i] = scale(o->behind[i], .62f, .62f, .68f); flame = lamp(o, 0, 0, 0xffa552, 2.4f); }
 		if (k) moved = t;
 		if (k == ' ' || k == '\n') { logs = MIN(3, logs + 1); for (int i = 0; i < LEN(spark); i++) spark[i].age = 0; }
 		if (k == 'p' && t - happy > 1.6) { happy = t; tell("pet", NULL); }

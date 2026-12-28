@@ -1,15 +1,15 @@
-# What swims here. "# fish ID: how rare 0-5 | name | from-to centimetres | what is said about it | worlds, or any"
+# What swims here. "# fish ID: how rare 0-5 | name | from-to centimetres | what is said about it | kinds of places ("tags" of a world), or any"
 # fish dace: 1 | Puddle dace | 8-16 | Lives in puddles. Dreams of ponds | any
 # fish perch: 1 | Lantern perch | 15-32 | Handy when the lamp goes out | any
 # fish mud: 1 | Whiskered mudling | 20-44 | Has opinions about worms | any
 # fish needle: 1 | Needlefin | 24-50 | The tailor's favourite | any
 # fish moon: 2 | Moonscale carp | 30-62 | Only bites when it is not looking | any
 # fish puff: 2 | Offended puffer | 10-24 | Whatever you said, it heard | any
-# fish cave: 2 | Blind caveling | 12-26 | Sees more than most | cavern station glowcap ruins
-# fish ice: 2 | Frostgill | 18-40 | Tastes of peppermint | village isles raven
-# fish ember: 3 | Ember eel | 60-120 | Do not put it in your pocket | cavern hold cogspire oasis
-# fish ghost: 3 | Pale lady | 40-80 | She was somebody once | raven ruins circle archive
-# fish cog: 3 | Clockwork trout | 28-52 | Runs eleven minutes late | cogspire station archive
+# fish cave: 2 | Blind caveling | 12-26 | Sees more than most | cave
+# fish ice: 2 | Frostgill | 18-40 | Tastes of peppermint | cold
+# fish ember: 3 | Ember eel | 60-120 | Do not put it in your pocket | ember
+# fish ghost: 3 | Pale lady | 40-80 | She was somebody once | ghost
+# fish cog: 3 | Clockwork trout | 28-52 | Runs eleven minutes late | machine
 # fish star: 3 | Starback ray | 50-110 | A map of a sky nobody knows | any
 # fish king: 4 | King of the shallows | 90-140 | The crown is real. The kingdom is not | any
 # fish old: 4 | Old Whiskerby | 120-210 | Has been caught by everybody's grandfather | any
