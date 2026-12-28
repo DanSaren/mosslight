@@ -7,7 +7,7 @@ set -e
 here=$(dirname "$(realpath "$0")"); out="$here/../native/labwc"
 ver=${1:-$(ls "$here"/labwc-*.patch | sed 's/.*labwc-\(.*\)\.patch/\1/' | sort -V | tail -1)}
 work=$(mktemp -d "${TMPDIR:-/tmp}/mosslight-labwc.XXXXXX"); trap 'rm -rf -- "$work"' EXIT
-git clone -q --depth 1 -b "$ver" https://github.com/labwc/labwc "$work/src"
+"$here/../install/fetch.sh" https://github.com/labwc/labwc "$ver" "$work/src"
 cd "$work/src"; cp "$here"/*.c src/; cp "$here"/anim*.h include/; git apply "$here/labwc-$ver.patch"
 meson setup build --buildtype=release -Dman-pages=disabled -Dnls=disabled > /dev/null
 ninja -C build labwc; strip build/labwc

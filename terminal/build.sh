@@ -5,7 +5,7 @@ set -e
 here=$(dirname "$(realpath "$0")"); out="$here/../native/foot"
 ver=${1:-$(ls "$here"/foot-*.patch | sed 's/.*foot-\(.*\)\.patch/\1/' | sort -V | tail -1)}
 work=$(mktemp -d "${TMPDIR:-/tmp}/mosslight-foot.XXXXXX"); trap 'rm -rf -- "$work"' EXIT
-git clone -q --depth 1 -b "$ver" https://codeberg.org/dnkl/foot "$work/src"
+"$here/../install/fetch.sh" https://codeberg.org/dnkl/foot "$ver" "$work/src"
 cd "$work/src"; cp "$here"/scrollbar.[ch] .; git apply "$here/foot-$ver.patch"
 meson setup build --buildtype=release -Db_lto=true -Ddocs=disabled -Dtests=false -Dthemes=false -Dterminfo=disabled -Dwerror=false > /dev/null
 nice ninja -C build foot; strip build/foot; ./build/foot --version; install -m755 build/foot "$out"; echo "Built $(realpath "$out")"
