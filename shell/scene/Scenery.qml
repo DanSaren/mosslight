@@ -53,20 +53,18 @@ Item { id: r
 
     // ---- what there is to see
     property real px: 0; property real py: 0
-    component Sheet: Item { property real depth; x: Math.round(-r.pad - r.px * depth); y: Math.round(-r.pad / 2 - r.py * depth * .4); width: r.width + 2 * r.pad; height: r.height + r.pad }
-    component Painting: Image { anchors.fill: parent; asynchronous: true; retainWhileLoading: true; smooth: !r.pixel && sourceSize.width !== width; onStatusChanged: if (status === Image.Error) r.mend() }
     Item { anchors.fill: parent; visible: !r.custom
-        Sheet { id: far; depth: 10
+        Sheet { id: far; scene: r; depth: 10
             Loader { anchors.fill: parent; active: r.none; sourceComponent: Plain {} }
-            Painting { visible: !!r.back; source: r.back ? App.fileUrl(r.back) : ""; onStatusChanged: if (status === Image.Ready) r.reveal() }
+            Painting { path: r.back; pixel: r.pixel; onReady: r.reveal(); onBroken: r.mend() }
             Repeater { model: r.pixel ? [] : r.lamps; Lamp { alive: r.alive; box: far } } }
         Rectangle { anchors.fill: parent; visible: r.weather === "rain"; color: "#1c2c44"; opacity: .2 }
         Rectangle { id: mist; anchors.fill: parent; visible: r.weather === "mist"; opacity: .5; readonly property color c: Theme.phase === "night" ? "#5a6a98" : "#dfe4ea"
             gradient: Gradient { GradientStop { position: .35; color: "transparent" } GradientStop { position: .72; color: Qt.alpha(mist.c, .6) } GradientStop { position: 1; color: Qt.alpha(mist.c, .2) } } }
-        Sheet { id: near; depth: 26
+        Sheet { id: near; scene: r; depth: 26
             Campfire { visible: Journal.focusing; x: near.width / 2 + 70 * r.u; y: r.floor + 14 * r.u - height; u: r.u; alive: r.alive }
             Companions { id: pip; anchors.fill: parent; u: r.u; span: near.width; baseY: r.floor; night: Theme.phase === "night" ? 1 : Theme.phase === "dusk" ? .5 : 0; pixel: r.pixel; k: r.k; active: r.alive && !r.custom; onSparkle: (x, y) => r.sparks(near.x + x, y) }
-            Painting { visible: !!r.fore; source: r.fore ? App.fileUrl(r.fore) : "" } }
+            Painting { path: r.fore; pixel: r.pixel; onBroken: r.mend() } }
         Drift { id: drift; anchors.fill: parent; u: r.u; k: r.k; alive: r.alive && !r.custom
             kind: { if (r.weather === "rain" || r.weather === "snow") return r.weather; var a = r.here.air || {}; return (Theme.phase === "night" || Theme.phase === "dusk" ? a.night : a.day) || "" } } }
 
