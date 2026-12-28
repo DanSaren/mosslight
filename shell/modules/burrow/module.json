@@ -1,10 +1,11 @@
 {
   "kind": "app",
-  "name": "Pip's burrow",
+  "name": "The burrow",
   "icon": "fox",
-  "hint": "Visit your companion",
+  "hint": "Your companions: choose, name and dress them",
   "order": 7,
   "titles": "burrow$",
   "shortcut": "W-p",
-  "group": "play"
+  "group": "play",
+  "words": "companion friend pet cat owl dragon slime mushroom wisp fox wardrobe deeds"
 }

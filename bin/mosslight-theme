@@ -30,7 +30,7 @@ def icon(name, fill, mark, on):
 def gem(name, src, mark):  # a jewel from the style's folder, with its sign when pointed at
     global art
     import base64
-    try: b = base64.b64encode(open(f'{skin["dir"]}/{src}.png', 'rb').read()).decode()
+    try: b = base64.b64encode(open(os.path.join(skin['dir'], skin.get('pics', ''), src + '.png'), 'rb').read()).decode()
     except OSError: return
     sign = f'<path d="{mark}" stroke="#ffffff" stroke-opacity=".9" stroke-width="2" stroke-linecap="round" fill="none"/>' if mark else ''
     art |= put(f'{T}/{name}.svg', f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="26" height="26" viewBox="0 0 26 26"><image x="2" y="2" width="22" height="22" xlink:href="data:image/png;base64,{b}"/>{sign}</svg>')

@@ -1,0 +1,13 @@
+{
+  "kind": "overlay",
+  "name": "Scrying pool",
+  "icon": "windows",
+  "order": 36,
+  "place": "full",
+  "dim": true,
+  "group": "tool",
+  "hint": "Every open window at a glance",
+  "shortcut": "W-Tab",
+  "shortcutName": "Scrying pool (all windows)",
+  "words": "overview expose windows switch task view"
+}

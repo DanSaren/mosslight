@@ -1,0 +1,7 @@
+{
+  "kind": "panel",
+  "name": "Sand and road",
+  "icon": "hourglass",
+  "order": 31,
+  "hint": "The next timer, and who is on an expedition"
+}

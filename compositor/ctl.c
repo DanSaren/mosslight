@@ -4,6 +4,7 @@
  * $XDG_RUNTIME_DIR/mosslight-ctl.<pid of labwc> and sends SIGUSR1. Only the commands below work:
  *     send N | go N | snap left|right|up|down | top | sticky
  *     peek, then the app id and the title on lines of their own: saves mosslight-peek.<pid>.ppm
+ *     a fourth line may say how large it may be, as WIDTH HEIGHT
  */
 #define _POSIX_C_SOURCE 200809L
 #include <signal.h>
@@ -33,10 +34,18 @@ handle_ctl(int sig, void *data)
 	if (n > 1) {
 		memmove(arg, arg + strspn(arg, " "), strlen(arg + strspn(arg, " ")) + 1);
 	}
-	char id[256] = "", title[1024] = "";
+	char id[256] = "", title[1024] = "", size[32] = "";
+	int wide = 268, high = 180;
 	if (!strcmp(cmd, "peek") && fgetc(f) != EOF && fgets(id, sizeof(id), f)) {
 		if (!fgets(title, sizeof(title), f)) {
 			title[0] = 0;
+		}
+		if (fgets(size, sizeof(size), f) && sscanf(size, "%d %d", &wide, &high) == 2) {
+			wide = wide < 32 ? 32 : wide > 1024 ? 1024 : wide;
+			high = high < 32 ? 32 : high > 1024 ? 1024 : high;
+		} else {
+			wide = 268;
+			high = 180;
 		}
 	}
 	fclose(f);
@@ -49,7 +58,7 @@ handle_ctl(int sig, void *data)
 		wl_list_for_each(view, &server.views, link) {
 			if (view->mapped && !strcmp(view->app_id, id)
 					&& !strncmp(view->title, title, sizeof(title) - 2)) {
-				anim_save_picture(view, path, 268, 180);
+				anim_save_picture(view, path, wide, high);
 				break;
 			}
 		}

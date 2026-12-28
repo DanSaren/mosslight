@@ -1,0 +1,64 @@
+{
+  "name": "Verdant court",
+  "blurb": "Mossy stone, old copper, a rose in the wall",
+  "order": 5,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "grove",
+  "palette": {
+    "bg": "#0d1510",
+    "panel": "#152119",
+    "raised": "#22362a",
+    "edge": "#7d9a5c",
+    "text": "#eff3df",
+    "dim": "#a5b892",
+    "accent": "#f0a8c0",
+    "accent2": "#9fd36a",
+    "danger": "#f0705a"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#26402f",
+    "titleBottom": "#111c15"
+  },
+  "orbs": [
+    [
+      "#f07aa4",
+      "#5a1734"
+    ],
+    [
+      "#8fd05a",
+      "#21441a"
+    ]
+  ],
+  "ring": [
+    "#e6d9a0",
+    "#4a5a30"
+  ],
+  "art": {
+    "metal": "a08a52",
+    "iron": "4d5a42",
+    "stone": "131d16",
+    "button": "1f3226",
+    "on": "4a2f3c",
+    "gem": "c8436f",
+    "gemOn": "7fc04a",
+    "wood": "26331f"
+  }
+}

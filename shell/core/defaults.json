@@ -135,7 +135,13 @@
   "widgetPlaces": {},
   "places": [],
   "magicTrail": true,
-  "startIcon": "start"
+  "startIcon": "start",
+  "companions": [
+   "fox"
+  ],
+  "friendNames": {},
+  "friendFps": 60,
+  "widgetSizes": {}
  },
  "progress": {
   "glints": 0
@@ -285,6 +291,21 @@
    "mute",
    "Mute",
    "XF86AudioMute"
+  ],
+  [
+   "lightUp",
+   "Brightness up",
+   "XF86MonBrightnessUp"
+  ],
+  [
+   "lightDown",
+   "Brightness down",
+   "XF86MonBrightnessDown"
+  ],
+  [
+   "playPause",
+   "Play or pause",
+   "XF86AudioPlay"
   ]
  ]
 }

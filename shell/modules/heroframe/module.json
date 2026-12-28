@@ -1,0 +1,11 @@
+{
+  "name": "Hero frame",
+  "icon": "heart",
+  "order": 12,
+  "hint": "Health, mana and experience at a glance",
+  "place": [
+    0.012,
+    0.985
+  ],
+  "kind": "widget"
+}

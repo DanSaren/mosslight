@@ -4,7 +4,7 @@ import QtQuick
 import qs.core
 import qs.kit
 
-FocusScope { id: s; focus: true; implicitWidth: 440; implicitHeight: 760
+FocusScope { id: s; focus: true; implicitWidth: 440; implicitHeight: 860
     Component.onCompleted: Alerts.unread = 0
     readonly property var out: Pipewire.defaultAudioSink; readonly property var mic: Pipewire.defaultAudioSource
     readonly property var streams: Pipewire.nodes.values.filter(n => n.isStream && n.audio && n.isSink)
@@ -28,6 +28,10 @@ FocusScope { id: s; focus: true; implicitWidth: 440; implicitHeight: 760
             Toggle { icon: "net"; text: "Network"; on: true; page: "Network"; onClicked: App.settings("Network") }
             Toggle { icon: "crystal"; text: "Scenery"; on: Config.s.animate; page: "Performance"; onClicked: Config.s.animate = !Config.s.animate }
             Toggle { icon: "clock"; text: "Journey"; on: Config.s.journey; page: "World"; onClicked: Config.s.journey = !Config.s.journey }
+            Toggle { icon: "candle"; text: App.vigil ? "Awake" : "Keep awake"; on: App.vigil !== 0; page: "Lock and power"; onClicked: App.vigil = App.vigil ? 0 : -1 }
+            Toggle { icon: "sun"; text: "Candlelight"; on: Config.s.candle !== "off"; page: "Candlelight"; onClicked: Config.s.candle = Config.s.candle === "off" ? "on" : "off" }
+            Toggle { icon: "hourglass"; text: Hours.next ? Hours.text(Hours.left(Hours.next)) : "Hourglass"; on: !!Hours.next; onClicked: App.launch("hours") }
+            Toggle { icon: "brush"; text: "Workshop"; on: false; onClicked: App.launch("atelier") }
             Toggle { icon: "palette"; text: Theme.skin.name; on: true; page: "Style"; onClicked: App.nextStyle() }
             Toggle { icon: Theme.magic === "off" ? "book" : Theme.school.icon; text: Theme.magic === "off" ? "No magic" : Theme.school.name; on: Theme.magic !== "off"; page: "Magic"; onClicked: { var l = Theme.schools.map(m => m.id).concat("off"); Config.s.windowMagic = l[(l.indexOf(Theme.magic) + 1) % l.length] } } }
         Column { id: mix; x: 24; y: gr.y + gr.height + 8; spacing: 0

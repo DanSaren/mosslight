@@ -1,6 +1,6 @@
 {
   "name": "Zone names",
-  "icon": "map",
+  "icon": "banner",
   "kind": "hud",
   "order": 40,
   "hint": "Big words when you arrive somewhere",

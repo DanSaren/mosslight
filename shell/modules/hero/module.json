@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "Character sheet",
+  "icon": "shield",
+  "order": 8,
+  "group": "play",
+  "hint": "Your calling, your gifts and your level",
+  "titles": "^Character sheet$",
+  "words": "stats class hero attributes level"
+}

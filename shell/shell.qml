@@ -9,7 +9,7 @@ import qs.panel
 import qs.overlay
 
 // Mosslight. This file only puts the parts together:
-//   core/     shared state: App, Config, Theme, Registry, Pages, Files, Alerts, Journal
+//   core/     shared state: App, Config, Theme, Registry, Pages, Files, Alerts, Journal, Friends, Hours, Tales
 //   kit/      buttons, frames, icons... Surface.qml draws them in the current style
 //   scene/    the living background       desktop/  icons and widgets on top of it
 //   panel/    the taskbar                 overlay/  start menu and context menu hosts
@@ -22,6 +22,8 @@ ShellRoot {
     MenuHost {}
     // things that are simply always there
     Component.onCompleted: Registry.ofKind("service").concat(Registry.ofKind("hud")).forEach(m => { var c = Qt.createComponent(Registry.url(m)); if (c.status === Component.Ready) c.createObject(root); else { console.warn("Module", m.id, "did not load:", c.errorString()); App.note(m.name, "error", "Did not load: " + c.errorString()) } })
+    // these keep time from the start, not only once somebody looks
+    readonly property bool awake: Hours.awake && Tales.awake
     Timer { interval: 1500; running: !Config.s.welcomed; onTriggered: App.overlay = "welcome" }
     IpcHandler {
         target: "shell"
@@ -34,6 +36,7 @@ ShellRoot {
         function world(id: string): void { Config.s.wallpaper = ""; Config.s.journey = false; Config.s.world = id }
         function quest(text: string): string { Journal.addQuest(text); return "Added to your quests." }
         function quests(): string { return Journal.d.quests.map(q => (q.done ? "[x] " : "[ ] ") + q.t).join("\n") || "No quests yet." }
+        function play(): void { App.playPause() }
         function rank(): string { return "Level " + Journal.level + " " + Journal.rank }
         function get(key: string): string { return JSON.stringify(Config.s[key]) }
     }

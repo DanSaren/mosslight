@@ -1,0 +1,11 @@
+{
+  "name": "Crystal ball",
+  "icon": "orb",
+  "order": 25,
+  "hint": "Ask it anything. It has opinions",
+  "place": [
+    0.5,
+    0.62
+  ],
+  "kind": "widget"
+}

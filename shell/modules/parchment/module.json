@@ -3,11 +3,22 @@
   "icon": "scroll",
   "kind": "widget",
   "order": 30,
-  "hint": "Somewhere to scribble",
+  "hint": "Somewhere to scribble. As many as you like, in any size",
+  "multi": true,
   "place": [
     0.985,
     0.55
   ],
+  "size": [
+    280,
+    250
+  ],
+  "least": [
+    170,
+    120
+  ],
+  "keepLeft": 36,
+  "keepRight": 70,
   "defaults": {
     "parchment": ""
   }

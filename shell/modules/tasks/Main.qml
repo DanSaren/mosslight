@@ -32,7 +32,7 @@ FloatingWindow {
         Text { anchors { right: parent.right; rightMargin: 14 } y: 9; text: g.val; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fs + 4; bold: true } }
         Text { x: 14; y: 31; text: g.sub; color: Theme.dim; font { family: Theme.font; pixelSize: Theme.fs - 2 } } }
     Item { anchors { fill: parent; margins: 14 }
-        MenuPopup { id: pop; z: 9; items: w.pick ? [{ t: "End " + w.pick.name, icon: "sword", off: !w.pick.mine, f: () => w.end(false) }, { t: "Force it to end", icon: "fireball", danger: true, off: !w.pick.mine, f: () => w.end(true) }, { line: true }, { t: "Copy name", icon: "scroll", f: () => Quickshell.clipboardText = w.pick.name }, { t: "Copy process number", f: () => Quickshell.clipboardText = String(w.pick.pid) }] : [] }
+        MenuPopup { id: pop; z: 9; items: w.pick ? [{ t: "End " + w.pick.name, icon: "sword", off: !w.pick.mine, f: () => w.end(false) }, { t: "Force it to end", icon: "fireball", danger: true, off: !w.pick.mine, f: () => w.end(true) }, { line: true }, { t: "Copy name", icon: "copy", f: () => Quickshell.clipboardText = w.pick.name }, { t: "Copy process number", f: () => Quickshell.clipboardText = String(w.pick.pid) }] : [] }
         Row { id: top; spacing: 12
             Graph { width: (w.width - 40) / 2; label: "CPU"; val: w.d ? Math.round(w.d.cpu) + "%" : "-"; sub: w.d ? w.d.cores.length + " cores: " + w.d.cores.map(c => Math.round(c) + "%").join("  ") : "Reading..."; h: w.hc; c: Theme.accent }
             Graph { width: (w.width - 40) / 2; label: "Memory"; val: w.d ? w.size(w.d.memUsed) : "-"; sub: w.d ? "of " + w.size(w.d.memTotal) + ", swap " + w.size(w.d.swapUsed) : ""; h: w.hm; c: Theme.accent2 } }

@@ -13,5 +13,5 @@ Item {
     Label { id: x_; visible: f.icon === "lens" && i.text !== ""; text: "✕"; faint: !xa.containsMouse; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } MouseArea { id: xa; anchors { fill: parent; margins: -8 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { i.text = ""; i.forceActiveFocus() } } }
     // right-click: cut, copy, paste
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: m => { i.forceActiveFocus(); pop.show(m.x, m.y) } }
-    MenuPopup { id: pop; items: [ { t: "Cut", icon: "sword", key: "Ctrl + X", off: !i.selectedText, f: () => i.cut() }, { t: "Copy", icon: "scroll", key: "Ctrl + C", off: !i.selectedText, f: () => i.copy() }, { t: "Paste", icon: "quill", key: "Ctrl + V", off: !i.canPaste, f: () => i.paste() }, { line: true }, { t: "Select all", key: "Ctrl + A", off: !i.text, f: () => i.selectAll() } ] }
+    MenuPopup { id: pop; items: [ { t: "Cut", icon: "scissors", key: "Ctrl + X", off: !i.selectedText, f: () => i.cut() }, { t: "Copy", icon: "copy", key: "Ctrl + C", off: !i.selectedText, f: () => i.copy() }, { t: "Paste", icon: "paste", key: "Ctrl + V", off: !i.canPaste, f: () => i.paste() }, { line: true }, { t: "Select all", key: "Ctrl + A", off: !i.text, f: () => i.selectAll() } ] }
 }

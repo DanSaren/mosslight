@@ -6,10 +6,10 @@
  * window goes, then the spell alone. One rule keeps it tidy: a window is only ever shown
  * solid and at its real size, uncovered by an edge of light, fire or ice that travels over it.
  *
- * More of them are in anim-spells.c.
+ * More of them are in anim-spells.c and anim-schools.c.
  *
- * To add one: write its acts and add an entry to the table at the bottom. Then list its name
- * under "windowMagic" in the shell (modules/settings/Main.qml) and run compositor/build.sh.
+ * To add one: write its acts and add an entry to the table at the bottom. Then describe it in
+ * shell/core/schools.json and run compositor/build.sh.
  */
 #define _GNU_SOURCE
 #include <cairo.h>
@@ -873,4 +873,5 @@ static const struct anim_effect gentle = { .name = "gentle", .ms = { 0, 200, 170
 
 /* the first one is used when nothing is configured */
 const struct anim_effect *const anim_effects[] = { &arcane, &fire, &frost,
-	&effect_storm, &effect_portal, &effect_leaves, &effect_stars, &scroll, &gentle, NULL };
+	&effect_storm, &effect_portal, &effect_leaves, &effect_stars, &effect_tide,
+	&effect_grove, &effect_void, &effect_radiance, &effect_clockwork, &scroll, &gentle, NULL };

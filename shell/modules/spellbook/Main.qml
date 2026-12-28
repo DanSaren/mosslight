@@ -1,0 +1,13 @@
+import QtQuick
+import qs.core
+import qs.kit
+// Every shortcut on one page.
+FocusScope { id: s; implicitWidth: 1080; implicitHeight: 780
+    readonly property var groups: { var g = { "Programs": [], "Windows": [], "Workspaces": [], "Everything else": [] }; Config.actions.forEach(a => { var k = Config.keyFor(a[0]); if (!k || (/^(ws|send)\d/.test(a[0]) && +a[0].slice(-1) > Config.s.workspaces)) return; var m = Registry.module(a[0]), t = m ? "Programs" : /^(ws|send)/.test(a[0]) ? "Workspaces" : /^(next|prev|close|maxi|mini|snap|full|showD)/.test(a[0]) ? "Windows" : "Everything else"; g[t].push([a[1], k, m ? m.icon : "", a[0]]) }); return Object.keys(g).map(k => [k, g[k]]) }
+    Frame { anchors.fill: parent
+        Icon { x: 28; y: 20; size: 46; name: "book" } Title { x: 86; y: 26; px: 3; text: "Spellbook" } Label { x: 88; y: 56; faint: true; add: -1; text: "Every shortcut there is. Click one to change it" }
+        Field { id: q; anchors { right: parent.right; rightMargin: 30 } y: 28; width: 250; icon: "lens"; hint: "Find a spell"; focus: true; input.focus: true }
+        Row { x: 30; y: 96; spacing: 20; Repeater { model: s.groups; Column { id: col; required property var modelData; width: (s.width - 120) / 4; spacing: 3; Label { text: col.modelData[0]; strong: true; color: Theme.accent; bottomPadding: 4 }
+            Repeater { model: col.modelData[1].filter(a => !q.text || (a[0] + " " + Config.pretty(a[1])).toLowerCase().includes(q.text.toLowerCase())).slice(0, 20); Item { id: r; required property var modelData; width: col.width; height: 29; Rectangle { anchors.fill: parent; radius: Theme.r * .5; color: Qt.alpha(Theme.spell, rm.containsMouse ? .18 : 0) } Icon { visible: r.modelData[2] !== ""; x: 2; size: 20; name: r.modelData[2] || "app"; anchors.verticalCenter: parent.verticalCenter } Label { x: r.modelData[2] ? 28 : 6; width: parent.width - x - ky.width - 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; add: -1; text: r.modelData[0].replace(/ \(.*\)$/, "") }
+                Row { id: ky; anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } spacing: 2; Repeater { model: Config.pretty(r.modelData[1]).split(" + "); Rectangle { required property string modelData; width: Math.max(22, kt.width + 10); height: 22; radius: Theme.block ? 0 : 4; color: Theme.raised; border { width: 1; color: Theme.edge } Label { id: kt; anchors.centerIn: parent; add: -4; strong: true; text: modelData } } } }
+                MouseArea { id: rm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { App.overlay = ""; App.settings("Shortcuts") } } } } } } } } }

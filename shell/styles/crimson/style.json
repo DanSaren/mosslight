@@ -1,0 +1,64 @@
+{
+  "name": "Crimson court",
+  "blurb": "Velvet, black iron and rose gold",
+  "order": 7,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "void",
+  "palette": {
+    "bg": "#14080c",
+    "panel": "#210d13",
+    "raised": "#38161f",
+    "edge": "#a85a5c",
+    "text": "#f9e8e4",
+    "dim": "#c49a9a",
+    "accent": "#ff8f7a",
+    "accent2": "#d8a6ff",
+    "danger": "#ff5568"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#4a141f",
+    "titleBottom": "#1a090d"
+  },
+  "orbs": [
+    [
+      "#ff3f55",
+      "#56060f"
+    ],
+    [
+      "#b06af0",
+      "#2c0f56"
+    ]
+  ],
+  "ring": [
+    "#ffd9c6",
+    "#6a2a2a"
+  ],
+  "art": {
+    "metal": "c07a62",
+    "iron": "40282c",
+    "stone": "1c0a10",
+    "button": "32121b",
+    "on": "6a1624",
+    "gem": "c0142c",
+    "gemOn": "a052e0",
+    "wood": "34131a"
+  }
+}

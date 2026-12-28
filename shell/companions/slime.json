@@ -1,0 +1,76 @@
+{
+  "name": "Blip",
+  "species": "Slime",
+  "icon": "slime",
+  "order": 5,
+  "hint": "A drop of something friendly",
+  "gait": "hop",
+  "speed": 4.0,
+  "loops": {
+    "walk": 0.95,
+    "stand": 1.9,
+    "sit": 2.8,
+    "happy": 0.9,
+    "sleep": 3.6
+  },
+  "light": {
+    "walk": [
+      4.1,
+      2.2
+    ],
+    "stand": [
+      3.9,
+      0.9
+    ],
+    "sit": [
+      3.9,
+      0.9
+    ],
+    "happy": [
+      3.9,
+      0.9
+    ],
+    "sleep": [
+      3.9,
+      0.9
+    ]
+  },
+  "lines": {
+    "hello": [
+      "Blorp!",
+      "Bloop. %n!"
+    ],
+    "day": [
+      "Boing.",
+      "I ate a pebble. It is still in here. Look."
+    ],
+    "evening": [
+      "*wobbles contentedly*"
+    ],
+    "night": [
+      "*glows a little*"
+    ],
+    "pet": [
+      "*jiggle*",
+      "Sticky hands now. Sorry."
+    ],
+    "call": [
+      "Boing boing boing!"
+    ],
+    "quest": [
+      "SPLAT! That's a cheer."
+    ],
+    "rain": [
+      "More me!"
+    ],
+    "glint": [
+      "*absorbs it politely*"
+    ],
+    "focus": [
+      "I will be very still. *wobble*"
+    ],
+    "busy": [
+      "I'm melting. More than usual."
+    ]
+  }
+}

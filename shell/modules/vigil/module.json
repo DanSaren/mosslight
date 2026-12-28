@@ -1,0 +1,7 @@
+{
+  "kind": "panel",
+  "name": "Vigil",
+  "icon": "candle",
+  "order": 32,
+  "hint": "Shows while the computer is kept awake"
+}

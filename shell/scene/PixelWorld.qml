@@ -17,9 +17,6 @@ Item {
     property var ps: []
     property var burst: []
     property var glint: null
-    property real pipX: 40
-    property int pipDir: 1
-    property int pipRest: 0
     function reseed() { var n = Math.round(38 * App.density), a = []; for (var i = 0; i < n; i++) a.push(W.spawn(world, lw, lh)); ps = a; glint = null
         back.requestPaint(); drift.requestPaint(); land.requestPaint(); act.requestPaint() }
     onWorldChanged: reseed()
@@ -40,29 +37,25 @@ Item {
         onPaint: {
             var g = getContext("2d"), t = win.tick; g.clearRect(0, 0, width, height)
             if (!win.custom) W.actors(g, width, height, win.world, win.ps, t)
-            var gy = W.ground(height)
-            if (Config.s.companion) W.pip(g, win.pipX, gy - 10, win.pipRest > 0 ? 0 : (t >> 2) % 2, win.pipDir, t)
             if (win.glint && Config.s.glintHunt) { var q = win.glint, s = (t >> 2) % 3; W.R(g, "#fff8d0", q.x, q.y - 1 - s, 1, 3 + s * 2); W.R(g, "#fff8d0", q.x - 1 - s, q.y, 3 + s * 2, 1); W.R(g, "#ffc857", q.x - 1, q.y - 1, 3, 3) }
             win.burst.forEach(b => W.R(g, b.a < 5 ? "#fff8d0" : Theme.accent, b.x, b.y, 1, 1))
         }
     }
+    Companions { id: pals; anchors.fill: parent; visible: !win.custom; u: win.k / 5; span: win.width; baseY: (W.ground(win.lh) + 2) * win.k; night: Theme.hourNow > 20 || Theme.hourNow < 6 ? 1 : 0; pixel: true; k: win.k; active: Config.s.animate && !win.covered && !win.custom }
+    function call(x) { pals.call(x) }
     Rectangle { anchors.fill: parent; color: "#0a1030"; visible: Config.s.nightTint && opacity > 0; readonly property int f: Config.s.nightFrom; readonly property int u: Config.s.nightTo; opacity: (f === u ? false : f > u ? (Theme.hourNow >= f || Theme.hourNow < u) : (Theme.hourNow >= f && Theme.hourNow < u)) ? Config.s.nightStrength / 100 : 0 }
     Timer {
         interval: 1000 / Math.max(4, Math.min(30, App.fps)); repeat: true
         running: Config.s.animate && !win.covered
         onTriggered: {
             win.tick++
-            if (Config.s.companion) {
-                if (win.pipRest > 0) win.pipRest--
-                else { win.pipX += win.pipDir * 0.5; if (win.pipX > win.lw - 30) win.pipDir = -1; if (win.pipX < 8) win.pipDir = 1
-                    if (Math.random() < 0.006) win.pipRest = 60; if (Math.random() < 0.002) win.pipDir *= -1 }
-            }
             if (Config.s.glintHunt && !win.glint && Math.random() < 0.002) win.glint = { x: 40 + Math.random() * (win.lw - 60), y: 14 + Math.random() * (win.lh * 0.6) }
             if (win.burst.length) win.burst = win.burst.map(b => ({ x: b.x + b.vx, y: b.y + b.vy, vx: b.vx, vy: b.vy + 0.12, a: b.a + 1 })).filter(b => b.a < 14)
             act.requestPaint()
         }
     }
     function press(m) {
+            if (pals.visible && pals.petAt(m.x, m.y)) return
             var x = m.x / win.k, y = m.y / win.k, a = []
             if (win.glint && Config.s.glintHunt && Math.abs(win.glint.x - x) < 7 && Math.abs(win.glint.y - y) < 7) { win.glint = null; Journal.earn(1); App.blip("glint") }
             if (Config.s.animate && Config.s.clickSparks) { for (var i = 0; i < 9; i++) a.push({ x: x, y: y, vx: Math.cos(i * 0.7) * 1.3, vy: Math.sin(i * 0.7) * 1.3 - 0.5, a: 0 }); win.burst = win.burst.concat(a) }

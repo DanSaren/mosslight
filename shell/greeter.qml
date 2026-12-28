@@ -86,7 +86,7 @@ ShellRoot { id: g
 
                 // ---- where am I
                 Column { anchors.horizontalCenter: parent.horizontalCenter; y: Math.round(parent.height * .055); spacing: 6
-                    Words { anchors.horizontalCenter: parent.horizontalCenter; text: "Mosslight"; size: Math.round(92 * ui.s); color: Theme.accent; font { family: Theme.titleFont; weight: Font.Bold } }
+                    Words { anchors.horizontalCenter: parent.horizontalCenter; text: "Mosslight"; size: Math.round(92 * ui.s); color: Theme.shine; font { family: Theme.titleFont; weight: Font.Bold } }
                     Rule { anchors.horizontalCenter: parent.horizontalCenter; width: 420 }
                     Words { anchors.horizontalCenter: parent.horizontalCenter; size: Math.round(24 * ui.s); text: Qt.formatDateTime(clk.date, Config.s.clock24 ? "HH:mm" : "h:mm") + "   ·   " + Qt.formatDateTime(clk.date, "dddd d MMMM") + "   ·   " + Theme.worldNow.name } }
 

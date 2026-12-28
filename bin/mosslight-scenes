@@ -1,8 +1,10 @@
 #!/bin/sh
 # Fits shipped artwork to this screen once and remembers the result.
 #   fit WORLD PHASE W H        prints the picture prefix, a tab, then its lights as JSON
-#   pip SCARF HAT LANTERN PCT  prints the path of Pip's sprite sheet at PCT percent size
+#   friend WHO SCARF HAT LANTERN PCT    prints the path of a companion's sheet of pictures at PCT percent size;
+#                                       "pixels" for the pixel style, "portrait" for the burrow
 root=$(dirname "$(dirname "$(realpath "$0")")"); c="${XDG_CACHE_HOME:-$HOME/.cache}/mosslight"; n="$root/native/scene"
+export MOSS_THREADS=${MOSS_THREADS:-2}      # this happens while somebody is working
 fresh() { [ -s "$1" ] && [ ! "$2" -nt "$1" ]; }
 case "$1" in
 fit)
@@ -14,9 +16,21 @@ fit)
     for l in bg fg; do fresh "$b-$l.png" "$a-$l.png" || nice -n 10 "$n" resize "$a-$l.png" "$4" "$5" "$b-$l.png" || b="$a"; done
   else b="$a"; fi
   printf '%s\t%s\n' "$b" "$j" ;;
-pip)
-  mkdir -p "$c/pip"; k="$c/pip/$2-$3-$4"; full="$root/art/pip.png"
-  if [ "$2-$3-$4" != red-none-none ]; then full="$k.png"; fresh "$full" "$n" || { [ -x "$n" ] && nice -n 15 "$n" pip "$2" "$3" "$4" "$full"; } || full="$root/art/pip.png"; fi
-  [ "$5" = 100 ] && { echo "$full"; exit; }
-  s="$k-$5.png"; fresh "$s" "$full" || nice -n 10 "$n" resize "$full" $((4760 * $5 / 100)) $((220 * $5 / 100)) "$s" || s="$full"; echo "$s" ;;
+friend|portrait|pixels)
+  # frames are 164 px at 100 percent, twelve in a row; "portrait" is only the sitting and happy ones, drawn large
+  mkdir -p "$c/friends"; px=$(((164 * $6 + 50) / 100)); k="$c/friends/$2-$3-$4-$5"; full="$root/art/friends/$2.png"; own="$HOME/.config/mosslight/companions/$2/sheet.png"
+  dress="$3-$4-$5"; [ -s "$own" ] && { full="$own"; dress=as-it-is; }
+  if [ "$1" = portrait ]; then
+    [ "$dress" != as-it-is ] && [ -x "$n" ] || exit 1
+    o="$k-face$6.png"; fresh "$o" "$n" || nice -n 12 "$n" friend "$2" "$3" "$4" "$5" "$o" "$6" 30 32 && echo "$o"; exit
+  fi
+  how=resize; [ "$1" = pixels ] && how=pixels
+  # sheet NAME: made to fit from $full, and its path told
+  sheet() { [ "$1" = friend100 ] && { echo "$full"; return; }; s="$c/friends/$2.png"; fresh "$s" "$full" || nice -n 10 "$n" $how "$full" $((px * 12)) $((px * 6)) "$s" || s="$full"; echo "$s"; }
+  case "$2-$dress" in
+    *-as-it-is|fox-red-none-none|[!f]*-none-none-none) ;;
+    # dressing up takes a few seconds: come as you are first
+    *) o="$k.png"; if ! fresh "$o" "$n"; then sheet "$1$6" "$2-plain-$1$6"; [ -x "$n" ] && nice -n 15 "$n" friend "$2" "$3" "$4" "$5" "$o" || exit; fi; full="$o" ;;
+  esac
+  sheet "$1$6" "$2-$dress-$1$6" ;;
 esac

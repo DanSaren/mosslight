@@ -1,0 +1,5 @@
+{
+  "name": "Style workshop", "icon": "brush", "kind": "app", "order": 10, "group": "art",
+  "hint": "Design your own look with sliders and switches", "titles": "^Style workshop",
+  "words": "theme design colours palette customize skin editor rename", "shortcut": "W-S-d"
+}

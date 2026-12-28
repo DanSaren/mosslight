@@ -1,0 +1,79 @@
+{
+  "name": "Cinder",
+  "species": "Dragon hatchling",
+  "icon": "dragon",
+  "order": 4,
+  "hint": "Three feet long and already hoarding",
+  "gait": "walk",
+  "speed": 4.6,
+  "loops": {
+    "walk": 0.82,
+    "stand": 2.8,
+    "sit": 3.6,
+    "happy": 1.1,
+    "sleep": 4.0
+  },
+  "nap": 1.3,
+  "light": {
+    "walk": [
+      4.9,
+      2.5
+    ],
+    "stand": [
+      4.9,
+      2.5
+    ],
+    "sit": [
+      3.4,
+      0.75
+    ],
+    "happy": [
+      3.4,
+      0.75
+    ],
+    "sleep": [
+      4.7,
+      0.75
+    ]
+  },
+  "lines": {
+    "hello": [
+      "RAWR. I mean, hello, %n."
+    ],
+    "day": [
+      "One day I'll be as big as a house. A small house.",
+      "I'm guarding the taskbar. Nobody's stolen it yet."
+    ],
+    "evening": [
+      "Want me to light the candles? I can light the candles."
+    ],
+    "night": [
+      "Dragons don't need sleep. *yawn*"
+    ],
+    "pet": [
+      "Hehe. That tickles. *puff*",
+      "Careful, warm!"
+    ],
+    "call": [
+      "Charge!",
+      "Coming in fast!"
+    ],
+    "quest": [
+      "VICTORY!",
+      "Another trophy for the hoard!"
+    ],
+    "glint": [
+      "For the hoard!",
+      "Mine! Ours. Mine."
+    ],
+    "rain": [
+      "Hsss. My fire doesn't like that."
+    ],
+    "busy": [
+      "It's nearly as hot as me in here!"
+    ],
+    "copy": [
+      "Hoarded it."
+    ]
+  }
+}

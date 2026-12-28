@@ -22,7 +22,7 @@ png('cool', 160, 160, soft((110, 255, 225), 0, 2, .7), 1)
 png('violet', 160, 160, soft((170, 110, 255), 0, 2, .75), 1)
 # what flies up when you click, one per school of magic
 def star4(c): return lambda x, y: (*[int(v + (255 - v) * max(0, 1 - 2.2 * math.hypot(x, y))) for v in c], min(1, 1.5 * max(0, 1 - (abs(x) ** .5 + abs(y) ** .5)) + max(0, .5 - math.hypot(x, y)) ** 2 * 3))
-for n, c in (('arcane', (176, 120, 255)), ('fire', (255, 140, 50)), ('frost', (140, 215, 255))): png('spark-' + n, 24, 24, star4(c))
+for n, c in (('arcane', (176, 120, 255)), ('fire', (255, 140, 50)), ('frost', (140, 215, 255)), ('tide', (90, 190, 255))): png('spark-' + n, 24, 24, star4(c))
 def runes(x, y):  # the circle that turns behind the start menu's lantern and the lock screen
     r, t = math.hypot(x, y), math.atan2(y, x); v = 0
     for q, w in ((.94, .012), (.78, .007), (.40, .007)): v = max(v, 1 - abs(r - q) / w)
@@ -53,6 +53,9 @@ png('glint', 64, 64, lambda x, y: (255, 246, 205, 1) if abs(x) ** .5 + abs(y) **
 png('petal', 24, 24, lambda x, y: (255, 185 + 40 * x, 205 + 20 * x, .95) if (x / .85) ** 2 + (y / (.42 + .18 * x)) ** 2 < 1 else None)
 png('leaf', 24, 24, lambda x, y: ((250, 214, 120, .95) if abs(y) > .06 else (205, 150, 70, .95)) if abs(y) < .45 * (1 - x * x) ** .8 else None)
 png('bubble', 32, 32, lambda x, y: (255, 255, 255, .95) if math.hypot(x + .32, y + .36) < .15 else ((225, 250, 255, .7) if .72 < math.hypot(x, y) < .88 else (200, 240, 250, .16)) if math.hypot(x, y) < .88 else None)
+png('cog', 28, 28, lambda x, y: (lambda r, a: (int(250 - 60 * r + 20 * (y < 0)), int(196 - 70 * r), int(104 - 40 * r), 1) if .30 < r < (.94 if math.cos(a * 8) > 0 else .70) else None)(math.hypot(x, y), math.atan2(y, x)))
+png('dust', 16, 16, lambda x, y: (255, 232, 180, max(0, 1 - math.hypot(x, y)) ** 1.6))
+png('page', 40, 40, lambda x, y: ((120, 90, 70, .8) if abs((y * 5) % 1 - .5) < .16 and abs(x) < .42 and abs(y) < .55 else (246, 233, 202, .96)) if abs(x - .08 * math.sin(y * 3)) < .58 and abs(y) < .78 else None)
 png('rain', 6, 40, lambda x, y: (205, 225, 245, .75 * (1 - abs(x)) * (.5 + .5 * y)))
 for n, k in ((0, -1), (1, 1)): png(f'bird{n}', 48, 30, lambda x, y: (44, 58, 78, .85) if abs(y - (k * .62 * math.sin(min(1, abs(x)) * 2.6) * -1 + .1)) < .17 * (1.1 - abs(x)) + .03 and abs(x) < .95 else None)
 R = 22050; rnd = random.Random(7)

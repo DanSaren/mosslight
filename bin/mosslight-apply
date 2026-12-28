@@ -42,7 +42,8 @@ def rc():
     X |= {'shotArea': ex(BIN + '/mosslight-shot area'), 'shotFull': ex(BIN + '/mosslight-shot full'), 'style': ex(ipc, 'launch style'), 'lock': ex(BIN + '/mosslight-lock'),
          'next': '<action name="NextWindow"/>', 'prev': '<action name="PreviousWindow"/>', 'close': '<action name="Close"/>', 'close2': '<action name="Close"/>', 'maximize': '<action name="ToggleMaximize"/>', 'minimize': '<action name="Iconify"/>',
          'snapLeft': '<action name="SnapToEdge" direction="left" combine="yes"/>', 'snapRight': '<action name="SnapToEdge" direction="right" combine="yes"/>', 'fullscreen': '<action name="ToggleFullscreen"/>', 'showDesktop': '<action name="ToggleShowDesktop"/>',
-         'volUp': ex(vol % (lim, st, '+')), 'volDown': ex(vol % (lim, st, '-')), 'mute': ex('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle')}
+         'volUp': ex(vol % (lim, st, '+')), 'volDown': ex(vol % (lim, st, '-')), 'mute': ex('wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle'),
+         'lightUp': ex('brightnessctl -q set 5%+'), 'lightDown': ex('brightnessctl -q -n2 set 5%-'), 'playPause': ex(ipc, 'play')}
     for i in range(1, ws + 1): X[f'ws{i}'] = f'<action name="GoToDesktop" to="{i}"/>'; X[f'send{i}'] = f'<action name="SendToDesktop" to="{i}"/>'
     binds, seen = [], set()
     for a, _, key in ACTIONS:

@@ -56,5 +56,5 @@ Singleton {
     function flip(list, item) { s[list] = s[list].includes(item) ? s[list].filter(x => x !== item) : s[list].concat([item]) }
 
     function keyFor(id) { var o = s.shortcuts[id]; return o !== undefined ? o : (actions.find(a => a[0] === id) || [0, 0, ""])[2] }
-    function pretty(k) { return !k ? "Not set" : k === "Super_L" ? "Super" : k.replace(/^XF86Audio/, "").replace(/W-/, "Super + ").replace(/C-/, "Ctrl + ").replace(/A-/, "Alt + ").replace(/S-/, "Shift + ").replace(/Return$/, "Enter").replace(/ ([a-z])$/, (m, c) => " " + c.toUpperCase()) }
+    function pretty(k) { return !k ? "Not set" : k === "Super_L" ? "Super" : k.replace(/^XF86(Audio|Mon)/, "").replace(/([a-z])([A-Z])/, "$1 $2").replace(/period$/, ".").replace(/slash$/, "/").replace(/W-/, "Super + ").replace(/C-/, "Ctrl + ").replace(/A-/, "Alt + ").replace(/S-/, "Shift + ").replace(/Return$/, "Enter").replace(/ ([a-z])$/, (m, c) => " " + c.toUpperCase()) }
 }

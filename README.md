@@ -8,7 +8,11 @@ A storybook RPG desktop for Arch Linux, with a login screen to match.
 | ![Ember throne, Ironmarch Hold](docs/ember.jpg) | ![Arcane sanctum, the Stone Circle](docs/arcane.jpg) |
 | ![Old realms, Frosthollow](docs/realms.jpg) | ![The login screen](docs/login.jpg) |
 
-**Six styles** (Super+S): Old realms, Arcane sanctum, Ember throne, Frostglass citadel, Soft paint, Retro pixels. **Ten worlds.** **Schools of magic** for windows: arcane, fire, frost, and more. A quest log, a file manager, a task manager, and a fox called Pip.
+**Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen worlds.** **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. **Super+/** shows every shortcut.
+
+| | |
+|---|---|
+| ![The style workshop](docs/workshop.jpg) | ![Widgets in Glowcap Hollow](docs/widgets.jpg) |
 
 ## Install
 On Arch Linux, as an ordinary user that may use `sudo`:
@@ -34,7 +38,7 @@ Applications such as a web browser are not included; install the ones you like w
 
 That gets the newest release and rebuilds only what changed. It never touches your settings or anything in `~/.config/mosslight`. `mosslight-update --check` only looks, `mosslight-update v1.0.0` goes to exactly that version. A copy you cloned yourself follows its branch instead of the releases.
 
-**Taking your desktop along** to another computer: copy `~/.config/mosslight/settings.json`, any `styles`, `worlds`, `modules` and `music` folders beside it, and `~/.local/share/mosslight/journal.json` (quests and levels).
+**Taking your desktop along** to another computer: copy `~/.config/mosslight/settings.json`, any `styles`, `worlds`, `modules`, `companions` and `music` folders beside it, and `~/.local/share/mosslight/journal.json` (quests, levels and notes). A single style travels as one file: *Style workshop > Pack it*.
 
 ## Uninstall
 
@@ -47,15 +51,15 @@ The login screen you had before comes back. Settings stay unless you add `--sett
 
 ## Where things are
 - `bin/mosslight` starts the desktop; `install.sh` runs the steps in `install/steps`; the packages they need are listed in `install/packages`.
-- `shell/` is the interface (Quickshell/QML): `core/` shared state, `kit/` building blocks, `scene/` the background, `desktop/` icons and widgets, `panel/` the taskbar, `overlay/` menu hosts, `modules/` every feature, `styles/`, `worlds/`, `icons/`.
-- `compositor/` is our labwc: the stock one plus `anim.c` (animation engine), `anim-effects.c` (the looks), `ctl.c` (window commands and thumbnails). `build.sh` fetches the matching labwc source and builds `native/labwc`. **The stock labwc is used automatically if ours cannot run**; `MOSSLIGHT_STOCK=1` forces that.
+- `shell/` is the interface (Quickshell/QML): `core/` shared state, `kit/` building blocks, `scene/` the background, `desktop/` icons and widgets, `panel/` the taskbar, `overlay/` menu hosts, `modules/` every feature, `styles/`, `worlds/`, `companions/`, `icons/`.
+- `compositor/` is our labwc: the stock one plus `anim.c` (animation engine), `anim-effects.c`, `anim-spells.c` and `anim-schools.c` (the looks), `ctl.c` (window commands and thumbnails). `build.sh` fetches the matching labwc source and builds `native/labwc`. **The stock labwc is used automatically if ours cannot run**; `MOSSLIGHT_STOCK=1` forces that.
 - `login/` is the login screen: greetd starts `login/start`, which shows `shell/greeter.qml` as the user "greeter" from a copy in `/usr/local/share/mosslight`. `login/install.sh` installs or updates that copy, `login/remove.sh` brings the text login back. `bin/mosslight-look` carries your style, world and level over to it. If it cannot start, a text login appears instead.
 - `terminal/` is our foot: the stock terminal plus a scroll bar. `build.sh` builds `native/foot`; the stock one is used if ours cannot run.
-- `render/` is C: 3D places, Pip, item icons and carved interface pieces; `stat.c` is the system monitor. `render/all.sh` re-renders everything (slow).
-- Settings: `~/.config/mosslight/settings.json`. Quests, levels, wardrobe: `~/.local/share/mosslight/journal.json`. Cache: `~/.cache/mosslight` (safe to delete).
+- `render/` is C: 3D places, companions, item icons and carved interface pieces; `stat.c` is the system monitor. `render/all.sh` re-renders everything (slow).
+- Settings: `~/.config/mosslight/settings.json`. Quests, levels, wardrobe, notes, timers, trinkets: `~/.local/share/mosslight/journal.json`. Cache: `~/.cache/mosslight` (safe to delete).
 
 ## Keeping it fast
-- Scenery is rendered ahead of time; only small moving things are redrawn, at `App.fps`, and nothing when it is covered or nobody is there.
+- Scenery is rendered ahead of time; only small moving things are redrawn, at `App.fps`, and nothing when it is covered or nobody is there. Companions keep their own time (60 pictures a second while they move), because the eye follows them.
 - An animated window is photographed once and the picture is moved, so programs do not redraw during effects.
 - Nothing written in Python stays running.
 
@@ -69,7 +73,7 @@ After a labwc or wlroots update, run `mosslight-update` to get the window effect
 - A new package goes in a list in `install/packages`; a new step of the installation is a file in `install/steps`. Nothing else has to know.
 - After changing `shell/`, `login/install.sh` brings the login screen's copy up to date.
 - **To publish a version**, write what is new in [CHANGELOG.md](CHANGELOG.md) under `## 1.1.0`, commit, and run `tools/release.sh 1.1.0`.
-- `make-sprites.py`, `make-assets.py` and `render/all.sh` draw the artwork again; the results are in the repository, so this is only needed after changing them.
+- `make-sprites.py`, `make-ambience.py`, `make-assets.py` and `render/all.sh` draw the artwork and make the sounds again; the results are in the repository, so this is only needed after changing them.
 
 ## License
 Mosslight is free software under the [GPL-2.0](LICENSE). You may use, change and share it; versions you hand on stay under the same license, with their source.

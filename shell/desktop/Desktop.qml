@@ -24,6 +24,7 @@ FocusScope {
     readonly property var pickedFiles: picked.filter(k => k[0] === "/").map(k => dir + k)
     property string hoverDrop: ""
     property string renaming: ""
+    property string topWidget: ""      // the widget that was touched last lies on top
 
     // ---- what there is
     FolderListModel { id: fm; folder: App.fileUrl(d.dir); showDirs: true; showDirsFirst: true; showHidden: false; caseSensitive: false; nameFilters: ["*"]; onCountChanged: fresh.restart(); onStatusChanged: fresh.restart(); onDataChanged: fresh.restart(); onModelReset: fresh.restart() }
@@ -78,18 +79,18 @@ FocusScope {
             i.isDir && !many ? { t: "Open a terminal here", icon: "tablet", f: () => App.terminal(["-D", i.path]) } : null,
             !i.isDir && !many && i.icon !== "image" ? { t: "Edit in Scribe", icon: "quill", f: () => App.openText(i.path) } : null,
             i.icon === "image" && !many ? { t: "Use as wallpaper", icon: "image", f: () => Config.s.wallpaper = i.path } : null, App.line,
-            { t: "Cut", icon: "sword", key: "Ctrl + X", f: () => Files.hold(pickedFiles, true) }, { t: "Copy", icon: "scroll", key: "Ctrl + C", f: () => Files.hold(pickedFiles, false) },
-            { t: "Rename", icon: "quill", key: "F2", off: many, f: () => d.renaming = i.key }, { t: "Compress", icon: "chest", f: () => op(["pack", dir].concat(pickedFiles)) },
-            !many && /\.(zip|tar|tgz|tar\.\w+)$/i.test(i.name) ? { t: "Extract here", icon: "chest", f: () => op(["unpack", dir, i.path]) } : null, App.line,
-            { t: "Move to Trash", icon: "cauldron", danger: true, key: "Delete", f: () => trash() } ])
+            { t: "Cut", icon: "scissors", key: "Ctrl + X", f: () => Files.hold(pickedFiles, true) }, { t: "Copy", icon: "copy", key: "Ctrl + C", f: () => Files.hold(pickedFiles, false) },
+            { t: "Rename", icon: "quill", key: "F2", off: many, f: () => d.renaming = i.key }, { t: "Compress", icon: "archive", f: () => op(["pack", dir].concat(pickedFiles)) },
+            !many && /\.(zip|tar|tgz|tar\.\w+)$/i.test(i.name) ? { t: "Extract here", icon: "archive", f: () => op(["unpack", dir, i.path]) } : null, App.line,
+            { t: "Move to Trash", icon: "trash", danger: true, key: "Delete", f: () => trash() } ])
     }
     function deskMenu(x, y) {
         App.menu(x, y, [ { t: "New folder", icon: "folder", f: () => make("mkdir") }, { t: "New note", icon: "file", f: () => make("touch") },
-            { t: "Paste", icon: "scroll", key: "Ctrl + V", f: () => paste() }, App.line,
-            { t: "Sort icons", icon: "hourglass", row: [["name", "A–Z"], ["kind", "Kind"], ["time", "New"]].map(q => ({ t: q[1], f: () => arrange(q[0]) })) },
-            { t: "Icon size", icon: "lens", row: [[48, "S"], [64, "M"], [84, "L"]].map(q => ({ t: q[1], f: () => Config.s.iconSize = q[0] })) },
+            { t: "Paste", icon: "paste", key: "Ctrl + V", f: () => paste() }, App.line,
+            { t: "Sort icons", icon: "list", row: [["name", "A–Z"], ["kind", "Kind"], ["time", "New"]].map(q => ({ t: q[1], f: () => arrange(q[0]) })) },
+            { t: "Icon size", icon: "grid", row: [[48, "S"], [64, "M"], [84, "L"]].map(q => ({ t: q[1], f: () => Config.s.iconSize = q[0] })) },
             { t: "Widgets", icon: "puzzle", f: () => App.settings("Widgets") }, App.line,
-            { t: "Next world", icon: "map", f: () => App.nextWorld() }, { t: "Next style", icon: "palette", key: Config.pretty(Config.keyFor("style")), f: () => App.nextStyle() },
+            { t: "Next world", icon: "globe", f: () => App.nextWorld() }, { t: "Next style", icon: "palette", key: Config.pretty(Config.keyFor("style")), f: () => App.nextStyle() },
             { t: Config.s.animate ? "Pause the scenery" : "Wake the scenery", icon: "leaf", f: () => Config.s.animate = !Config.s.animate }, App.line,
             { t: "Open the Desktop folder", icon: "satchel", f: () => App.openFiles(dir) }, { t: "Terminal", icon: "tablet", f: () => App.terminal(["-D", dir]) },
             { t: "Desktop settings", icon: "gear", f: () => App.settings("Desktop") } ])
@@ -105,7 +106,7 @@ FocusScope {
 
     // ---- empty space: click, menu, and a rubber band
     MouseArea { id: back; anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; property point from; property bool band: false
-        onPressed: m => { d.forceActiveFocus(); d.renaming = ""; from = Qt.point(m.x, m.y); band = false; if (!(m.modifiers & Qt.ControlModifier)) d.sel = ({}); if (m.button === Qt.RightButton) d.deskMenu(m.x, m.y); else d.pressed(m) }
+        onPressed: m => { App.closePopup(); d.forceActiveFocus(); d.renaming = ""; from = Qt.point(m.x, m.y); band = false; if (!(m.modifiers & Qt.ControlModifier)) d.sel = ({}); if (m.button === Qt.RightButton) d.deskMenu(m.x, m.y); else d.pressed(m) }
         onPositionChanged: m => { if (!(pressedButtons & Qt.LeftButton) || !Config.s.desktopIcons) return; if (!band && Math.abs(m.x - from.x) + Math.abs(m.y - from.y) < 10) return; band = true
             rub.x = Math.min(m.x, from.x); rub.y = Math.min(m.y, from.y); rub.width = Math.abs(m.x - from.x); rub.height = Math.abs(m.y - from.y)
             var s = {}; d.items.forEach(i => { var p = d.places[i.key]; if (!p) return; var x = d.padL + p[0] * d.cw, y = d.padT + p[1] * d.ch; if (x + d.cw - 20 > rub.x && x + 20 < rub.x + rub.width && y + d.ch - 14 > rub.y && y + 6 < rub.y + rub.height) s[i.key] = true }); if (!Config.same(s, d.sel)) d.sel = s }
@@ -125,7 +126,8 @@ FocusScope {
             d.op([g.proposedAction === Qt.CopyAction && !key && (g.modifiers & Qt.ControlModifier) ? "copy" : "move", there].concat(src)); g.accept(Qt.CopyAction) } }
     Rectangle { id: ghost; property bool on: false; property var at: [0, 0]; visible: on && !d.hoverDrop; x: d.padL + at[0] * d.cw; y: d.padT + at[1] * d.ch; width: d.cw; height: d.ch; radius: Theme.r; color: Qt.alpha(Theme.spell, .12); border { width: 1; color: Qt.alpha(Theme.spell, .6) } Behavior on x { NumberAnimation { duration: Theme.ms * .5 } } Behavior on y { NumberAnimation { duration: Theme.ms * .5 } } }
 
-    Repeater { model: Registry.ofKind("widget").filter(w => Config.s.widgets.includes(w.id)); Widget { required property var modelData; mod: modelData; desk: d } }
+    // ScriptModel: when one is added or removed, the others stay as they are
+    Repeater { model: ScriptModel { values: Config.s.widgets.filter(i => { var m = Registry.module(i.replace(/#.*/, "")); return m && m.kind === "widget" }) } Widget { desk: d } }
     Repeater { model: Config.s.desktopIcons ? d.items : []; DeskIcon { required property var modelData; item: modelData; desk: d } }
     Rectangle { id: rub; visible: back.band; color: Qt.alpha(Theme.spell, .14); radius: Theme.r * .5; border { width: 1; color: Theme.spell } }
 }

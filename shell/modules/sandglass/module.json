@@ -1,0 +1,11 @@
+{
+  "name": "Sandglass",
+  "icon": "hourglass",
+  "order": 27,
+  "hint": "The timer that ends next",
+  "place": [
+    0.5,
+    0.3
+  ],
+  "kind": "widget"
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "app",
+  "name": "Hourglass",
+  "icon": "hourglass",
+  "order": 4,
+  "group": "tool",
+  "hint": "Timers, alarms and a stopwatch",
+  "titles": "^Hourglass$",
+  "shortcut": "W-t",
+  "words": "timer alarm stopwatch clock countdown reminder pomodoro"
+}

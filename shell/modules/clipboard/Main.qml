@@ -11,7 +11,7 @@ FocusScope { id: c; implicitWidth: 540; implicitHeight: 560
     Process { running: true; command: ["cliphist", "list"]; stdout: StdioCollector { onStreamFinished: c.all = text.split("\n").filter(x => x).slice(0, Config.s.clipMax).map(x => { var i = x.indexOf("\t"); return { id: x.slice(0, i), text: x.slice(i + 1) } }) } }
     Frame { anchors.fill: parent
         Title { x: 26; y: 22; text: "Clipboard" }
-        Btn { text: "Clear all"; icon: "cauldron"; danger: true; enabled: c.all.length > 0; anchors { right: parent.right; rightMargin: 24 } y: 16; onClicked: { App.run(["cliphist", "wipe"]); c.all = [] } }
+        Btn { text: "Clear all"; icon: "trash"; danger: true; enabled: c.all.length > 0; anchors { right: parent.right; rightMargin: 24 } y: 16; onClicked: { App.run(["cliphist", "wipe"]); c.all = [] } }
         Field { id: cf; x: 24; y: 62; width: parent.width - 48; icon: "lens"; hint: "Search what you copied"; focus: true; input.focus: true; input.onTextChanged: c.sel = 0; onAccepted: if (c.hits[c.sel]) c.use(c.hits[c.sel])
             input.Keys.onDownPressed: { c.sel = Math.min(c.hits.length - 1, c.sel + 1); cl.positionViewAtIndex(c.sel, ListView.Contain) } input.Keys.onUpPressed: { c.sel = Math.max(0, c.sel - 1); cl.positionViewAtIndex(c.sel, ListView.Contain) } }
         ListView { id: cl; x: 24; y: 108; width: parent.width - 60; height: parent.height - 134; clip: true; spacing: 3; boundsBehavior: Flickable.StopAtBounds; model: c.hits

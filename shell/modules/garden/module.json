@@ -1,0 +1,11 @@
+{
+  "name": "Garden pot",
+  "icon": "sprout",
+  "order": 24,
+  "hint": "Grows when you get things done",
+  "place": [
+    0.1,
+    0.985
+  ],
+  "kind": "widget"
+}

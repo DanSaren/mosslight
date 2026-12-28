@@ -1,0 +1,15 @@
+{
+  "kind": "overlay",
+  "name": "Glyphs",
+  "icon": "smile",
+  "order": 52,
+  "place": "center",
+  "group": "tool",
+  "hint": "Emoji, signs, letters and runes to copy",
+  "shortcut": "W-period",
+  "shortcutName": "Glyphs (emoji and signs)",
+  "words": "emoji symbols characters special unicode",
+  "defaults": {
+    "glyphsUsed": []
+  }
+}

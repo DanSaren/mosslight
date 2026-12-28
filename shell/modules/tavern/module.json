@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "The Tavern",
+  "icon": "dice",
+  "order": 9,
+  "group": "play",
+  "hint": "Three small games by the fire",
+  "titles": "^The Tavern$",
+  "words": "game minesweeper memory pairs lights out puzzle"
+}

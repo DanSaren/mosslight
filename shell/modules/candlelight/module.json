@@ -1,0 +1,74 @@
+{
+  "kind": "hud",
+  "name": "Candlelight",
+  "icon": "candle",
+  "order": 60,
+  "hint": "Warmer, softer light in the evening",
+  "words": "night light blue light filter warm redshift",
+  "settings": [
+    {
+      "k": "candle",
+      "c": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "auto",
+          "In the evening"
+        ],
+        [
+          "on",
+          "Always"
+        ]
+      ],
+      "t": "Candlelight",
+      "h": "Easier on the eyes, and on your sleep",
+      "d": "off"
+    },
+    {
+      "k": "candleWarmth",
+      "n": [
+        10,
+        100,
+        5,
+        "%"
+      ],
+      "t": "Warmth",
+      "d": 45
+    },
+    {
+      "k": "candleDim",
+      "n": [
+        0,
+        80,
+        5,
+        "%"
+      ],
+      "t": "Dimmer",
+      "d": 10
+    },
+    {
+      "k": "candleFrom",
+      "n": [
+        0,
+        23,
+        1,
+        ":00"
+      ],
+      "t": "From",
+      "d": 20
+    },
+    {
+      "k": "candleTo",
+      "n": [
+        0,
+        23,
+        1,
+        ":00"
+      ],
+      "t": "Until",
+      "d": 7
+    }
+  ]
+}

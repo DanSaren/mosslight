@@ -1,0 +1,82 @@
+{
+  "name": "Soot",
+  "species": "Cat",
+  "icon": "cat",
+  "order": 2,
+  "hint": "Dressed for the opera, sleeps through it",
+  "gait": "walk",
+  "speed": 4.4,
+  "loops": {
+    "walk": 0.8,
+    "stand": 3.2,
+    "sit": 4.4,
+    "happy": 1.0,
+    "sleep": 4.2
+  },
+  "nap": 2.2,
+  "light": {
+    "walk": [
+      4.9,
+      2.3
+    ],
+    "stand": [
+      4.9,
+      2.3
+    ],
+    "sit": [
+      2.9,
+      0.8
+    ],
+    "happy": [
+      2.9,
+      0.8
+    ],
+    "sleep": [
+      4.4,
+      0.8
+    ]
+  },
+  "lines": {
+    "hello": [
+      "Oh. You.",
+      "I kept your seat warm. It is mine now."
+    ],
+    "morning": [
+      "It is breakfast. I checked."
+    ],
+    "day": [
+      "I pushed something off a shelf. You may thank me.",
+      "Do not get up. I will not."
+    ],
+    "evening": [
+      "The sunny spot has moved. Unacceptable."
+    ],
+    "night": [
+      "The night is mine. You may share it.",
+      "I saw a moth. It saw me."
+    ],
+    "pet": [
+      "You may continue.",
+      "Left a bit. Acceptable.",
+      "Prrrr."
+    ],
+    "call": [
+      "I was going there anyway.",
+      "Perhaps."
+    ],
+    "quest": [
+      "You did the thing. Hm.",
+      "Adequate."
+    ],
+    "rain": [
+      "The sky is broken. Mend it."
+    ],
+    "glint": [
+      "Mine.",
+      "It moved. I caught it."
+    ],
+    "focus": [
+      "I shall sit on something important."
+    ]
+  }
+}

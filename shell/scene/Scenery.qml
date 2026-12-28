@@ -4,7 +4,7 @@ import QtQuick
 import qs.core
 import "paint.js" as P
 
-// A painted scene in four parallax layers, with weather, wildlife and Pip.
+// A painted scene in four parallax layers, with weather, wildlife and companions.
 Item {
     id: r
     property bool custom; property bool covered; property bool forged
@@ -57,7 +57,7 @@ Item {
     Timer { id: swap; interval: Theme.ms ? 320 : 1; onTriggered: { r.shown = r.world; r.repaint(); r.reseed(); lift.restart() } }
     Timer { id: lift; interval: 60; onTriggered: veil.opacity = 0 }
     Timer { interval: 600000; running: true; repeat: true; triggeredOnStart: true; onTriggered: r.clock() }
-    Timer { interval: 1500000; running: Config.s.weather === "auto"; repeat: true; triggeredOnStart: true; onTriggered: { var q = Math.random(); r.sky = q < .55 ? "clear" : q < .75 ? "mist" : Theme.worldNow.cold ? "snow" : "rain" } }
+    Timer { interval: 1500000; running: Config.s.weather === "auto"; repeat: true; triggeredOnStart: true; onTriggered: { var q = Math.random(); r.sky = q < .55 ? "clear" : q < .75 ? "mist" : Theme.worldNow.cold ? "snow" : Theme.worldNow.dry ? "clear" : "rain" } }
     Timer { id: late; property var shot: null; interval: 300; onTriggered: { if (shot) shot.saveToFile(App.home + "/.cache/mosslight-lock.png"); shot = null } }  // never write through the link
     // a still of the scene for the lock screen
     Timer { id: snap; interval: 2500; onTriggered: if (r.pic) App.run(["ln", "-sfn", r.pic + "-bg.png", App.home + "/.cache/mosslight-lock.png"]); else if (!r.custom && r.width > 100 && !r.covered) stage.grabToImage(i => { App.run(["rm", "-f", App.home + "/.cache/mosslight-lock.png"]); late.shot = i; late.restart() }) }
@@ -96,7 +96,7 @@ Item {
             Canvas { id: fire; visible: Journal.focusing; width: 170 * r.u; height: 170 * r.u; x: l3.width * .5 + 70 * r.u; y: r.gy + 78 * r.u - height
                 readonly property int tk: visible ? r.t >> 1 : 0; onTkChanged: requestPaint()
                 onPaint: { var g = getContext("2d"), s = width / 170, k = tk; g.clearRect(0, 0, width, height); g.save(); g.scale(s, s); P.glow(g, 85, 125, 84, "#ffab4a", .5 + .06 * Math.sin(k * .9)); g.lineCap = "round"; g.lineWidth = 11; g.strokeStyle = "#6b4434"; g.beginPath(); g.moveTo(52, 156); g.lineTo(116, 146); g.moveTo(54, 145); g.lineTo(118, 157); g.stroke(); [["#ff7a35", 30, 66], ["#ffab45", 21, 48], ["#ffe79a", 11, 28]].forEach(function (f, i) { var w = f[1], h = f[2] * (1 + .12 * Math.sin(k * (.8 + i * .3))), b = Math.sin(k * .6 + i) * 6; g.fillStyle = f[0]; g.beginPath(); g.moveTo(85 - w, 143); g.bezierCurveTo(85 - w, 143 - h * .5, 85 - w * .2 + b * .4, 143 - h * .6, 85 + b, 143 - h); g.bezierCurveTo(85 + w * .4, 143 - h * .55, 85 + w, 143 - h * .4, 85 + w, 143); g.quadraticCurveTo(85, 156, 85 - w, 143); g.fill() }); g.restore() } }
-            Pip { id: pip; visible: Config.s.companion && !r.custom; u: r.u; span: l3.width; baseY: r.gy + 62 * r.u; night: r.li.n; onSparkle: (x, y) => r.sparks(l3.x + x, y); forged: r.forged }
+            Companions { id: pip; anchors.fill: parent; visible: !r.custom; u: r.u; span: l3.width; baseY: r.gy + 62 * r.u; night: r.li.n; active: Config.s.animate && !r.covered && !r.custom; onSparkle: (x, y) => r.sparks(l3.x + x, y) }
             Image { visible: !!r.pic; anchors.fill: parent; source: r.pic ? App.fileUrl(r.pic + "-fg.png") : ""; asynchronous: true; onStatusChanged: if (status === Image.Error) r.mend(); retainWhileLoading: true; smooth: sourceSize.width !== width }
             Repeater { model: r.pic ? r.lamps.filter(q => q.near) : []; Lamp {} } }
         Repeater { id: rep; model: r.parts.length
@@ -113,9 +113,9 @@ Item {
     function kind() { if (weather === "rain") return "rain"; if (weather === "snow") return "snow"; var a = Theme.worldNow.air || {}; return (li.n > .35 ? a.night : a.day) || "spore" }
     function reseed() {
         if (custom || width < 50) { parts = []; return }
-        var k = kind(), n = Math.round({ rain: 60, snow: 60, fly: 28, leaf: 18, bubble: 26, ember: 34, petal: 24, spore: 22, seed: 20 }[k] * App.density), a = []
-        for (var i = 0; i < n; i++) { var z = .5 + Math.random() * .8, q = { k: k, z: z, f: Math.random() * 6.28, x: Math.random() * width, y: Math.random() * height, src: { rain: "rain", snow: "snow", fly: "fly", leaf: "leaf", bubble: "bubble", ember: "ember", petal: "petal", spore: "spore", seed: "seed" }[k] }
-            var s = { rain: 3, snow: 11, fly: 30, leaf: 16, bubble: 17, ember: 15, petal: 15, spore: 18, seed: 22 }[k] * z * Math.max(.7, u); q.w = s; q.h = k === "rain" ? 34 * z * u : s; if (k === "rain") q.rot = 8; if (k === "fly") q.y = height * (.4 + Math.random() * .5); a.push(q) }
+        var k = kind(), n = Math.round({ rain: 60, snow: 60, fly: 28, leaf: 18, bubble: 26, ember: 34, petal: 24, spore: 22, seed: 20, sand: 34, spray: 20, page: 9, dust: 30 }[k] * App.density), a = []
+        for (var i = 0; i < n; i++) { var z = .5 + Math.random() * .8, q = { k: k, z: z, f: Math.random() * 6.28, x: Math.random() * width, y: Math.random() * height, src: ({ sand: "dust", spray: "puff" })[k] || k }
+            var s = { rain: 3, snow: 11, fly: 30, leaf: 16, bubble: 17, ember: 15, petal: 15, spore: 18, seed: 22, sand: 9, spray: 26, page: 26, dust: 12 }[k] * z * Math.max(.7, u); q.w = s; q.h = k === "rain" ? 34 * z * u : s; if (k === "rain") q.rot = 8; if (k === "fly") q.y = height * (.4 + Math.random() * .5); a.push(q) }
         parts = a
     }
     function step() {
@@ -126,6 +126,10 @@ Item {
             case "snow": p.y += 1.5 * z * d; p.x += Math.sin(t * .02 + p.f) * .7 * d; break
             case "fly": p.x += Math.sin(t * .013 * z + p.f) * .9 * d; p.y += Math.cos(t * .017 * z + p.f * 2) * .6 * d; if (t & 1) it.opacity = Math.max(0, Math.sin(t * .05 * z + p.f)) * .95; break
             case "spore": p.y -= .45 * z * d; p.x += Math.sin(t * .02 + p.f) * .6 * d; if (t % 3 === 0) it.opacity = .25 + .6 * Math.abs(Math.sin(t * .03 * z + p.f)); break
+            case "sand": p.x += (2.6 + Math.sin(t * .015 + p.f) * 1.2) * z * d; p.y += (.35 + Math.sin(t * .05 + p.f) * .5) * z * d; it.opacity = .55; break
+            case "spray": p.x += .5 * z * d; p.y -= .25 * z * d; it.opacity = .10 + .08 * Math.sin(t * .02 + p.f); break
+            case "dust": p.y -= .12 * z * d; p.x += Math.sin(t * .008 + p.f) * .3 * d; if (t % 3 === 0) it.opacity = .15 + .5 * Math.abs(Math.sin(t * .012 * z + p.f)); break
+            case "page": p.x += Math.sin(t * .012 + p.f) * 1.1 * z * d; p.y += (.25 + Math.cos(t * .02 + p.f) * .35) * z * d; it.opacity = .85; if (t % 2 === 0) it.rotation = Math.round(Math.sin(t * .016 + p.f) * 14) * 3; break
             case "leaf": case "petal": case "seed": p.x += (1 + Math.sin(t * .02 + p.f) * .7) * z * d; p.y += (.7 + Math.cos(t * .03 + p.f) * .5) * z * d; if (t % 3 === 0) it.rotation = Math.round(Math.sin(t * .03 + p.f) * 9) * 8; break
             case "bubble": p.y -= 1.3 * z * d; p.x += Math.sin(t * .05 + p.f) * .5 * d; it.opacity = .75; break
             case "ember": p.y -= 1.4 * z * d; p.x += Math.sin(t * .03 + p.f) * .8 * d; it.opacity = .35 + .65 * Math.abs(Math.sin(t * .06 * z + p.f)); break
@@ -133,18 +137,16 @@ Item {
             if (p.x < -40) p.x = W + 30; if (p.x > W + 40) p.x = -30; if (p.y < -40) { p.y = H + 20; p.x = Math.random() * W } if (p.y > H + 40) { p.y = -30; p.x = Math.random() * W }
             it.x = Math.round(p.x); it.y = Math.round(p.y) }
         if (Config.s.parallax && App.tier > 0) { var ax = mx * 2 - px, ay = my * 2 - py; if (Math.abs(ax) + Math.abs(ay) > .02) { px += ax * Math.min(1, .1 * d); py += ay * Math.min(1, .1 * d) } }
-        pip.step()
         if (Config.s.glintHunt && !glint && Math.random() < .0008 * d) glint = { x: W * (.12 + Math.random() * .8), y: H * (.12 + Math.random() * .6) }
     }
     Timer { interval: 1000 / App.fps; repeat: true; running: Config.s.animate && !r.covered; onTriggered: r.step() }
     Connections { target: App; function onDensityChanged() { r.reseed() } }
-    Connections { target: App; function onPip(kind) { pip.say(kind) } }
     onLiNChanged: reseed()
     readonly property bool liN: li.n > .35
     function call(x) { if (Config.s.companion) pip.call(x - l3.x) }
     function press(m) {
         if (glint && Config.s.glintHunt && Math.abs(glint.x - m.x) < 34 && Math.abs(glint.y - m.y) < 34) { sparks(glint.x, glint.y); glint = null; Journal.earn(1); App.blip("glint"); pip.say("glint"); return }
-        if (pip.visible && pip.hit(m.x - l3.x, m.y - l3.y)) { pip.pet(); return }
+        if (pip.visible && pip.petAt(m.x - l3.x, m.y - l3.y)) return
         if (Config.s.clickSparks && Config.s.animate) sparks(m.x, m.y)
     }
 }

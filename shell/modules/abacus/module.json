@@ -1,0 +1,11 @@
+{
+  "kind": "app",
+  "name": "Abacus",
+  "icon": "abacus",
+  "order": 6,
+  "group": "tool",
+  "hint": "Sums that are remembered, and a table of measures",
+  "titles": "^Abacus$",
+  "shortcut": "W-c",
+  "words": "calculator math convert units percent"
+}

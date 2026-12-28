@@ -22,7 +22,7 @@ Item {
                 Rectangle { visible: !!it.d.line; width: parent.width - 12; x: 6; height: 1; anchors.verticalCenter: parent.verticalCenter; color: Qt.alpha(Theme.edge, .5) }
                 Rectangle { anchors.fill: parent; visible: !it.d.line && m.at === it.index; radius: Theme.r * .6; color: it.d.danger ? Qt.alpha(Theme.danger, .28) : Qt.alpha(Theme.accent, .2); Rectangle { width: 3; height: parent.height; color: it.d.danger ? Theme.danger : Theme.accent } }
                 Icon { visible: !!it.d.icon; name: it.d.icon || "app"; size: 20; x: 10; anchors.verticalCenter: parent.verticalCenter }
-                Label { visible: !it.d.line; x: 40; anchors.verticalCenter: parent.verticalCenter; text: (it.d.on ? "✓ " : "") + (it.d.t || ""); color: it.d.danger ? Qt.lighter(Theme.danger, 1.2) : Theme.text }
+                Label { visible: !it.d.line; x: 40; anchors.verticalCenter: parent.verticalCenter; text: (it.d.on ? "✓ " : "") + (it.d.t || ""); color: it.d.danger ? Theme.alarm : Theme.text }
                 Label { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } text: it.d.key || ""; faint: true; add: -2 }
                 MouseArea { anchors.fill: parent; enabled: !it.d.line; hoverEnabled: true; cursorShape: it.d.off || it.d.row ? Qt.ArrowCursor : Qt.PointingHandCursor; onEntered: m.at = it.d.off || it.d.row ? -1 : it.index; onClicked: m.pick(it.d) }
                 Row { visible: !!it.d.row; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } spacing: 4; Repeater { model: it.d.row || []; Btn { required property var modelData; width: Math.max(28, met.advanceWidth(modelData.t) + 16); height: 26; text: modelData.t; onClicked: { m.done(); modelData.f() } } } } } } }

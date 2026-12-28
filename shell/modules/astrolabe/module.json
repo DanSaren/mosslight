@@ -1,0 +1,11 @@
+{
+  "name": "Astrolabe",
+  "icon": "clock",
+  "order": 21,
+  "hint": "A clock with hands, the sun and the moon",
+  "place": [
+    0.86,
+    0.03
+  ],
+  "kind": "widget"
+}

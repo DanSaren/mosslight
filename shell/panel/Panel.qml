@@ -23,19 +23,21 @@ PanelWindow {
     function barMenu(x) {
         var tops = ToplevelManager.toplevels.values
         App.menu(x, Config.s.panelTop ? implicitHeight : screen.height - implicitHeight, [
-            { t: "Task Manager", icon: "hourglass", key: Config.pretty(Config.keyFor("tasks")), f: () => App.launch("tasks") }, { t: "Terminal", icon: "tablet", f: () => App.launch("terminal") }, App.line,
-            { t: "Minimise all windows", icon: "moon", off: !tops.length, f: () => tops.forEach(t => t.minimized = true) }, { t: "Bring all windows back", icon: "eye", off: !tops.some(t => t.minimized), f: () => tops.forEach(t => t.minimized = false) },
-            { t: "Close all windows", icon: "fireball", danger: true, off: !tops.length, f: () => tops.forEach(t => t.close()) }, App.line,
-            { t: "Move to the " + (Config.s.panelTop ? "bottom" : "top"), icon: "map", f: () => Config.s.panelTop = !Config.s.panelTop }, { t: "Floating", icon: "leaf", on: Config.s.floatPanel, f: () => Config.s.floatPanel = !Config.s.floatPanel },
-            { t: "Window previews", icon: "eye", on: Config.s.winPreviews, f: () => Config.s.winPreviews = !Config.s.winPreviews }, App.line,
+            { t: "Task Manager", icon: "pulse", key: Config.pretty(Config.keyFor("tasks")), f: () => App.launch("tasks") }, { t: "Terminal", icon: "tablet", f: () => App.launch("terminal") }, { t: "All windows at once", icon: "windows", key: Config.pretty(Config.keyFor("overview")), f: () => App.toggle("overview") }, App.line,
+            { t: "Minimise all windows", icon: "winmin", off: !tops.length, f: () => tops.forEach(t => t.minimized = true) }, { t: "Bring all windows back", icon: "windows", off: !tops.some(t => t.minimized), f: () => tops.forEach(t => t.minimized = false) },
+            { t: "Close all windows", icon: "cross", danger: true, off: !tops.length, f: () => tops.forEach(t => t.close()) }, App.line,
+            { t: "Move to the " + (Config.s.panelTop ? "bottom" : "top"), icon: "undo", f: () => Config.s.panelTop = !Config.s.panelTop }, { t: "Floating", icon: "leaf", on: Config.s.floatPanel, f: () => Config.s.floatPanel = !Config.s.floatPanel },
+            { t: "Window previews", icon: "windows", on: Config.s.winPreviews, f: () => Config.s.winPreviews = !Config.s.winPreviews }, App.line,
             { t: "Lock", icon: "lock", key: Config.pretty(Config.keyFor("lock")), f: () => App.lock() }, { t: "Taskbar settings", icon: "gear", f: () => App.settings("Taskbar") } ])
     }
+    IdleInhibitor { window: bar; enabled: App.vigil !== 0 }
+    PointHandler { acceptedButtons: Qt.AllButtons; onActiveChanged: if (active) App.closePopup() }
     Surface { role: "bar"; anchors { fill: parent; margins: bar.m } shadow: false }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: m => bar.barMenu(m.x) }
 
     Row { id: left; x: bar.inset; anchors.verticalCenter: parent.verticalCenter; spacing: 4
         Btn { text: "Start"; id: startBtn; icon: Registry.hasIcon(Theme.icons, Config.s.startIcon) ? Config.s.startIcon : "start"; iconSize: 30; spin: true; height: 38; on: App.overlay === "launcher"; onClicked: { sparks.go(12); App.toggle("launcher") } Burst { id: sparks; x: 0; width: 54; height: parent.height; reach: 40 }
-            onMenu: (x, y) => { var q = bar.onScreen(this, x, y); App.menu(q.x, q.y, [ { t: "Files", icon: "satchel", f: () => App.launch("files") }, { t: "Terminal", icon: "tablet", f: () => App.launch("terminal") }, { t: "Task Manager", icon: "hourglass", f: () => App.launch("tasks") }, { t: "Settings", icon: "gear", f: () => App.settings() }, App.line, { t: "Network", icon: "net", f: () => App.settings("Network") }, { t: "Display", icon: "mirror", f: () => App.settings("Display") }, { t: "About this computer", icon: "orb", f: () => App.settings("About") }, App.line, { t: "Lock", icon: "lock", f: () => App.lock() }, { t: "Power", icon: "power", f: () => App.toggle("power") } ]) } } }
+            onMenu: (x, y) => { var q = bar.onScreen(this, x, y); App.menu(q.x, q.y, [ { t: "Files", icon: "satchel", f: () => App.launch("files") }, { t: "Terminal", icon: "tablet", f: () => App.launch("terminal") }, { t: "Task Manager", icon: "pulse", f: () => App.launch("tasks") }, { t: "Settings", icon: "gear", f: () => App.settings() }, App.line, { t: "Network", icon: "net", f: () => App.settings("Network") }, { t: "Display", icon: "monitor", f: () => App.settings("Display") }, { t: "About this computer", icon: "orb", f: () => App.settings("About") }, App.line, { t: "Lock", icon: "lock", f: () => App.lock() }, { t: "Power", icon: "power", f: () => App.toggle("power") } ]) } } }
 
     // pinned programs come first, and one that is running shows its windows in that place; then the order somebody
     // dragged them into. key: the window itself, or the id of a pinned program

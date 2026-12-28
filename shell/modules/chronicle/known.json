@@ -1,5 +1,12 @@
 [
  {
+  "match": "Could not start UPower|upower: ",
+  "say": "No battery service here",
+  "means": "The battery on the taskbar asks UPower, which is not installed or has nothing to tell. On a desktop computer that is as it should be.",
+  "fix": "On a laptop: sudo pacman -S upower",
+  "level": "info"
+ },
+ {
   "match": "mosslight-login: The login screen",
   "level": "error",
   "say": "The login screen had trouble",

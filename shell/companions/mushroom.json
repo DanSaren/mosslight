@@ -1,0 +1,70 @@
+{
+  "name": "Morel",
+  "species": "Mushroom",
+  "icon": "mushroom",
+  "order": 6,
+  "hint": "Got up one morning and left the ring",
+  "gait": "walk",
+  "speed": 3.0,
+  "loops": {
+    "walk": 0.7,
+    "stand": 2.8,
+    "sit": 4.0,
+    "happy": 0.8,
+    "sleep": 4.0
+  },
+  "light": {
+    "walk": [
+      4.4,
+      2.2
+    ],
+    "stand": [
+      4,
+      0.9
+    ],
+    "sit": [
+      4,
+      0.9
+    ],
+    "happy": [
+      4,
+      0.9
+    ],
+    "sleep": [
+      4,
+      0.9
+    ]
+  },
+  "lines": {
+    "hello": [
+      "Oh! Hello, %n. I was just growing."
+    ],
+    "morning": [
+      "Dew! Breakfast."
+    ],
+    "day": [
+      "I walked a whole yard today.",
+      "The roots say there'll be weather."
+    ],
+    "night": [
+      "This is when we grow, you know."
+    ],
+    "pet": [
+      "Mind my spots!",
+      "*puff of spores*"
+    ],
+    "call": [
+      "Coming! Small legs. Give me a minute."
+    ],
+    "quest": [
+      "Well grown!"
+    ],
+    "rain": [
+      "Rain! Oh, rain!",
+      "This is the best day."
+    ],
+    "focus": [
+      "I'm very good at standing still."
+    ]
+  }
+}

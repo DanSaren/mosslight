@@ -1,8 +1,10 @@
 #include "core.h"
 #include "scenes.h"
+#include "scenes-more.h"
 typedef void (*mapf)(v3,hit*); typedef struct { const char*n; void(*set)(void); mapf bg,fg; int indoors; } world;
 static world W[]={ {"hold",hold_set,hold_map,hold_fg,0},{"circle",circ_set,circ_map,circ_fg,0},
-{"forest",forest_set,forest_map,forest_fg,0},{"ruins",ruins_set,ruins_map,ruins_fg,1},{"cavern",cavern_set,cavern_map,cavern_fg,1},{"isles",isles_set,isles_map,isles_fg,0},{"village",village_set,village_map,village_fg,0},{"tumble",tumble_set,tumble_map,tumble_fg,0},{"station",station_set,station_map,station_fg,1},{"raven",raven_set,raven_map,raven_fg,0}
+{"forest",forest_set,forest_map,forest_fg,0},{"ruins",ruins_set,ruins_map,ruins_fg,1},{"cavern",cavern_set,cavern_map,cavern_fg,1},{"isles",isles_set,isles_map,isles_fg,0},{"village",village_set,village_map,village_fg,0},{"tumble",tumble_set,tumble_map,tumble_fg,0},{"station",station_set,station_map,station_fg,1},{"raven",raven_set,raven_map,raven_fg,0},
+{"oasis",oasis_set,oasis_map,oasis_fg,0},{"harbour",gull_set,gull_map,gull_fg,0},{"archive",lib_set,lib_map,lib_fg,1},{"glowcap",glow_set,glow_map,glow_fg,1},{"cogspire",cog_set,cog_map,cog_fg,1}
 };
 static world*w; static mapf M; static int Wd,Ht; static float *RGBA; static v3 fw,rt,upv; static int fgpass;
 static hit at(v3 p){ hit h={1e9f,0,{0,0,0}}; M(p,&h); return h; }
@@ -68,6 +70,7 @@ static void phase(int ph){ S.phase=ph; float az=.65f; if(ph==1){ S.sun=nrm(V(.55
  if(ph==0){ S.sun=nrm(V(-.85f,.24f,.55f)); S.sunc=V(2.6f,1.65f,1.0f); S.amb=V(.38f,.42f,.62f); S.zen=V(.17f,.24f,.50f); S.hor=V(.95f,.62f,.45f); S.fog=V(.52f,.40f,.42f); }
  if(ph==2){ S.sun=nrm(V(az,.17f,.72f)); S.sunc=V(2.9f,1.15f,.42f); S.amb=V(.27f,.25f,.45f); S.zen=V(.09f,.09f,.27f); S.hor=V(.95f,.38f,.18f); S.fog=V(.34f,.18f,.19f); S.stars=.15f; }
  if(ph==3){ S.sun=nrm(V(.36f,.30f,.88f)); S.sunc=V(.42f,.55f,.90f); S.amb=V(.055f,.085f,.17f); S.zen=V(.006f,.012f,.04f); S.hor=V(.035f,.06f,.13f); S.fog=V(.028f,.045f,.09f); S.stars=1; S.moon=.05f; } }
+#include "friends.h"
 #include "sprites.h"
 #include "icons.h"
 // ---- reading our own PNGs back, one-time resizing, and the terminal banner
@@ -76,9 +79,11 @@ static uint8_t*load(const char*path,int*w_,int*h_,int*ch){ FILE*f=fopen(path,"rb
  int W0=rd32(b+16),H0=rd32(b+20),c=b[25]==6?4:3; if(b[24]!=8||b[28]||W0<1||H0<1||W0>8000||H0>8000){free(b);return 0;} uint8_t*z=malloc(n); size_t zn=0; for(long i=8;i+12<=n;){ uint32_t l=rd32(b+i); if(l>(uint32_t)(n-i-12)) break; if(!memcmp(b+i+4,"IDAT",4)){memcpy(z+zn,b+i+8,l);zn+=l;} i+=l+12; }
  size_t st=(size_t)W0*c; uLongf rn=(st+1)*H0; uint8_t*r=malloc(rn),*o=malloc(st*H0); int ok=uncompress(r,&rn,z,zn)==Z_OK&&rn==(st+1)*H0; free(b);free(z); if(ok) for(int y=0;y<H0;y++){ uint8_t*s=r+y*(st+1),*d=o+y*st,*u=y?d-st:0; int ft=*s++; if(ft>1){ok=0;break;} (void)u; for(size_t x=0;x<st;x++) d[x]=s[x]+(ft==1&&x>=(size_t)c?d[x-c]:0); } free(r); if(!ok){free(o);return 0;} *w_=W0;*h_=H0;*ch=c; return o; }
 static float cub(float a,float b,float c,float d,float t){ return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))); }
-static int resize(const char*in,int w2,int h2,const char*out){ int a,b,c; uint8_t*s=load(in,&a,&b,&c); if(!s||w2<16||h2<16||w2>8000||h2>8000) return 1; float k=mx((float)w2/a,(float)h2/b),ox=(a-w2/k)/2,oy=(b-h2/k)/2; Wd=w2;Ht=h2; RGBA=malloc((size_t)w2*h2*16); float*t=malloc((size_t)w2*b*c*4);
+static int resize(const char*in,int w2,int h2,const char*out,int hard){ int a,b,c; uint8_t*s=load(in,&a,&b,&c); if(!s||w2<16||h2<16||w2>8000||h2>8000) return 1; float k=mx((float)w2/a,(float)h2/b),ox=(a-w2/k)/2,oy=(b-h2/k)/2; Wd=w2;Ht=h2; RGBA=malloc((size_t)w2*h2*16); float*t=malloc((size_t)w2*b*c*4);
  for(int y=0;y<b;y++) for(int x=0;x<w2;x++){ float u=(x+.5f)/k+ox-.5f; int i=floorf(u); float f=u-i; int X[4]; for(int q=0;q<4;q++) X[q]=(int)cl(i-1+q,0,a-1); for(int q=0;q<c;q++){ uint8_t*l=s+(size_t)y*a*c+q; t[((size_t)y*w2+x)*c+q]=cub(l[X[0]*c],l[X[1]*c],l[X[2]*c],l[X[3]*c],f); } }
  for(int y=0;y<h2;y++){ float u=(y+.5f)/k+oy-.5f; int i=floorf(u); float f=u-i; int Y[4]; for(int q=0;q<4;q++) Y[q]=(int)cl(i-1+q,0,b-1); for(int x=0;x<w2;x++){ float*d=RGBA+((size_t)y*w2+x)*4; d[3]=1; for(int q=0;q<c;q++) d[q]=sat(cub(t[((size_t)Y[0]*w2+x)*c+q],t[((size_t)Y[1]*w2+x)*c+q],t[((size_t)Y[2]*w2+x)*c+q],t[((size_t)Y[3]*w2+x)*c+q],f)/255); } }
+ // hard: for the pixel style, few colours, no soft edges and a dark outline
+ if(hard&&c==4){ for(int i=0;i<w2*h2;i++){ float*q=RGBA+i*4,al=q[3]; if(al<.45f){ q[0]=q[1]=q[2]=q[3]=0; continue; } for(int m=0;m<3;m++) q[m]=floorf(sat(q[m]/al)*8+.5f)/8; q[3]=1; } for(int y=1;y<h2-1;y++) for(int x=1;x<w2-1;x++){ float*q=RGBA+((size_t)y*w2+x)*4; if(q[3]>0) continue; if(q[7]==1||q[-1]==1||RGBA[((size_t)(y-1)*w2+x)*4+3]==1||RGBA[((size_t)(y+1)*w2+x)*4+3]==1){ q[0]=.10f;q[1]=.07f;q[2]=.12f;q[3]=.999f; } } }
  return png(out,c==4); }
 // a framed strip of the scene, as sixel graphics for the terminal
 static int banner(const char*in,const char*fgp,int w2,int h2,int blocky){ int a,b,c,a2=0,b2=0,c2=0; uint8_t*s=load(in,&a,&b,&c),*g=load(fgp,&a2,&b2,&c2); if(!s||w2<64||w2>3000||h2<30||h2>600) return 1; if(g&&(a2!=a||b2!=b||c2!=4)){free(g);g=0;} h2-=h2%6; float k=(float)a/w2; int top=(int)(b*.50f-h2*k*.58f); if(top<0)top=0; static const uint8_t B[16]={0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5}; uint8_t*o=malloc((size_t)w2*h2); int R=6,Gn=7,Bn=6;
@@ -87,8 +92,8 @@ static int banner(const char*in,const char*fgp,int w2,int h2,int blocky){ int a,
  int N=R*Gn*Bn; printf("\033Pq\"1;1;%d;%d",w2,h2); uint8_t used[512]={0}; for(size_t i=0;i<(size_t)w2*h2;i++) used[o[i]]=1; for(int i=0;i<N&&i<256;i++) if(used[i]) printf("#%d;2;%d;%d;%d",i,i/Bn/Gn*100/(R-1),i/Bn%Gn*100/(Gn-1),i%Bn*100/(Bn-1));
  for(int y=0;y<h2;y+=6){ memset(used,0,sizeof used); for(int j=0;j<6;j++) for(int x=0;x<w2;x++) used[o[(size_t)(y+j)*w2+x]]=1; for(int i=0;i<N&&i<256;i++) if(used[i]){ printf("#%d",i); int run=0,last=-1; for(int x=0;x<=w2;x++){ int m=-2; if(x<w2){ m=0; for(int j=0;j<6;j++) if(o[(size_t)(y+j)*w2+x]==i) m|=1<<j; } if(m==last){run++;continue;} if(last>=0){ if(run>3) printf("!%d%c",run,63+last); else while(run--) putchar(63+last); } last=m;run=1; } putchar('$'); } putchar('-'); } printf("\033\\"); return ferror(stdout); }
 int main(int c,char**v){
- if(c==6&&!strcmp(v[1],"resize")) return resize(v[2],atoi(v[3]),atoi(v[4]),v[5]); if(c==7&&!strcmp(v[1],"banner")) return banner(v[2],v[3],atoi(v[4]),atoi(v[5]),atoi(v[6]));
- if(c>3&&!strcmp(v[1],"icons")) return icons(v[2],atoi(v[3]),c>4?v[4]:0); if(c>2&&!strcmp(v[1],"ui")){ for(int i=3;i<c;i++) if(uiset(v[i])) fprintf(stderr,"scene: skipping %s\n",v[i]); return ui(v[2]); } if(c>5&&!strcmp(v[1],"pip")) return pipsheet(v[2],v[3],v[4],v[5]);
+ if(c==6&&!strcmp(v[1],"resize")) return resize(v[2],atoi(v[3]),atoi(v[4]),v[5],0); if(c==6&&!strcmp(v[1],"pixels")) return resize(v[2],atoi(v[3]),atoi(v[4]),v[5],1); if(c==7&&!strcmp(v[1],"banner")) return banner(v[2],v[3],atoi(v[4]),atoi(v[5]),atoi(v[6]));
+ if(c>3&&!strcmp(v[1],"icons")) return icons(v[2],atoi(v[3]),c>4?v[4]:0); if(c>2&&!strcmp(v[1],"ui")){ for(int i=3;i<c;i++) if(uiset(v[i])) fprintf(stderr,"scene: skipping %s\n",v[i]); return ui(v[2]); } if(c>6&&!strcmp(v[1],"friend")) return friendsheet(v[2],v[3],v[4],v[5],v[6],c>7?atoi(v[7]):100,c>8?atoi(v[8]):0,c>9?atoi(v[9]):0);
  if(c<6){ fprintf(stderr,"scene WORLD dawn|day|dusk|night W H OUT\n"); return 2; } for(size_t i=0;i<sizeof W/sizeof*W;i++) if(!strcmp(W[i].n,v[1])) w=&W[i]; if(!w) return 2; const char*P="dawn\0day\0\0dusk\0night"; int ph=!strcmp(v[2],"dawn")?0:!strcmp(v[2],"day")?1:!strcmp(v[2],"dusk")?2:3; (void)P;
  Wd=atoi(v[3]);Ht=atoi(v[4]); if(Wd<64||Ht<64||Wd>8000||Ht>5000) return 2; S.indoors=w->indoors; S.expo=1; phase(ph); w->set(); if(S.moon>0&&!S.indoors&&S.moon<.051f) S.moon=.05f; fw=nrm(sub(S.at,S.eye)); rt=nrm(cross(V(0,1,0),fw)); upv=cross(fw,rt); size_t n=(size_t)Wd*Ht; RGBA=malloc(n*16); DP=malloc(n*4); MT=malloc(n*4); if(!RGBA||!DP||!MT) return 1; char p[600];
  M=w->bg; go(); snprintf(p,600,"%s-bg.png",v[5]); if(png(p,0)) return 1; if(w->fg){ fgpass=1; M=w->fg; go(); snprintf(p,600,"%s-fg.png",v[5]); if(png(p,1)) return 1; }

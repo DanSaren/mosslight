@@ -1,0 +1,46 @@
+{
+  "name": "Aether glass",
+  "blurb": "Clear, light and a little unreal",
+  "order": 10,
+  "scene": "rendered",
+  "surface": "round",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightSoft",
+  "font": "Nunito",
+  "fontAdd": 0,
+  "titleFont": "Cinzel",
+  "radius": 16,
+  "magic": "stars",
+  "palette": {
+    "bg": "#0c1020",
+    "panel": "#161c34",
+    "raised": "#252e50",
+    "edge": "#8fa4e8",
+    "text": "#f0f3ff",
+    "dim": "#a9b4d8",
+    "accent": "#ffd98a",
+    "accent2": "#8fe0ff",
+    "danger": "#ff7f96"
+  },
+  "look": {
+    "opacity": 90,
+    "gloss": 45,
+    "line": 70,
+    "lineWidth": 1
+  },
+  "panel": {
+    "height": 52,
+    "inset": 14,
+    "margin": 12
+  },
+  "window": {
+    "corner": 12,
+    "border": 1,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "dots",
+    "titleTop": "#2a3560",
+    "titleBottom": "#161c34"
+  }
+}

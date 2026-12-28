@@ -1,0 +1,64 @@
+{
+  "name": "Brass works",
+  "blurb": "Copper, soot and lamplight",
+  "order": 9,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "clockwork",
+  "palette": {
+    "bg": "#15100c",
+    "panel": "#211812",
+    "raised": "#382819",
+    "edge": "#b8803c",
+    "text": "#faebd2",
+    "dim": "#c2a582",
+    "accent": "#f2b04b",
+    "accent2": "#63c0a0",
+    "danger": "#f0603c"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#4a3018",
+    "titleBottom": "#1a120c"
+  },
+  "orbs": [
+    [
+      "#f0863a",
+      "#5a2408"
+    ],
+    [
+      "#4fc0a0",
+      "#0f4438"
+    ]
+  ],
+  "ring": [
+    "#ffdf9a",
+    "#6a3f16"
+  ],
+  "art": {
+    "metal": "c98a3a",
+    "iron": "5a4030",
+    "stone": "1c140e",
+    "button": "33231a",
+    "on": "6a3f16",
+    "gem": "2f8f78",
+    "gemOn": "f0a030",
+    "wood": "3a2616"
+  }
+}

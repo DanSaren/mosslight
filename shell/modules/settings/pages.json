@@ -49,7 +49,7 @@
  ],
  "pages": {
   "World": {
-   "icon": "map",
+   "icon": "globe",
    "hint": "Where your desktop is",
    "view": "world",
    "keys": [
@@ -275,19 +275,31 @@
   },
   "Companion": {
    "icon": "fox",
-   "hint": "The fox, and time by the fire",
-   "words": "pip pet",
+   "hint": "Who walks along, and time by the fire",
+   "words": "pip pet fox cat owl dragon slime mushroom wisp friend",
    "rows": [
     {
      "k": "companion",
      "b": 1,
-     "t": "A fox lives here",
+     "t": "Companions live here",
      "h": "Click to pet, double-click the ground to call"
     },
     {
-     "k": "pipName",
-     "x": 1,
-     "t": "Name"
+     "k": "friendFps",
+     "c": [
+      [
+       60,
+       "Smooth"
+      ],
+      [
+       30,
+       "Thrifty"
+      ]
+     ],
+     "t": "How they move",
+     "h": "Thrifty spares slow computers",
+     "if": "companion",
+     "words": "framerate fps laggy"
     },
     {
      "k": "pipTalk",
@@ -310,10 +322,15 @@
      "t": "Focus session",
      "words": "pomodoro timer"
     }
+   ],
+   "view": "companions",
+   "keys": [
+    "companions",
+    "friendNames"
    ]
   },
   "Desktop": {
-   "icon": "banner",
+   "icon": "grid",
    "hint": "Icons and your hero",
    "keys": [
     "desktopLayout",
@@ -386,9 +403,10 @@
    "view": "widgets",
    "keys": [
     "widgets",
-    "widgetPlaces"
+    "widgetPlaces",
+    "widgetSizes"
    ],
-   "words": "quest clock note",
+   "words": "quest clock note music calendar garden resize size portrait",
    "rows": []
   },
   "Start menu": {
@@ -397,7 +415,7 @@
    "rows": []
   },
   "Windows": {
-   "icon": "mirror",
+   "icon": "windows",
    "hint": "Placement, snapping, workspaces",
    "words": "tiling alt tab border",
    "rows": [
@@ -516,7 +534,7 @@
    ]
   },
   "Clipboard and screenshots": {
-   "icon": "scroll",
+   "icon": "paste",
    "hint": "Copying, and pictures of the screen",
    "words": "paste capture",
    "rows": [
@@ -556,7 +574,7 @@
    ]
   },
   "Display": {
-   "icon": "mirror",
+   "icon": "monitor",
    "hint": "Resolution, scale, rotation",
    "view": "display",
    "keys": [

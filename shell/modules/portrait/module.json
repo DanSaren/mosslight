@@ -1,0 +1,46 @@
+{
+  "name": "Portrait",
+  "icon": "image",
+  "order": 26,
+  "hint": "Your pictures in a frame",
+  "size": [
+    260,
+    200
+  ],
+  "least": [
+    120,
+    100
+  ],
+  "place": [
+    0.62,
+    0.12
+  ],
+  "settings": [
+    {
+      "k": "portraitFile",
+      "x": 1,
+      "t": "One picture",
+      "h": "Such as ~/Pictures/me.png. Empty: from the folder",
+      "d": ""
+    },
+    {
+      "k": "portraitDir",
+      "x": 1,
+      "t": "Folder",
+      "h": "Pictures from here take turns",
+      "d": "~/Pictures"
+    },
+    {
+      "k": "portraitMinutes",
+      "n": [
+        1,
+        120,
+        1,
+        " min"
+      ],
+      "t": "A new one every",
+      "d": 15
+    }
+  ],
+  "kind": "widget"
+}

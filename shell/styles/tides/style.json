@@ -1,0 +1,64 @@
+{
+  "name": "Sunken court",
+  "blurb": "Pearl, verdigris and the green light below",
+  "order": 6,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "tide",
+  "palette": {
+    "bg": "#07161c",
+    "panel": "#0d242c",
+    "raised": "#163a45",
+    "edge": "#5fa8a8",
+    "text": "#e6f7f4",
+    "dim": "#93bcbc",
+    "accent": "#7fe3e0",
+    "accent2": "#f0c27a",
+    "danger": "#ff7f7a"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#17444f",
+    "titleBottom": "#0a1e26"
+  },
+  "orbs": [
+    [
+      "#3fd8d0",
+      "#0c4a56"
+    ],
+    [
+      "#f0b870",
+      "#5a3416"
+    ]
+  ],
+  "ring": [
+    "#dffcf4",
+    "#2a6068"
+  ],
+  "art": {
+    "metal": "8fb8b0",
+    "iron": "35565a",
+    "stone": "0b2229",
+    "button": "12343e",
+    "on": "1f5f68",
+    "gem": "2f9fc0",
+    "gemOn": "f0c890",
+    "wood": "133038"
+  }
+}

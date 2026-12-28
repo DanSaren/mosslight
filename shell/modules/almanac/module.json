@@ -1,0 +1,20 @@
+{
+  "name": "Almanac",
+  "icon": "calendar",
+  "order": 22,
+  "hint": "The month at a glance",
+  "size": [
+    260,
+    250
+  ],
+  "least": [
+    190,
+    190
+  ],
+  "keepRight": 100,
+  "place": [
+    0.86,
+    0.4
+  ],
+  "kind": "widget"
+}

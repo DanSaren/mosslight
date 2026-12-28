@@ -1,0 +1,7 @@
+{
+  "kind": "panel",
+  "name": "Battery and brightness",
+  "icon": "battery",
+  "order": 65,
+  "hint": "On laptops. Scroll over it to change the brightness"
+}

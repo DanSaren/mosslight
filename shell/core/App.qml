@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Services.Mpris
 import QtQuick
 
 // Shared state and the one way to open things: App.launch(<module id>, <optional argument>).
@@ -57,7 +58,7 @@ Singleton {
     property string overlay: ""
     function toggle(id) { id = alias[id] || id; overlay = overlay === id ? "" : id; blip(overlay ? "open" : "close") }
 
-    readonly property var alias: ({ hub: "hearth", pip: "burrow", notes: "scribe" })   // older names
+    readonly property var alias: ({ calculator: "abacus", timer: "hours", hub: "hearth", pip: "burrow", notes: "scribe" })   // older names
     function launch(id, arg) {
         id = alias[id] || id
         if (id === "style") { nextStyle(); return }
@@ -88,6 +89,10 @@ Singleton {
     function run(cmd) { Quickshell.execDetached(cmd) }
     function terminal(args) { run([bin + "mosslight-term"].concat(args || [])) }
     function notify(title, body) { run(["notify-send", "-a", "Mosslight", title, body || ""]) }
+    // the player that is on, or was last; without one, our own music
+    function playPause() { var p = Mpris.players.values.find(p => p.isPlaying) || Mpris.players.values[0]; if (p) p.togglePlaying(); else Config.s.melody = !Config.s.melody }
+    // for what must be heard even when the small sounds are off: alarms
+    function ring() { run(["pw-play", "--volume", String(Math.max(.4, Config.s.soundVolume / 100)), Quickshell.shellDir + "/../sounds/bell.wav"]) }
     function blip(n) { if (Config.s.sounds) run(["pw-play", "--volume", String(Config.s.soundVolume / 100), Quickshell.shellDir + "/../sounds/" + (Theme.skin.sounds || "") + n + ".wav"]) }
     function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/") }
     function pathOf(url) { return decodeURIComponent(String(url).replace(/^file:\/\//, "")) }
@@ -110,6 +115,19 @@ Singleton {
     function act(t, action) { if (!ctl) { notify("That needs Mosslight's own compositor", "Log out and in again to start it."); return } raise(t); doer.action = action; doer.restart() }
     Timer { id: doer; property string action; interval: 60; onTriggered: a.run([a.bin + "mosslight-ctl", action]) }
 
+    // ---- keeping the computer awake: 0 no, -1 until it is switched off, or the time it ends
+    property real vigil: 0
+    Timer { running: a.vigil > 0; interval: Math.max(1000, Math.min(2000000000, a.vigil - Date.now())); onTriggered: a.vigil = 0 }
+    function vigilMenu() { return [["For half an hour", 30], ["For an hour", 60], ["For three hours", 180]].map(q => ({ t: q[0], icon: "hourglass", f: () => a.vigil = Date.now() + q[1] * 60000 })).concat([{ t: "Until I say so", icon: "candle", on: vigil < 0, f: () => a.vigil = -1 }, line, { t: "Put the candle out", icon: "moon", off: !vigil, f: () => a.vigil = 0 }]) }
+
+    // ---- menus inside windows (kit/MenuPopup.qml). The system closes them for a click in another program; the desktop,
+    // the taskbar and all our windows are one program, so for those it is done here
+    property var popup: null
+    onOverlayChanged: closePopup()
+    onMenuAtChanged: if (menuAt) closePopup()
+    function closePopup() { if (popup) popup.open = false }
+    Connections { target: ToplevelManager; function onActiveToplevelChanged() { a.closePopup() } }
+
     // ---- context menus: App.menu(x, y, [{ t, icon, f, off, danger, on, line, key }]) in screen coordinates
     property var menuAt: null
     function menu(x, y, items) { menuAt = { x: x, y: y, items: items.filter(i => i) } }
@@ -118,18 +136,18 @@ Singleton {
     function windowMenu(t, x, y) {
         var pr = identify(t), all = ToplevelManager.toplevels.values, kin = all.filter(q => identify(q).id === pr.id), pinned = Config.s.panelPins.includes(pr.id), n = Config.s.workspaces
         menu(x, y, [
-            { t: t.minimized ? "Bring back" : t.activated ? "Minimise" : "Switch to", icon: t.minimized || !t.activated ? "eye" : "moon", f: () => t.minimized || !t.activated ? raise(t) : t.minimized = true },
-            { t: t.maximized ? "Restore size" : "Maximise", icon: "mirror", f: () => { raise(t); t.maximized = !t.maximized } },
-            { t: "Fullscreen", icon: "image", on: t.fullscreen, f: () => { raise(t); t.fullscreen = !t.fullscreen } },
+            { t: t.minimized ? "Bring back" : t.activated ? "Minimise" : "Switch to", icon: t.minimized || !t.activated ? "windows" : "winmin", f: () => t.minimized || !t.activated ? raise(t) : t.minimized = true },
+            { t: t.maximized ? "Restore size" : "Maximise", icon: t.maximized ? "windows" : "winmax", f: () => { raise(t); t.maximized = !t.maximized } },
+            { t: "Fullscreen", icon: "winfull", on: t.fullscreen, f: () => { raise(t); t.fullscreen = !t.fullscreen } },
             line,
-            { t: "Snap left", icon: "map", f: () => act(t, "snap left") }, { t: "Snap right", icon: "map", f: () => act(t, "snap right") },
-            { t: "Keep on top", icon: "crown", f: () => act(t, "top") }, { t: "Show on every workspace", icon: "banner", f: () => act(t, "sticky") }
+            { t: "Snap left", icon: "winleft", f: () => act(t, "snap left") }, { t: "Snap right", icon: "winright", f: () => act(t, "snap right") },
+            { t: "Keep on top", icon: "pin", f: () => act(t, "top") }, { t: "Show on every workspace", icon: "banner", f: () => act(t, "sticky") }
         ].concat(n > 1 ? [{ t: "Send to workspace", icon: "door", row: Array.from({ length: n }, (x, i) => ({ t: String(i + 1), f: () => act(t, "send " + (i + 1)) })) }] : [], [
             line,
             pr.entry || pr.mod ? { t: "New window", icon: "plus", f: () => pr.mod && !pr.mod.multi && !pr.mod.run ? raise(t) : start(pr) } : null,
             pr.entry || pr.mod ? { t: pinned ? "Unpin from the taskbar" : "Pin to the taskbar", icon: "key", f: () => Config.flip("panelPins", pr.id) } : null,
             line,
-            { t: "Close", icon: "fireball", danger: true, key: "Middle click", f: () => t.close() },
+            { t: "Close", icon: "cross", danger: true, key: "Middle click", f: () => t.close() },
             kin.length > 1 ? { t: "Close all " + kin.length + " " + pr.name + " windows", danger: true, f: () => kin.forEach(q => q.close()) } : null,
             all.length > 1 ? { t: "Close everything else", danger: true, f: () => all.filter(q => q !== t).forEach(q => q.close()) } : null ]))
     }

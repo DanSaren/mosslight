@@ -1,0 +1,65 @@
+{
+  "name": "Dawn chapel",
+  "blurb": "White stone and gold. The bright one",
+  "order": 8,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "radiance",
+  "palette": {
+    "bg": "#efe6d2",
+    "panel": "#e5d8bd",
+    "raised": "#f6eedb",
+    "edge": "#b08a3e",
+    "text": "#3a2a18",
+    "dim": "#6b5840",
+    "accent": "#a35f0c",
+    "accent2": "#2f7f86",
+    "danger": "#b8322a"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#fdf6e4",
+    "titleBottom": "#dccba6"
+  },
+  "orbs": [
+    [
+      "#e0503f",
+      "#7a1a14"
+    ],
+    [
+      "#3fa0c8",
+      "#164a66"
+    ]
+  ],
+  "ring": [
+    "#fff3cf",
+    "#9a7424"
+  ],
+  "art": {
+    "metal": "d8a63c",
+    "iron": "a8926a",
+    "stone": "8f8468",
+    "button": "a89c7c",
+    "on": "b88a3a",
+    "gem": "c0392b",
+    "gemOn": "2f9fb0",
+    "wood": "8a7448"
+  },
+  "light": true
+}

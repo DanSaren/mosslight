@@ -1,0 +1,46 @@
+{
+  "name": "Pip",
+  "species": "Fox",
+  "icon": "fox",
+  "order": 1,
+  "hint": "Carries a lantern, and an opinion on sticks",
+  "gait": "walk",
+  "speed": 4.8,
+  "loops": {
+    "walk": 0.75,
+    "stand": 2.8,
+    "sit": 3.8,
+    "happy": 0.75,
+    "sleep": 3.6
+  },
+  "lantern": "warm",
+  "light": {
+    "walk": [
+      5,
+      2.5
+    ],
+    "stand": [
+      5,
+      2.5
+    ],
+    "sit": [
+      3,
+      0.75
+    ],
+    "happy": [
+      3,
+      0.75
+    ],
+    "sleep": [
+      4.4,
+      0.75
+    ]
+  },
+  "lines": {
+    "pet": [
+      "Heh. Again?",
+      "Right behind the ear, yes.",
+      "*happy tail noises*"
+    ]
+  }
+}

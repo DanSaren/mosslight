@@ -6,9 +6,17 @@ built-in one with the same id. After adding something: *Settings > Modules > Loo
 `mosslight-index --check` lists what was found and explains what is wrong with anything that was skipped.
 
     styles/<id>/style.json      how things are drawn       worlds/<id>.json          a place
-    modules/<id>/module.json    a feature                  shell/icons/<set>/x.png   an icon called "x"
+    modules/<id>/module.json    a feature                  companions/<id>.json      somebody who lives there
+    shell/icons/<set>/x.png     an icon called "x"
+
+New styles, worlds and companions show up at once; a new module makes the desktop start afresh by itself.
 
 ## A new style, no code
+**The easy way:** *Style workshop* (Super+Shift+D, or Settings > Style). Pick a style, press *Make it mine*, and change its
+name, colours, shapes, letters, taskbar and magic with sliders and switches. The whole desktop follows while you do.
+It can pack a style into one file for somebody else, too.
+
+By hand, it is a text file:
 
     mosslight-style new storm arcane      # copy "arcane" to ~/.config/mosslight/styles/storm
     nano ~/.config/mosslight/styles/storm/style.json
@@ -20,8 +28,9 @@ built-in one with the same id. After adding something: *Settings > Modules > Loo
 | `surface` | `art` (carved pictures), `round`, `block`, or a `.qml` file in the folder that draws surfaces itself |
 | `art` | `metal iron stone button on gem gemOn wood`: colours of the carved pieces |
 | `scene` | `rendered` (3D pictures), `painted`, `pixel` |
+| `look` | for `round`: `opacity`, `gloss`, `line` (percent) and `lineWidth` |
 | `font`, `titleFont`, `fontAdd`, `fonts` | faces, extra size, and font files in the folder to load |
-| `magic` | window effect it prefers: `arcane fire frost scroll gentle off` |
+| `magic` | window effect it prefers: an `id` from `shell/core/schools.json`, or `off` |
 | `panel`, `window`, `orbs`, `ring`, `radius`, `icons`, `sounds`, `cursor` | taskbar, title bars and the rest; see the built-in ones |
 
 ## A new module
@@ -34,7 +43,7 @@ copy it to `~/.config/mosslight/modules/` to try it.
 | `app` | a `FloatingWindow` with `property var ctx`; call `App.closed(ctx)` when it hides. `ctx.arg` is what it was opened with. Or no window: `"main": ""` and `"run": ["program-in-bin", "args"]` |
 | `overlay` | an item with `implicitWidth/Height`, shown by `App.toggle(id)`. `"place"`: `start end center full`; `"dim"` |
 | `panel` | an item on the taskbar with `property var bar`. `property bool shown` hides it |
-| `widget` | an item on the desktop; dragging and remembering its place is done for you. `"place": [x, y]` from 0 to 1 |
+| `widget` | an item on the desktop; moving, resizing and remembering both is done for you. `"place": [x, y]` from 0 to 1. `"size": [w, h]` (and `"least"`) if it lays itself out in any room it gets; otherwise it is drawn larger or smaller as a whole. `"multi": true` allows several: `property string inst` then says which one this is, `property var host` can `more()` and `away()` |
 | `hud`, `service` | anything that is simply always there |
 
 Other keys: `name icon hint order group hidden multi` (several windows) `titles` (pattern of its window titles, for
@@ -51,17 +60,39 @@ and has a row in Settings (`settingsPage` puts it on an existing page).
     import qs.core    App      launch(id) toggle(id) menu(x, y, items) notify(t, b) zone(big, small) run([cmd]) fps
                       Config.s settings       Theme    accent text panel spell fs font titleFont ms pic(name)
                       Files    icon size hold paste     Journal  quests, xp, glints     Alerts, Pages, Registry
+                      Hours    start(minutes, name)     Tales    expeditions, trinkets, garden, bounties
+                      Friends  main here name(c)
     import qs.kit     Frame Surface Btn Field Slide Check Label Title Icon Slot Rule Scroll Menu MenuPopup HoverTip DragOut
+                      ColorPick Spectrum Friend Burst Unveil
 
 Two rules keep everything consistent and fast: **never ask which style is on** (use `Surface { role: "btn" }` and
 `Theme.*`), and **never animate on your own timer** (multiply durations by `Theme.ms`, use `App.fps`).
 
+Two traps: a property may not be called `left`, `top`, `x`, `z` or another name every item has already ("Cannot override
+FINAL property"), and lists or maps in `Config.s` and `Journal.d` have to be replaced as a whole to be noticed.
+
+## A new companion
+**With pictures of your own:** a folder `~/.config/mosslight/companions/<id>/` with `companion.json` (copy one from
+`shell/companions`) and `sheet.png`: 12 pictures beside each other in 6 rows, each 164 pixels wide and high, looking to the
+right, with the ground 10 pixels above the lower edge. In this order: 20 walking, 10 standing, 20 sitting, 12 happy, 10 asleep.
+
+**Sculpted like the others:** a function in `render/friends.h` (it says where head, neck and lantern are, and then the whole
+wardrobe fits by itself), an entry in `FRIENDS`, a `.json` in `shell/companions`, and
+`native/scene friend <id> none none none art/friends/<id>.png`. `MOSS_QUICK=5` draws only every fifth picture while you try.
+
+In the `.json`: `gait` is `walk`, `hop` or `fly`; `speed` and all places count in units of 12.5 pixels; `loops` are seconds per
+round; `lines` is what only this one says (`hello morning day evening night pet call quest rain glint focus busy`).
+
 ## A new world
-`worlds/<id>.json` (copy one) needs `name` and `palette`. For the 3D style add `art/scenes/<id>-day-bg.png` and
-`.json`; without them the scene falls back to its colours. `air` picks what drifts by, `hours` when Journey visits.
+`worlds/<id>.json` (copy one) needs `name` and `palette`. `air` picks what drifts by (`fly leaf petal seed spore ember bubble
+sand dust page spray`), `hours` when Journey visits; worlds that share an hour take turns by the day.
+- For the 3D style: `art/scenes/<id>-day-bg.png`, `-fg.png` and `.json`, and `dawn`, `dusk`, `night` if it has a sky. Ours are
+  written in `render/scenes.h` and `scenes-more.h`; `native/scene <id> day 480 270 /tmp/look` shows a small one in seconds.
+- For Soft paint and Retro pixels: `draw.<id>` in `shell/scene/paint.js`, in four layers from the sky to the ground.
+- Keep the band where companions walk (86% of the way down) firm ground.
 
 ## A new school of magic
-`compositor/anim-effects.c` and `anim-spells.c`: an effect is a play in acts, `CAST` (the spell alone), `REVEAL` (the
+`compositor/anim-effects.c`, `anim-spells.c` and `anim-schools.c`: an effect is a play in acts, `CAST` (the spell alone), `REVEAL` (the
 window arrives), `LEAVE` and `AFTER`. Write the acts you want, draw its pictures in `make_art` (`anim_art.mote[]` are the
 shapes of its sparks), add it to the table at the end of `anim-effects.c` and run `compositor/build.sh`. Then describe it
 in `shell/core/schools.json` (name, icon, colour, spark): Settings, the taskbar and the sparks take it from there, and
@@ -77,5 +108,5 @@ From QML, `App.note("where", "error", "what happened")` writes to the Chronicle.
 Put songs (flac, ogg, opus, mp3, wav) in `~/.config/mosslight/music`. The one that ships, "Lantern Waltz", is synthesised by `render/music.c`; its notes are at the bottom of that file.
 
 ## A new icon
-Sculpt it in `render/icons.h` (one line, add it to `ICONS`) and run `mosslight-style icons`, or put a square PNG in
+Sculpt it in `render/icons-more.h` (one line, add it to `ICONS` in `icons.h`) and run `mosslight-style icons`, or put a square PNG in
 `shell/icons/realm` and a 20 px one in `shell/icons/pixel`.

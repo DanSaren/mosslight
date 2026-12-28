@@ -1,0 +1,30 @@
+{
+  "name": "Gullwick Harbour",
+  "blurb": "Salt, rope and a light that turns all night",
+  "order": 12,
+  "outdoors": true,
+  "cold": false,
+  "air": {
+    "night": "spray",
+    "day": "spray"
+  },
+  "birds": true,
+  "fish": false,
+  "thumbHour": 12,
+  "hours": [
+    9,
+    10,
+    18
+  ],
+  "palette": {
+    "bg": "#0f1c26",
+    "panel": "#172a37",
+    "raised": "#23404f",
+    "edge": "#6fa3b4",
+    "text": "#eaf4f4",
+    "dim": "#9dbbc3",
+    "accent": "#ffc169",
+    "accent2": "#64c7d6",
+    "danger": "#e2584a"
+  }
+}

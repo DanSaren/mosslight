@@ -1,0 +1,1202 @@
+{
+"Faces": [
+[
+"😀",
+"grin happy"
+],
+[
+"😄",
+"smile happy laugh"
+],
+[
+"😂",
+"joy laugh tears"
+],
+[
+"🤣",
+"rofl laugh floor"
+],
+[
+"😊",
+"blush smile"
+],
+[
+"🙂",
+"slight smile"
+],
+[
+"😉",
+"wink"
+],
+[
+"😍",
+"heart eyes love"
+],
+[
+"😘",
+"kiss"
+],
+[
+"😎",
+"cool sunglasses"
+],
+[
+"🤓",
+"nerd"
+],
+[
+"🤔",
+"thinking hmm"
+],
+[
+"😐",
+"neutral"
+],
+[
+"😴",
+"sleep zzz"
+],
+[
+"😅",
+"sweat relief"
+],
+[
+"😬",
+"grimace"
+],
+[
+"🙄",
+"eye roll"
+],
+[
+"😢",
+"cry sad"
+],
+[
+"😭",
+"sob cry"
+],
+[
+"😡",
+"angry"
+],
+[
+"🤯",
+"mind blown"
+],
+[
+"😱",
+"scream fear"
+],
+[
+"🥳",
+"party celebrate"
+],
+[
+"🤗",
+"hug"
+],
+[
+"🤫",
+"quiet shh"
+],
+[
+"😇",
+"angel"
+],
+[
+"🥺",
+"plead puppy"
+],
+[
+"😮",
+"wow surprised"
+],
+[
+"🤒",
+"sick ill"
+],
+[
+"🤖",
+"robot"
+],
+[
+"👻",
+"ghost"
+],
+[
+"💀",
+"skull dead"
+],
+[
+"👽",
+"alien"
+],
+[
+"😈",
+"devil"
+]
+],
+"Hands and people": [
+[
+"👍",
+"thumbs up yes ok"
+],
+[
+"👎",
+"thumbs down no"
+],
+[
+"👏",
+"clap bravo"
+],
+[
+"🙌",
+"hooray"
+],
+[
+"🙏",
+"please thanks pray"
+],
+[
+"👋",
+"wave hello bye"
+],
+[
+"🤝",
+"handshake deal"
+],
+[
+"✌️",
+"peace victory"
+],
+[
+"🤞",
+"fingers crossed luck"
+],
+[
+"👌",
+"ok perfect"
+],
+[
+"💪",
+"strong muscle"
+],
+[
+"👀",
+"eyes look"
+],
+[
+"🧙",
+"wizard mage"
+],
+[
+"🧝",
+"elf"
+],
+[
+"🧛",
+"vampire"
+],
+[
+"🧚",
+"fairy"
+],
+[
+"🦸",
+"hero"
+],
+[
+"👑",
+"crown king queen"
+],
+[
+"❤️",
+"heart love red"
+],
+[
+"🧡",
+"heart orange"
+],
+[
+"💛",
+"heart yellow"
+],
+[
+"💚",
+"heart green"
+],
+[
+"💙",
+"heart blue"
+],
+[
+"💜",
+"heart purple"
+],
+[
+"🖤",
+"heart black"
+],
+[
+"💔",
+"broken heart"
+],
+[
+"💯",
+"hundred perfect"
+],
+[
+"🎉",
+"tada party"
+],
+[
+"✨",
+"sparkles magic"
+],
+[
+"🔥",
+"fire hot"
+],
+[
+"⭐",
+"star"
+],
+[
+"💤",
+"sleep"
+]
+],
+"Nature": [
+[
+"🦊",
+"fox"
+],
+[
+"🐱",
+"cat"
+],
+[
+"🐶",
+"dog"
+],
+[
+"🦉",
+"owl"
+],
+[
+"🐉",
+"dragon"
+],
+[
+"🐺",
+"wolf"
+],
+[
+"🐻",
+"bear"
+],
+[
+"🦄",
+"unicorn"
+],
+[
+"🐸",
+"frog"
+],
+[
+"🐝",
+"bee"
+],
+[
+"🦋",
+"butterfly"
+],
+[
+"🐢",
+"turtle"
+],
+[
+"🐙",
+"octopus"
+],
+[
+"🌲",
+"tree pine"
+],
+[
+"🌳",
+"tree"
+],
+[
+"🌵",
+"cactus"
+],
+[
+"🍀",
+"clover luck"
+],
+[
+"🍁",
+"leaf maple autumn"
+],
+[
+"🌸",
+"blossom flower"
+],
+[
+"🌹",
+"rose flower"
+],
+[
+"🌻",
+"sunflower"
+],
+[
+"🍄",
+"mushroom"
+],
+[
+"🌙",
+"moon night"
+],
+[
+"☀️",
+"sun day"
+],
+[
+"🌧️",
+"rain"
+],
+[
+"⛈️",
+"storm"
+],
+[
+"❄️",
+"snow cold"
+],
+[
+"⚡",
+"lightning bolt"
+],
+[
+"🌈",
+"rainbow"
+],
+[
+"🌍",
+"earth world globe"
+],
+[
+"🌊",
+"wave sea water"
+],
+[
+"⛰️",
+"mountain"
+]
+],
+"Food and things": [
+[
+"☕",
+"coffee tea"
+],
+[
+"🍵",
+"tea"
+],
+[
+"🍺",
+"beer"
+],
+[
+"🍷",
+"wine"
+],
+[
+"🍞",
+"bread"
+],
+[
+"🧀",
+"cheese"
+],
+[
+"🍎",
+"apple"
+],
+[
+"🍕",
+"pizza"
+],
+[
+"🍪",
+"cookie biscuit"
+],
+[
+"🎂",
+"cake birthday"
+],
+[
+"🎁",
+"gift present"
+],
+[
+"🎲",
+"dice game"
+],
+[
+"🎮",
+"game controller"
+],
+[
+"🎵",
+"note music"
+],
+[
+"🎧",
+"headphones"
+],
+[
+"🎨",
+"art palette"
+],
+[
+"📚",
+"books"
+],
+[
+"📖",
+"book open"
+],
+[
+"✏️",
+"pencil write"
+],
+[
+"📝",
+"memo note"
+],
+[
+"📎",
+"paperclip"
+],
+[
+"📌",
+"pin"
+],
+[
+"📅",
+"calendar date"
+],
+[
+"⏰",
+"alarm clock time"
+],
+[
+"⏳",
+"hourglass time"
+],
+[
+"💡",
+"idea bulb"
+],
+[
+"🔑",
+"key"
+],
+[
+"🔒",
+"lock"
+],
+[
+"🔮",
+"crystal ball"
+],
+[
+"⚔️",
+"swords battle"
+],
+[
+"🛡️",
+"shield"
+],
+[
+"🏹",
+"bow arrow"
+],
+[
+"🗝️",
+"old key"
+],
+[
+"🗺️",
+"map"
+],
+[
+"💎",
+"gem diamond"
+],
+[
+"💰",
+"money bag"
+],
+[
+"🚀",
+"rocket"
+],
+[
+"✈️",
+"plane travel"
+],
+[
+"🏠",
+"house home"
+],
+[
+"🏰",
+"castle"
+],
+[
+"📷",
+"camera photo"
+],
+[
+"💻",
+"laptop computer"
+],
+[
+"📱",
+"phone"
+],
+[
+"🔧",
+"wrench tool"
+],
+[
+"🐛",
+"bug"
+],
+[
+"🗑️",
+"trash bin"
+]
+],
+"Signs": [
+[
+"✓",
+"check tick yes"
+],
+[
+"✗",
+"cross no"
+],
+[
+"✔",
+"heavy check"
+],
+[
+"✘",
+"heavy cross"
+],
+[
+"•",
+"bullet"
+],
+[
+"·",
+"middle dot"
+],
+[
+"…",
+"ellipsis dots"
+],
+[
+"–",
+"en dash"
+],
+[
+"—",
+"em dash"
+],
+[
+"“",
+"quote open"
+],
+[
+"”",
+"quote close"
+],
+[
+"‘",
+"single quote open"
+],
+[
+"’",
+"apostrophe"
+],
+[
+"«",
+"guillemet"
+],
+[
+"»",
+"guillemet"
+],
+[
+"°",
+"degree"
+],
+[
+"№",
+"number"
+],
+[
+"§",
+"section"
+],
+[
+"¶",
+"paragraph"
+],
+[
+"†",
+"dagger"
+],
+[
+"‡",
+"double dagger"
+],
+[
+"©",
+"copyright"
+],
+[
+"®",
+"registered"
+],
+[
+"™",
+"trademark"
+],
+[
+"★",
+"star filled"
+],
+[
+"☆",
+"star empty"
+],
+[
+"♥",
+"heart"
+],
+[
+"♦",
+"diamond"
+],
+[
+"♣",
+"club"
+],
+[
+"♠",
+"spade"
+],
+[
+"♪",
+"note music"
+],
+[
+"♫",
+"notes music"
+],
+[
+"☐",
+"box empty"
+],
+[
+"☑",
+"box checked"
+],
+[
+"⚠",
+"warning"
+],
+[
+"☾",
+"moon"
+],
+[
+"☀",
+"sun"
+],
+[
+"❦",
+"floral"
+],
+[
+"❧",
+"floral"
+],
+[
+"⁂",
+"asterism"
+],
+[
+"※",
+"reference"
+]
+],
+"Arrows and sums": [
+[
+"←",
+"left arrow"
+],
+[
+"→",
+"right arrow"
+],
+[
+"↑",
+"up arrow"
+],
+[
+"↓",
+"down arrow"
+],
+[
+"↔",
+"both arrow"
+],
+[
+"⇐",
+"left double"
+],
+[
+"⇒",
+"implies double arrow"
+],
+[
+"⇔",
+"if and only if"
+],
+[
+"↩",
+"return back"
+],
+[
+"↻",
+"again reload"
+],
+[
+"±",
+"plus minus"
+],
+[
+"×",
+"times multiply"
+],
+[
+"÷",
+"divide"
+],
+[
+"≈",
+"about almost"
+],
+[
+"≠",
+"not equal"
+],
+[
+"≤",
+"less or equal"
+],
+[
+"≥",
+"greater or equal"
+],
+[
+"∞",
+"infinity"
+],
+[
+"√",
+"root"
+],
+[
+"∑",
+"sum"
+],
+[
+"∏",
+"product"
+],
+[
+"∫",
+"integral"
+],
+[
+"∂",
+"partial"
+],
+[
+"∆",
+"delta"
+],
+[
+"π",
+"pi"
+],
+[
+"µ",
+"micro"
+],
+[
+"Ω",
+"omega ohm"
+],
+[
+"α",
+"alpha"
+],
+[
+"β",
+"beta"
+],
+[
+"γ",
+"gamma"
+],
+[
+"λ",
+"lambda"
+],
+[
+"θ",
+"theta"
+],
+[
+"½",
+"half"
+],
+[
+"⅓",
+"third"
+],
+[
+"¼",
+"quarter"
+],
+[
+"¾",
+"three quarters"
+],
+[
+"¹",
+"one super"
+],
+[
+"²",
+"squared two"
+],
+[
+"³",
+"cubed three"
+],
+[
+"‰",
+"per mille"
+],
+[
+"∈",
+"element of"
+],
+[
+"∅",
+"empty set"
+],
+[
+"∴",
+"therefore"
+]
+],
+"Letters and money": [
+[
+"æ",
+"ae"
+],
+[
+"Æ",
+"AE"
+],
+[
+"ø",
+"o slash"
+],
+[
+"Ø",
+"O slash"
+],
+[
+"å",
+"a ring"
+],
+[
+"Å",
+"A ring"
+],
+[
+"ä",
+"a umlaut"
+],
+[
+"Ä",
+"A umlaut"
+],
+[
+"ö",
+"o umlaut"
+],
+[
+"Ö",
+"O umlaut"
+],
+[
+"ü",
+"u umlaut"
+],
+[
+"Ü",
+"U umlaut"
+],
+[
+"ß",
+"sharp s"
+],
+[
+"é",
+"e acute"
+],
+[
+"è",
+"e grave"
+],
+[
+"ê",
+"e circumflex"
+],
+[
+"ë",
+"e"
+],
+[
+"á",
+"a acute"
+],
+[
+"à",
+"a grave"
+],
+[
+"â",
+"a circumflex"
+],
+[
+"ã",
+"a tilde"
+],
+[
+"ç",
+"c cedilla"
+],
+[
+"ñ",
+"n tilde"
+],
+[
+"í",
+"i acute"
+],
+[
+"ó",
+"o acute"
+],
+[
+"õ",
+"o tilde"
+],
+[
+"ú",
+"u acute"
+],
+[
+"þ",
+"thorn"
+],
+[
+"ð",
+"eth"
+],
+[
+"œ",
+"oe"
+],
+[
+"ł",
+"l stroke"
+],
+[
+"ž",
+"z caron"
+],
+[
+"š",
+"s caron"
+],
+[
+"č",
+"c caron"
+],
+[
+"¿",
+"question upside"
+],
+[
+"¡",
+"exclamation upside"
+],
+[
+"€",
+"euro"
+],
+[
+"£",
+"pound"
+],
+[
+"¥",
+"yen"
+],
+[
+"¢",
+"cent"
+],
+[
+"₹",
+"rupee"
+],
+[
+"₿",
+"bitcoin"
+],
+[
+"₽",
+"ruble"
+],
+[
+"₩",
+"won"
+]
+],
+"Runes": [
+[
+"ᚠ",
+"fehu wealth"
+],
+[
+"ᚢ",
+"uruz strength"
+],
+[
+"ᚦ",
+"thurisaz thorn"
+],
+[
+"ᚨ",
+"ansuz voice"
+],
+[
+"ᚱ",
+"raidho ride"
+],
+[
+"ᚲ",
+"kenaz torch"
+],
+[
+"ᚷ",
+"gebo gift"
+],
+[
+"ᚹ",
+"wunjo joy"
+],
+[
+"ᚺ",
+"hagalaz hail"
+],
+[
+"ᚾ",
+"nauthiz need"
+],
+[
+"ᛁ",
+"isa ice"
+],
+[
+"ᛃ",
+"jera year"
+],
+[
+"ᛇ",
+"eihwaz yew"
+],
+[
+"ᛈ",
+"perthro chance"
+],
+[
+"ᛉ",
+"algiz shield"
+],
+[
+"ᛊ",
+"sowilo sun"
+],
+[
+"ᛏ",
+"tiwaz victory"
+],
+[
+"ᛒ",
+"berkano birch"
+],
+[
+"ᛖ",
+"ehwaz horse"
+],
+[
+"ᛗ",
+"mannaz people"
+],
+[
+"ᛚ",
+"laguz water"
+],
+[
+"ᛜ",
+"ingwaz seed"
+],
+[
+"ᛞ",
+"dagaz day"
+],
+[
+"ᛟ",
+"othala home"
+]
+]
+}

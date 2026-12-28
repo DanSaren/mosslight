@@ -1,24 +1,85 @@
 #!/usr/bin/python3 -I
-"""Makes or repaints a style.
-  mosslight-style new ID [FROM]   copy an existing style to ~/.config/mosslight/styles/ID, ready to edit
-  mosslight-style art [ID...]     carve the interface pieces again from the "art" colours in style.json
-  mosslight-style icons           render the item icons again (after changing render/icons.h)"""
-import glob, json, os, re, shutil, subprocess, sys
+"""Makes, saves and repaints styles. The style workshop (Super+Shift+D) does all of this with sliders.
+  mosslight-style new ID [FROM [NAME]]   copy an existing style to ~/.config/mosslight/styles/ID, ready to edit
+  mosslight-style save ID                write style.json from standard input and carve what it needs; says {"ok", "pics"}
+  mosslight-style delete ID              put one of your own styles in the Trash
+  mosslight-style share ID               pack one into ~/Documents, to give to somebody
+  mosslight-style get FILE               add a style that somebody shared
+  mosslight-style art [ID...]            carve the interface pieces again from the "art" colours in style.json
+  mosslight-style icons                  render the item icons again (after changing render/icons.h)"""
+import glob, hashlib, json, os, re, shutil, subprocess, sys, tarfile
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); MINE = os.path.expanduser('~/.config/mosslight/styles'); SCENE = ROOT + '/native/scene'
+COLOURS = ('bg', 'panel', 'raised', 'edge', 'text', 'dim', 'accent', 'accent2', 'danger')
 def where(i): return next((d for d in (f'{MINE}/{i}', f'{ROOT}/shell/styles/{i}') if os.path.exists(d + '/style.json')), None)
+def load(d):
+    with open(d + '/style.json') as f: return json.load(f)
+def write(d, s):
+    with open(d + '/style.json.new', 'w') as f: json.dump(s, f, indent=2, ensure_ascii=False)
+    os.replace(d + '/style.json.new', d + '/style.json')
+def carve(s, to):
+    os.makedirs(to, exist_ok=True)
+    subprocess.run([SCENE, 'ui', to] + [f'{k}={v.lstrip("#")}' for k, v in s.get('art', {}).items()], check=True, stderr=subprocess.DEVNULL)
 def art(d):
-    s = json.load(open(d + '/style.json'))
+    s = load(d)
     if s.get('surface') != 'art': return
-    subprocess.run([SCENE, 'ui', d] + [f'{k}={v.lstrip("#")}' for k, v in s.get('art', {}).items()], check=True); print('carved', os.path.basename(d))
+    carve(s, os.path.join(d, s.get('pics', ''))); print('carved', os.path.basename(d))
+def ident(name):
+    b = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')[:32]; b = b if re.match('[a-z]', b) else 'my-' + b if b else 'my-style'
+    i, n = b, 2
+    while where(i): i = f'{b}-{n}'; n += 1
+    return i
+def index(): subprocess.run([ROOT + '/bin/mosslight-index'], check=False)
+def mine(i):
+    d = f'{MINE}/{i}'
+    if not re.fullmatch(r'[a-z][a-z0-9-]*', i) or not os.path.exists(d + '/style.json'): sys.exit('That is not one of your own styles')
+    return d
+def save(i, s):
+    """The pieces go in a folder named after their colours: pictures that changed need a new name to be seen."""
+    d = mine(i)
+    if not isinstance(s.get('name'), str) or not s['name'].strip(): raise ValueError('A style needs a name')
+    p = s.get('palette')
+    if p != 'world' and not (isinstance(p, dict) and all(re.fullmatch('#[0-9a-fA-F]{6}', str(p.get(k))) for k in COLOURS)): raise ValueError('All nine colours are needed')
+    for k in ('id', 'dir', 'mine'): s.pop(k, None)
+    if s.get('surface') == 'art':
+        s['art'] = {k: v.lstrip('#') for k, v in s.get('art', {}).items() if re.fullmatch('#?[0-9a-fA-F]{6}', str(v))}
+        new = 'carved-' + hashlib.sha256(json.dumps(s['art'], sort_keys=True).encode()).hexdigest()[:10]
+        if not os.path.exists(f'{d}/{new}/panel.png'):
+            if not os.access(SCENE, os.X_OK): raise ValueError('Carving needs the helper that install.sh builds')
+            carve(s, f'{d}/{new}')
+        os.utime(f'{d}/{new}'); s['pics'] = new
+        # the last few are kept: something may still be showing them, and "undo" wants them back
+        for old in sorted(glob.glob(d + '/carved-*'), key=os.path.getmtime, reverse=True)[4:]: shutil.rmtree(old, ignore_errors=True)
+    write(d, s); return s.get('pics', '')
 cmd, a = (sys.argv + [''])[1], sys.argv[2:]
-if cmd == 'new' and a and re.fullmatch(r'[a-z][a-z0-9-]*', a[0]):
-    src, dst = where(a[1] if len(a) > 1 else 'arcane'), f'{MINE}/{a[0]}'
+if cmd == 'new' and a:
+    src = where(a[1] if len(a) > 1 else 'arcane'); i = ident(a[2]) if a[0] == '-' and len(a) > 2 else a[0]; dst = f'{MINE}/{i}'
+    if not re.fullmatch(r'[a-z][a-z0-9-]*', i): sys.exit('Use small letters, digits and dashes')
     if not src or os.path.exists(dst): sys.exit('No such style to copy' if not src else dst + ' exists already')
-    shutil.copytree(src, dst); p = dst + '/style.json'; s = json.load(open(p)); s['name'] = a[0].capitalize(); s['order'] = 100
-    json.dump(s, open(p, 'w'), indent=2); print(f'Edit {p}\nthen run: mosslight-style art {a[0]}')
+    shutil.copytree(src, dst); s = load(dst); s['name'] = a[2].strip()[:40] if len(a) > 2 else a[0].capitalize(); s['order'] = 100; s['blurb'] = 'Your own'; write(dst, s)
+    print(i if a[0] == '-' else f'Edit {dst}/style.json\nthen run: mosslight-style art {i}')
+elif cmd == 'save' and a:
+    try: print(json.dumps({'ok': True, 'pics': save(a[0], json.load(sys.stdin))}))
+    except (ValueError, OSError, subprocess.CalledProcessError) as e: print(json.dumps({'ok': False, 'error': str(e)}))
+elif cmd == 'delete' and a: subprocess.run([ROOT + '/bin/mosslight-fs', 'trash', mine(a[0])], check=True)
+elif cmd == 'share' and a:
+    d = mine(a[0]); out = os.path.expanduser('~/Documents'); os.makedirs(out, exist_ok=True); s = load(d); out += f'/{a[0]}.mosslight-style.tar.gz'
+    keep = lambda t: None if re.search(r'/carved-', t.name) and not t.name.startswith(f'{a[0]}/{s.get("pics", "-")}') else t
+    with tarfile.open(out, 'w:gz') as z: z.add(d, a[0], filter=keep)
+    print(out)
+elif cmd == 'get' and a:
+    # only a description and pictures are taken from it; nothing that could run
+    with tarfile.open(a[0]) as z:
+        m = [t for t in z.getmembers() if t.isfile() and t.size < 5e6]; j = next((t for t in m if re.fullmatch(r'[a-z][a-z0-9-]*/style\.json', t.name)), None)
+        if not j or len(m) > 200: sys.exit('There is no style in that file')
+        s = json.load(z.extractfile(j)); s = {k: v for k, v in s.items() if k not in ('id', 'dir', 'mine', 'fonts')}
+        if s.get('surface') not in ('art', 'round', 'block'): s['surface'] = 'round'
+        i = ident(str(s.get('name', 'shared'))); d = f'{MINE}/{i}'; os.makedirs(d); s['name'] = str(s.get('name', i))[:40]; s.pop('pics', None); write(d, s)
+    try: save(i, s)
+    except Exception: shutil.rmtree(d, ignore_errors=True); raise
+    print(i)
 elif cmd == 'art':
     for d in ([where(i) or sys.exit('No style called ' + i) for i in a] or [os.path.dirname(p) for p in glob.glob(ROOT + '/shell/styles/*/style.json') + glob.glob(MINE + '/*/style.json')]): art(d)
 elif cmd == 'icons':
     for n, px in (('realm', '128'), ('pixel', '20')): os.makedirs(f'{ROOT}/shell/icons/{n}', exist_ok=True); subprocess.run([SCENE, 'icons', f'{ROOT}/shell/icons/{n}', px], check=True)
 else: sys.exit(__doc__)
-subprocess.run([ROOT + '/bin/mosslight-index'], check=False)
+index()

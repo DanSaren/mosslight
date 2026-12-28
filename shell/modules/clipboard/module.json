@@ -1,6 +1,6 @@
 {
   "name": "Clipboard",
-  "icon": "scroll",
+  "icon": "paste",
   "kind": "overlay",
   "order": 50,
   "hint": "Everything you copied",

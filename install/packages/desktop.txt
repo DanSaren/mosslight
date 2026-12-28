@@ -17,6 +17,8 @@ grim                  # screenshots
 slurp
 wlr-randr             # screen settings
 wlopm                 # switches the screen off
+upower                # how full the battery is
+brightnessctl         # brightness on laptops
 swayidle              # locks and sleeps after a while
 swaylock              # the spare lock screen, and the password check of ours
 polkit

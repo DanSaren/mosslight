@@ -6,6 +6,11 @@
  { "id": "portal", "name": "Portal", "icon": "portal", "hint": "Rise out of a gate in the ground", "color": "#62f0cc", "verb": "Summoning", "spark": "spark-frost", "glow": "cool" },
  { "id": "leaves", "name": "Autumn", "icon": "leaf", "hint": "Carried in by a gust of leaves", "color": "#ffb347", "verb": "Gathering", "spark": "leaf", "glow": "warm" },
  { "id": "stars", "name": "Stars", "icon": "stars", "hint": "A constellation opens like an eye", "color": "#ffe9b4", "verb": "Divining", "spark": "glint", "glow": "violet" },
+ { "id": "tide", "name": "Tide", "icon": "wave", "hint": "Washed ashore, and taken back by the sea", "color": "#6fd4ff", "verb": "Calling the tide for", "spark": "spark-tide", "glow": "cool" },
+ { "id": "grove", "name": "Grove", "icon": "rose", "hint": "A hedge in flower opens like a gate", "color": "#ff9dc0", "verb": "Growing", "spark": "petal", "glow": "warm" },
+ { "id": "void", "name": "Void", "icon": "voidorb", "hint": "Swallowed whole by a hole in the world", "color": "#c58cff", "verb": "Tearing open", "spark": "spark-arcane", "glow": "violet" },
+ { "id": "radiance", "name": "Radiance", "icon": "sun", "hint": "Panes of light come down and lift again", "color": "#ffe08a", "verb": "Blessing", "spark": "glint", "glow": "warm" },
+ { "id": "clockwork", "name": "Clockwork", "icon": "cogs", "hint": "The hand goes round and there it is", "color": "#f2bc62", "verb": "Winding up", "spark": "cog", "glow": "warm" },
  { "id": "wild", "name": "Wild magic", "icon": "dice", "hint": "Another spell every time", "color": "#e59bff", "verb": "Rolling for", "spark": "spark-arcane", "glow": "violet" },
  { "id": "scroll", "name": "Scroll", "icon": "scroll", "hint": "Roll up like parchment", "color": "", "verb": "Unrolling", "spark": "spark", "glow": "warm" },
  { "id": "gentle", "name": "Gentle", "icon": "moon", "hint": "A quiet fade", "color": "", "verb": "Opening", "spark": "spark", "glow": "warm" }

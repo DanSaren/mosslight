@@ -1,0 +1,80 @@
+{
+  "name": "Archimedes",
+  "species": "Owl",
+  "icon": "owl",
+  "order": 3,
+  "hint": "Knows everything, tells you half",
+  "gait": "fly",
+  "speed": 8.5,
+  "loops": {
+    "walk": 0.52,
+    "stand": 3.0,
+    "sit": 5.2,
+    "happy": 0.8,
+    "sleep": 4.6
+  },
+  "nap": 1.2,
+  "light": {
+    "walk": [
+      1.2,
+      1.7
+    ],
+    "stand": [
+      3,
+      0.9
+    ],
+    "sit": [
+      3,
+      0.9
+    ],
+    "happy": [
+      3,
+      0.9
+    ],
+    "sleep": [
+      3,
+      0.9
+    ]
+  },
+  "lines": {
+    "hello": [
+      "Who? Ah. You, %n.",
+      "Good. The lesson may begin."
+    ],
+    "morning": [
+      "It is far too bright for study."
+    ],
+    "day": [
+      "Did you know? A group of owls is a parliament. We rarely agree.",
+      "I have read the manual. Both of them."
+    ],
+    "evening": [
+      "At last, sensible light."
+    ],
+    "night": [
+      "Now we are getting somewhere.",
+      "The best ideas are nocturnal."
+    ],
+    "pet": [
+      "Mind the feathers.",
+      "Hoo. Hoo-hoo."
+    ],
+    "call": [
+      "Swooping.",
+      "One moment. Wind."
+    ],
+    "quest": [
+      "Noted, and filed.",
+      "Exemplary."
+    ],
+    "focus": [
+      "Silence in the library, please."
+    ],
+    "busy": [
+      "The gears are hot. Close a book or two."
+    ],
+    "glint": [
+      "Curious. A specimen!"
+    ]
+  }
+}

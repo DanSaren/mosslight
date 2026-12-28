@@ -1,0 +1,11 @@
+{
+  "name": "Notice board",
+  "icon": "quest",
+  "order": 11,
+  "hint": "Three small bounties a day, for glints",
+  "place": [
+    0.985,
+    0.3
+  ],
+  "kind": "widget"
+}

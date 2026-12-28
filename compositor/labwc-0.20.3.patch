@@ -167,12 +167,13 @@ diff --git a/src/meson.build b/src/meson.build
 index 05163cf..b0279f3 100644
 --- a/src/meson.build
 +++ b/src/meson.build
-@@ -1,5 +1,9 @@
+@@ -1,5 +1,10 @@
  labwc_sources = files(
    'action.c',
 +  'anim.c',
 +  'anim-effects.c',
 +  'anim-spells.c',
++  'anim-schools.c',
 +  'ctl.c',
    'buffer.c',
    'debug.c',

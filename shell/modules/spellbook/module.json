@@ -1,0 +1,13 @@
+{
+  "kind": "overlay",
+  "name": "Spellbook",
+  "icon": "book",
+  "order": 60,
+  "place": "center",
+  "dim": true,
+  "group": "sys",
+  "hint": "Every keyboard shortcut on one page",
+  "shortcut": "W-slash",
+  "shortcutName": "Spellbook (all shortcuts)",
+  "words": "keys keyboard help cheat sheet hotkeys"
+}

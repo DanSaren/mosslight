@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lets you point at a spot on the screen and prints its colour as #rrggbb. With "copy" it goes to the clipboard, too.
+g=$(slurp -p -b 00000000) || exit 1; sleep .06
+c=$(grim -g "$g" -t ppm - | tail -c 3 | od -An -tx1 | tr -d ' \n'); [ ${#c} = 6 ] || exit 1; echo "#$c"
+[ "$1" = copy ] && { printf '#%s' "$c" | wl-copy; notify-send -a Mosslight "#$c" "That colour is on the clipboard now."; }
+exit 0

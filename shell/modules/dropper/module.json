@@ -1,0 +1,15 @@
+{
+  "kind": "app",
+  "name": "Dye dropper",
+  "icon": "dropper",
+  "main": "",
+  "run": [
+    "mosslight-pick",
+    "copy"
+  ],
+  "delay": 350,
+  "order": 12,
+  "group": "art",
+  "hint": "Point at anything to copy its colour",
+  "words": "color colour picker eyedropper hex"
+}

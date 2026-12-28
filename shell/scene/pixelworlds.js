@@ -90,15 +90,6 @@ function land(g, W, H, w) {
         R(g, "#dfe6fb", 0, gy, W, H); R(g, "#ffffff", 0, gy, W, 2); for (i = 0; i < 40; i++) R(g, "#c0caec", r() * W, gy + 3 + r() * 30, 5, 1)
     }
 }
-// Pip, a small fox who carries a lantern
-var fox = [["......................",".o.o..................",".ooo..................","ooooo.........oo......","kokoo........oooo.....","ooooooooooooooooow....",".wwoooooooooooooww....","...ooooooooooooo......","...owwwwwwwwoo........","...oo.oo...oo.oo......","...kk..kk..kk..kk....."],
-           ["......................",".o.o..................",".ooo..........oo......","ooooo........oooo.....","kokoo........oooow....","oooooooooooooooow.....",".wwoooooooooooooo.....","...ooooooooooooo......","...owwwwwwwwoo........","....ooo.....ooo.......","....kkk.....kkk......."]]
-function pip(g, x, y, f, dir, t) {
-    var m = fox[f], c = { o: "#e2803c", w: "#fff0dc", k: "#3a2430" }
-    for (var j = 0; j < m.length; j++) for (var i = 0; i < 22; i++) { var q = m[j][i]; if (q !== "." && q) R(g, c[q], x + (dir < 0 ? i : 21 - i), y + j, 1, 1) }
-    var lx = x + (dir < 0 ? -3 : 21); disc(g, "rgba(255,210,110," + (0.14 + 0.05 * Math.sin(t / 3)) + ")", lx + 1, y + 8, 9)
-    R(g, "#5a3d28", lx, y + 5, 3, 1); R(g, "#ffd86e", lx, y + 6, 3, 4); R(g, "#fff7d0", lx + 1, y + 7, 1, 2)
-}
 function spawn(w, W, H) {
     var q = Math.random
     return { x: q() * W, y: w === "forest" ? H * 0.35 + q() * H * 0.45 : q() * H, v: 0.3 + q() * 0.7, p: q() * 6.28, k: q(), age: 0 }
@@ -109,7 +100,7 @@ function actors(g, W, H, w, ps, t) {
     if (w === "cavern") for (i = 0; i < W; i += 9) R(g, "#ffd35a", (i + t * 0.5) % W, gy + 14 + (i % 3), 4, 1)
     if (w === "isles") [[0.36, 0.52, 44], [0.86, 0.55, 40]].forEach(function (q) { var x = W * q[0] + q[2] / 2 - 7; R(g, "#d8f4ff", x, H * q[1] - 3, 5, gy - H * q[1] + 3); for (i = 0; i < 9; i++) R(g, "#86c8ec", x + (i * 2) % 5, H * q[1] + ((i * 13 + t * 2) % (gy - H * q[1])), 1, 5) })
     if (w === "village") for (i = 0; i < 4; i++) for (var s = 0; s < 4; s++) { var a = (t * 0.25 + s * 7) % 28; R(g, "rgba(215,220,245," + 0.4 * (1 - a / 28) + ")", W * (0.07 + i * 0.235) + 28 + Math.sin(a / 5) * 3, gy - 41 - a, 3 + a / 9, 2) }
-    if (!known(w)) { ps.forEach(function (p) { p.x += Math.sin(t * 0.04 + p.p) * 0.4; p.y += (w === 'tumble' ? 0.3 : -0.3) * p.v; if (Math.sin(t * 0.1 * p.v + p.p) > -0.3) R(g, { hold: '#ffb050', circle: '#8ff0d8', tumble: '#fff4e8', station: '#5fe8b8', raven: '#c98a4a' }[w], p.x, p.y, 1, 1); if (p.x < -4) p.x = W; if (p.x > W + 4) p.x = -2; if (p.y < -4) p.y = H; if (p.y > H + 4) p.y = -2 }); return }
+    if (!known(w)) { ps.forEach(function (p) { p.x += Math.sin(t * 0.04 + p.p) * 0.4; p.y += (w === 'tumble' ? 0.3 : -0.3) * p.v; if (Math.sin(t * 0.1 * p.v + p.p) > -0.3) R(g, { hold: '#ffb050', circle: '#8ff0d8', tumble: '#fff4e8', station: '#5fe8b8', raven: '#c98a4a' }[w] || '#fff4d8', p.x, p.y, 1, 1); if (p.x < -4) p.x = W; if (p.x > W + 4) p.x = -2; if (p.y < -4) p.y = H; if (p.y > H + 4) p.y = -2 }); return }
     ps.forEach(function (p) {
         if (w === "forest") { p.x += Math.sin(t * 0.04 + p.p) * 0.5; p.y += Math.cos(t * 0.05 * p.v + p.p) * 0.35; var b = Math.sin(t * 0.13 * p.v + p.p); if (b > -0.2) { R(g, "rgba(230,255,130,0.22)", p.x - 1, p.y - 1, 3, 3); R(g, b > 0.4 ? "#fbffc0" : "#c4e070", p.x, p.y, 1, 1) } }
         else if (w === "ruins") { if (p.k < 0.3) { var d = p.k < 0.15 ? 1 : -1; p.x += d * p.v * 0.8; var fy = p.y * 0.7 + 10 + Math.sin(t * 0.06 + p.p) * 2, c = p.k < 0.1 ? "#ffb35c" : p.k < 0.2 ? "#f7e27a" : "#e87fa0"; R(g, c, p.x, fy, 6, 3); R(g, c, p.x + 1, fy - 1, 4, 5); R(g, c, p.x + (d > 0 ? -2 : 6), fy - 1 + (t >> 2) % 2, 2, 4); R(g, "#10202c", p.x + (d > 0 ? 4 : 1), fy, 1, 1) } else { p.y -= p.v; p.x += Math.sin(t * 0.1 + p.p) * 0.3; R(g, "rgba(205,250,250,0.7)", p.x, p.y, 2, 2); R(g, "#ffffff", p.x, p.y, 1, 1) } }

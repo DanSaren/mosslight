@@ -28,7 +28,7 @@ FloatingWindow {
     Item { anchors { fill: parent; margins: 22 }
         Slot { size: 56; name: "book"; glow: true } Title { x: 74; y: 4; px: 3; text: "Chronicle" }
         Label { x: 74; y: 34; faint: true; text: w.busy ? "Reading..." : !w.count("error") && !w.count("warning") ? "All is well since you started the computer" : "Since you started the computer: " + w.count("error") + (w.count("error") === 1 ? " error, " : " errors, ") + w.count("warning") + (w.count("warning") === 1 ? " warning" : " warnings") }
-        Row { anchors.right: parent.right; y: 8; spacing: 6; Btn { icon: "hourglass"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
+        Row { anchors.right: parent.right; y: 8; spacing: 6; Btn { icon: "undo"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
         Rule { y: 62; width: parent.width }
         Flow { id: bar; y: 84; width: parent.width; spacing: 6
             Field { id: find; width: 230; icon: "lens"; hint: "Search the chronicle"; focus: true }
@@ -47,7 +47,7 @@ FloatingWindow {
                     Row { visible: en.wide && en.e.fix !== ""; width: parent.width; spacing: 8; Icon { size: 22; name: "hammer" } Label { width: parent.width - 30; wrapMode: Text.Wrap; color: Theme.accent2; text: en.e.fix } }
                     Rectangle { visible: en.wide; width: parent.width; height: raw.height + 16; radius: Theme.r * .6; color: Qt.darker(Theme.bg, 1.3); border { width: 1; color: Qt.alpha(Theme.edge, .35) }
                         TextEdit { id: raw; x: 10; y: 8; width: parent.width - 20; readOnly: true; selectByMouse: true; wrapMode: TextEdit.WrapAnywhere; textFormat: TextEdit.PlainText; text: en.e.text.replace(/^UNCLEAN-END /, ""); color: Theme.text; selectionColor: Theme.accent; selectedTextColor: Theme.bg; font { family: Theme.mono; pixelSize: Config.s.fontSize } } }
-                    Row { visible: en.wide; spacing: 6; Btn { icon: "scroll"; text: "Copy"; onClicked: Quickshell.clipboardText = w.plain(en.e) } Label { visible: en.e.count > 1; anchors.verticalCenter: parent.verticalCenter; faint: true; add: -1; text: "First seen " + w.when(en.e.first) } } } } }
+                    Row { visible: en.wide; spacing: 6; Btn { icon: "copy"; text: "Copy"; onClicked: Quickshell.clipboardText = w.plain(en.e) } Label { visible: en.e.count > 1; anchors.verticalCenter: parent.verticalCenter; faint: true; add: -1; text: "First seen " + w.when(en.e.first) } } } } }
         Scroll { target: lv }
         Column { anchors.centerIn: lv; spacing: 10; visible: !w.busy && !w.shown.length; Icon { anchors.horizontalCenter: parent.horizontalCenter; size: 84; name: "shield"; opacity: .7 } Label { anchors.horizontalCenter: parent.horizontalCenter; faint: true; text: find.text ? "Nothing like that is written here" : "Nothing went wrong" } } }
 }

@@ -1,7 +1,7 @@
 {
   "kind": "app",
   "name": "Task Manager",
-  "icon": "hourglass",
+  "icon": "pulse",
   "hint": "Processes and performance",
   "order": 3,
   "titles": "^Task Manager",

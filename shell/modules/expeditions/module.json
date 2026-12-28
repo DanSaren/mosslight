@@ -1,0 +1,11 @@
+{
+  "kind": "app",
+  "name": "Expeditions",
+  "icon": "compass",
+  "order": 8,
+  "group": "play",
+  "hint": "Send a companion out, and see what comes home",
+  "titles": "^Expeditions$",
+  "shortcut": "W-x",
+  "words": "adventure quest trinket loot journey travel idle"
+}

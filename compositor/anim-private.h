@@ -73,8 +73,9 @@ struct anim_effect {
 };
 
 extern const struct anim_effect *const anim_effects[]; /* ends with NULL */
-/* those in anim-spells.c */
-extern const struct anim_effect effect_storm, effect_portal, effect_leaves, effect_stars;
+/* those in anim-spells.c and anim-schools.c */
+extern const struct anim_effect effect_storm, effect_portal, effect_leaves, effect_stars,
+	effect_tide, effect_grove, effect_void, effect_radiance, effect_clockwork;
 
 /* the pictures of one effect, drawn when it is first needed */
 struct anim_pictures {

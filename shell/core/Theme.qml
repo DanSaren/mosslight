@@ -8,9 +8,15 @@ import QtQml
 // Components ask for roles here ("accent", Surface { role: "btn" }), never for a particular style.
 Singleton {
     id: t
-    readonly property var skin: Registry.find(Registry.styles, Config.s.style) || Registry.styles[0] || ({ id: "none", surface: "round", scene: "painted", palette: "world" })
+    // the style workshop puts what it is working on here, so that every change shows at once
+    property var draft: null
+    readonly property var skin: draft || Registry.find(Registry.styles, Config.s.style) || Registry.styles[0] || ({ id: "none", surface: "round", scene: "painted", palette: "world" })
     readonly property string dir: "file://" + (skin.dir || "") + "/"
-    function pic(name) { return skin.surface === "art" ? "file://" + skin.dir + "/" + name + ".png" : "" }
+    // carved pieces lie in the folder of the style, or in one inside it ("pics") when the workshop carved them
+    function folder(s) { return "file://" + s.dir + "/" + (s.pics ? s.pics + "/" : "") }
+    function pic(name) { return skin.surface === "art" ? folder(skin) + name + ".png" : "" }
+    // for smooth surfaces: how solid, how glossy, how strong and wide the line around them (percent, pixels)
+    readonly property var look: Object.assign({ opacity: 100, gloss: 14, line: 50, lineWidth: 1 }, skin.look || {})
     readonly property var win: skin.window || ({})
     readonly property var bar: Object.assign({ height: 50, inset: 8, margin: 10 }, skin.panel || {})
 
@@ -23,7 +29,8 @@ Singleton {
 
     readonly property var worlds: Registry.worlds
     readonly property string world: {
-        if (Config.s.journey) { var w = worlds.find(x => (x.hours || []).includes(hourNow)); if (w) return w.id }
+        // several worlds may share an hour; they take turns by the day
+        if (Config.s.journey) { var l = worlds.filter(x => (x.hours || []).includes(hourNow)), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000); if (l.length) return l[day % l.length].id }
         return Registry.find(worlds, Config.s.world) ? Config.s.world : worlds.length ? worlds[0].id : "none"
     }
     readonly property var worldNow: Registry.find(worlds, world) || ({ id: "none", name: "Nowhere", palette: p, air: {} })
@@ -41,6 +48,10 @@ Singleton {
     readonly property color dim: p.dim
     readonly property color accent: p.accent
     readonly property color accent2: p.accent2
+    readonly property bool light: .3 * bg.r + .59 * bg.g + .11 * bg.b > .5
+    readonly property color alarm: light ? danger : Qt.lighter(danger, 1.25)          // red letters
+    // the accent for words that stand on the scenery with a dark outline
+    readonly property color shine: light ? Qt.hsla(Math.max(0, accent.hslHue), .95, .72, 1) : accent
     readonly property color danger: p.danger
 
     readonly property int fs: Config.s.fontSize + (skin.fontAdd || 0)
