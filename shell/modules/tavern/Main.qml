@@ -6,7 +6,7 @@ import qs.kit
 FloatingWindow {
     id: w
     property var ctx
-    title: "The Tavern"; implicitWidth: 720; implicitHeight: 740; minimumSize: Qt.size(640, 660); color: Theme.bg
+    title: "The Tavern"; implicitWidth: 720; implicitHeight: 780; minimumSize: Qt.size(640, 690); color: Theme.bg
     onVisibleChanged: if (!visible) App.closed(ctx)
     property string game: "sweep"; property string say: ""; property int moves: 0; property bool over: false
     readonly property var games: [["sweep", "Dungeon sweep", "fireball", "Open every safe tile. The numbers count the traps around it; right-click marks one."], ["pairs", "Runes in pairs", "runes", "Turn two at a time and find what belongs together."], ["lamps", "Light the lanterns", "lantern", "A lantern takes its neighbours along. Light them all."]]
@@ -16,11 +16,12 @@ FloatingWindow {
     function lost(t) { over = true; App.blip("close"); say = t }
     function fresh() { moves = 0; over = false; say = ""; board.item.deal() }
     onGameChanged: { moves = 0; over = false; say = "" }
-    Item { anchors { fill: parent; margins: 20 }
-        Slot { size: 52; name: w.now[2]; glow: true } Title { x: 68; y: 3; px: 3; text: w.now[1] } Label { x: 68; y: 32; width: parent.width - 220; faint: true; add: -1; wrapMode: Text.Wrap; text: w.now[3] }
-        Btn { anchors.right: parent.right; y: 8; height: 38; icon: "dice"; text: "Deal again"; on: w.over; onClicked: w.fresh() }
-        Row { y: 74; spacing: 6; Repeater { model: w.games; Btn { required property var modelData; icon: modelData[2]; text: modelData[1]; on: w.game === modelData[0]; onClicked: w.game = modelData[0] } } }
-        Loader { id: board; y: 122; width: parent.width; height: parent.height - 122 - 34; sourceComponent: ({ sweep: sweep, pairs: pairs, lamps: lamps })[w.game]; onLoaded: item.deal() }
+    Item { anchors { fill: parent; margins: 26 }
+        Head { width: parent.width; icon: w.now[2]; title: w.now[1]; hint: "By the fire, with a drink you did not order"
+            Btn { height: 38; icon: "dice"; text: "Deal again"; on: w.over; onClicked: w.fresh() } }
+        Choice { y: 74; value: w.game; options: w.games; onChosen: v => w.game = v }
+        Label { y: 124; width: parent.width; wrapMode: Text.Wrap; faint: true; add: -1; text: w.now[3] }
+        Loader { id: board; y: 156; width: parent.width; height: parent.height - 156 - 34; sourceComponent: ({ sweep: sweep, pairs: pairs, lamps: lamps })[w.game]; onLoaded: item.deal() }
         Burst { id: sp; anchors.fill: board; reach: 220 }
         Label { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } strong: w.over; color: w.over ? Theme.accent : Theme.dim; text: w.say || w.moves + (w.moves === 1 ? " move" : " moves") + (Journal.d.best[w.game] ? "   ·   best " + Journal.d.best[w.game] : "") } }
 

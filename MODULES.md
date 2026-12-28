@@ -54,6 +54,10 @@ the taskbar icon) `shortcut` (`"W-g"`: W Super, C Ctrl, A Alt, S Shift) and **`s
 `k` name, `t` label, `d` default, and one of `b` switch, `n` slider `[min, max, step, unit]`, `c` choices, `x` text;
 `"if"`: only shown when that switch is on. It is then `Config.s.diceSides` everywhere, saved, searchable, resettable,
 and has a row in Settings (`settingsPage` puts it on an existing page).
+A row with `"g": "Name"` starts a group of that name. For something people choose from a list that may grow, use
+`Gallery` (search, filters, only draws what is in sight) and `Hero` (what is chosen now) as in
+`shell/modules/settings/views/World.qml`; `Head`, `Heading`, `Plate`, `Choice` and `Hint` make a window look like the others.
+
 
 ### What you can use
 

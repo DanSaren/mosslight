@@ -1,4 +1,5 @@
 //@ pragma UseQApplication
+//@ pragma Env MALLOC_CONF=
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

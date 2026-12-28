@@ -122,4 +122,16 @@ bright5=d2abff
 bright6=9ae8e8
 bright7=ffffff
 ''' + (f'[main]\ninclude={d}/foot-user.ini\n' if os.path.exists(d + '/foot-user.ini') else ''))
+# Programs that draw their own title bar (Firefox, VS Code, GTK) ask here which buttons belong in it; without an answer
+# they show only the cross. Also whether the desktop is light or dark. Written once, and again when the answer changes.
+light = sum(int(bg[i:i + 2], 16) * k for i, k in ((1, .3), (3, .59), (5, .11))) > 127
+ask = {'org.gnome.desktop.wm.preferences button-layout': ':minimize,maximize,close'}
+if st.get('appLook', True): ask.update({'org.gnome.desktop.interface color-scheme': 'prefer-light' if light else 'prefer-dark', 'org.gnome.desktop.interface gtk-theme': 'Adwaita' if light else 'Adwaita-dark'})
+if put(d + '/programs.txt', ''.join(f'{k} {v}\n' for k, v in ask.items())):
+    for k, v in ask.items():
+        try:
+            schema, key = k.split(); now = subprocess.run(['gsettings', 'get', schema, key], capture_output=True, text=True).stdout.strip().strip("'")
+            # somebody's own GTK theme stays
+            if now != v and not (key == 'gtk-theme' and now not in ('', 'Adwaita', 'Adwaita-dark')): subprocess.run(['gsettings', 'set', schema, key, v], check=False, stderr=subprocess.DEVNULL)
+        except OSError: break
 if (changed or art) and os.environ.get('LABWC_PID'): subprocess.run(['labwc', '--reconfigure'], check=False)

@@ -62,6 +62,8 @@ The login screen you had before comes back. Settings stay unless you add `--sett
 - Scenery is rendered ahead of time; only small moving things are redrawn, at `App.fps`, and nothing when it is covered or nobody is there. Companions keep their own time (60 pictures a second while they move), because the eye follows them.
 - An animated window is photographed once and the picture is moved, so programs do not redraw during effects.
 - Nothing written in Python stays running.
+- Long lists live in a gallery that only makes the cards in sight (`kit/Gallery.qml`), and each page of Settings is loaded when it is opened.
+- `bin/mosslight-shell` starts the interface with an allocator that hands memory back soon after use. Wild magic keeps the pictures of two spells, not of all.
 
 ## If something breaks
 Press Ctrl+Alt+F2, log in, and read `~/.local/state/mosslight/session.log` (older sessions beside it; the Chronicle program shows and explains them). Moving `settings.json` away restores the defaults. `mosslight-index --check` explains modules that do not show up.

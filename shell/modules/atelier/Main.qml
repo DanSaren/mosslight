@@ -62,11 +62,12 @@ FloatingWindow {
     component Hint: Label { faint: true; add: -2; wrapMode: Text.Wrap }
 
     // ---- left: every style there is
-    Rectangle { id: side; width: 226; height: parent.height; color: Theme.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Theme.edge, .4) }
+    Rectangle { id: side; function fits(s) { return s.name.toLowerCase().includes(seek.text.trim().toLowerCase()) } width: 226; height: parent.height; color: Theme.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Theme.edge, .4) }
         Title { x: 16; y: 18; text: "Styles" }
-        Flickable { id: sf; x: 10; y: 52; width: parent.width - 28; height: parent.height - 52 - 98; clip: true; contentHeight: sl.height; boundsBehavior: Flickable.StopAtBounds
+        Field { id: seek; visible: Registry.styles.length > 8; x: 12; y: 50; width: 200; height: 34; icon: "lens"; hint: "Find a style" }
+        Flickable { id: sf; x: 10; y: seek.visible ? 94 : 52; width: parent.width - 28; height: parent.height - y - 98; clip: true; contentHeight: sl.height; boundsBehavior: Flickable.StopAtBounds
             Column { id: sl; width: parent.width; spacing: 2
-                Repeater { model: [["Yours", Registry.styles.filter(s => s.mine)], ["Mosslight's own", Registry.styles.filter(s => !s.mine)]]
+                Repeater { model: [["Yours", Registry.styles.filter(s => s.mine && side.fits(s))], ["Mosslight's own", Registry.styles.filter(s => !s.mine && side.fits(s))]]
                     Column { id: grp; required property var modelData; width: sl.width; spacing: 2; visible: modelData[1].length > 0; Hint { text: grp.modelData[0]; topPadding: 6; leftPadding: 4 }
                         Repeater { model: grp.modelData[1]; Item { id: st; required property var modelData; readonly property bool here: modelData.id === w.saved.id; readonly property var q: here && w.d.palette !== "world" ? w.d.palette : modelData.palette === "world" ? Theme.worldNow.palette : modelData.palette; width: grp.width; height: 44
                             Rectangle { anchors.fill: parent; radius: Theme.r * .6; color: Qt.alpha(Theme.spell, st.here ? .26 : sa.containsMouse ? .1 : 0); Rectangle { visible: st.here; width: 3; height: parent.height; color: Theme.spell } }
@@ -90,12 +91,12 @@ FloatingWindow {
             Btn { visible: w.own; icon: "archive"; tip: "Pack it into one file, for somebody else"; onClicked: { w.flush(); share.command = [App.bin + "mosslight-style", "share", w.saved.id]; share.running = true } }
             Btn { visible: w.own; icon: "trash"; text: w.sure === "delete" ? "Really?" : ""; danger: w.sure === "delete"; tip: "Delete this style"; onClicked: if (w.sure === "delete") { w.sure = ""; w.remove() } else w.sure = "delete" } } }
     // Mosslight's own styles stay as they are
-    Item { id: tell; visible: !w.own; anchors { left: side.right; right: parent.right; margins: 20 } y: 76; height: visible ? 64 : 0
+    Item { id: tell; visible: !w.own; anchors { left: side.right; right: parent.right; margins: 20 } y: 76; height: visible ? 72 : 0
         Rectangle { id: tb; anchors.fill: parent; radius: Theme.r; color: Qt.alpha(Theme.accent, .14); border { width: 2; color: Theme.accent } SequentialAnimation { id: nudge; NumberAnimation { target: tb; property: "anchors.leftMargin"; to: 14; duration: 60 } NumberAnimation { target: tb; property: "anchors.leftMargin"; to: 0; duration: 120; easing.type: Easing.OutBack } } }
         Label { x: 18; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 270; wrapMode: Text.Wrap; text: "\"" + w.saved.name + "\" belongs to Mosslight and stays as it is. Make it yours, and every slider here comes to life." }
         Btn { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } height: 40; icon: "plus"; text: "Make it mine"; on: true; onClicked: w.fresh(w.saved.id) } }
     Row { id: tabs; anchors { left: side.right; leftMargin: 20; top: tell.bottom; topMargin: w.own ? -58 + 64 : 10 } spacing: 6
-        Repeater { model: [["colour", "Colours", "palette"], ["shape", "Shapes", "puzzle"], ["letters", "Letters", "quill"], ["bars", "Taskbar and windows", "windows"], ["extra", "Magic and more", "staff"]]; Btn { required property var modelData; icon: modelData[2]; text: modelData[1]; on: w.tab === modelData[0]; onClicked: w.tab = modelData[0] } } }
+        Choice { value: w.tab; options: [["colour", "Colours", "palette"], ["shape", "Shapes", "puzzle"], ["letters", "Letters", "quill"], ["bars", "Taskbar and windows", "windows"], ["extra", "Magic and more", "staff"]]; onChosen: v => w.tab = v } }
     Label { anchors { left: tabs.left; bottom: parent.bottom; bottomMargin: 10 } faint: true; add: -1; text: w.note || (w.own ? "Changes show everywhere at once, and are saved by themselves" : "") }
 
     // ---- right: a piece of everything, to see it together

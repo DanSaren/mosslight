@@ -10,6 +10,9 @@ foot                  # terminal; the spare for ours
 python                # the helpers in bin/
 file                  # what kind of file is this?
 glib2                 # gio: the trash
+gsettings-desktop-schemas  # tells other programs which window buttons to show, and whether it is dark
+dconf                 # remembers that
+xdg-desktop-portal-gtk     # passes it on to browsers and the like
 nano                  # opens text files
 cliphist              # clipboard history
 wl-clipboard

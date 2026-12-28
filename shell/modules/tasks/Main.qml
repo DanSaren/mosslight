@@ -31,24 +31,24 @@ FloatingWindow {
         Title { x: 14; y: 8; text: g.label; color: g.c }
         Text { anchors { right: parent.right; rightMargin: 14 } y: 9; text: g.val; color: Theme.text; font { family: Theme.font; pixelSize: Theme.fs + 4; bold: true } }
         Text { x: 14; y: 31; text: g.sub; color: Theme.dim; font { family: Theme.font; pixelSize: Theme.fs - 2 } } }
-    Item { anchors { fill: parent; margins: 14 }
+    Item { anchors { fill: parent; margins: 20 }
         MenuPopup { id: pop; z: 9; items: w.pick ? [{ t: "End " + w.pick.name, icon: "sword", off: !w.pick.mine, f: () => w.end(false) }, { t: "Force it to end", icon: "fireball", danger: true, off: !w.pick.mine, f: () => w.end(true) }, { line: true }, { t: "Copy name", icon: "copy", f: () => Quickshell.clipboardText = w.pick.name }, { t: "Copy process number", f: () => Quickshell.clipboardText = String(w.pick.pid) }] : [] }
         Row { id: top; spacing: 12
-            Graph { width: (w.width - 40) / 2; label: "CPU"; val: w.d ? Math.round(w.d.cpu) + "%" : "-"; sub: w.d ? w.d.cores.length + " cores: " + w.d.cores.map(c => Math.round(c) + "%").join("  ") : "Reading..."; h: w.hc; c: Theme.accent }
-            Graph { width: (w.width - 40) / 2; label: "Memory"; val: w.d ? w.size(w.d.memUsed) : "-"; sub: w.d ? "of " + w.size(w.d.memTotal) + ", swap " + w.size(w.d.swapUsed) : ""; h: w.hm; c: Theme.accent2 } }
-        Text { id: info; y: 134; text: w.d ? "Disk " + w.size(w.d.diskUsed) + " of " + w.size(w.d.diskTotal) + "     Network down " + w.size(w.d.rx) + "/s, up " + w.size(w.d.tx) + "/s     Up " + w.up(w.d.uptime) : ""; color: Theme.dim; font { family: Theme.font; pixelSize: Theme.fs } }
-        Field { id: f; y: 160; width: 240; icon: "lens"; hint: "Find a process" }
-        Row { y: 160; anchors.right: parent.right; spacing: 8
+            Graph { width: (w.width - 52) / 2; label: "Processor"; val: w.d ? Math.round(w.d.cpu) + "%" : "-"; sub: w.d ? w.d.cores.length + " cores: " + w.d.cores.map(c => Math.round(c) + "%").join("  ") : "Reading..."; h: w.hc; c: Theme.accent }
+            Graph { width: (w.width - 52) / 2; label: "Memory"; val: w.d ? w.size(w.d.memUsed) : "-"; sub: w.d ? "of " + w.size(w.d.memTotal) + ", swap " + w.size(w.d.swapUsed) : ""; h: w.hm; c: Theme.accent2 } }
+        Text { id: info; y: 138; text: w.d ? "Disk " + w.size(w.d.diskUsed) + " of " + w.size(w.d.diskTotal) + "     Network down " + w.size(w.d.rx) + "/s, up " + w.size(w.d.tx) + "/s     Up " + w.up(w.d.uptime) : ""; color: Theme.dim; font { family: Theme.font; pixelSize: Theme.fs } }
+        Field { id: f; y: 172; width: 260; height: 36; icon: "lens"; hint: "Find a process" }
+        Row { y: 173; anchors.right: parent.right; spacing: 8
             Text { anchors.verticalCenter: parent.verticalCenter; text: w.note || (w.pick ? w.pick.name + " (" + w.pick.pid + ")" : "Select a process to end it"); color: Theme.dim; font { family: Theme.font; pixelSize: Theme.fs } textFormat: Text.PlainText }
             Btn { text: w.armed ? "Confirm end" : "End task"; danger: w.armed; enabled: !!w.pick && w.pick.mine; onClicked: w.armed ? w.end(false) : w.armed = true }
             Btn { visible: w.armed; text: "Force"; danger: true; onClicked: w.end(true) } }
-        Row { id: head; y: 202; Repeater { model: [["name", "Name", 0], ["pid", "PID", 80], ["user", "User", 110], ["cpu", "CPU", 80], ["mem", "Memory", 100]]
-            Rectangle { required property var modelData; width: modelData[2] || lv.width - 370; height: 28; radius: Theme.r * .4; color: Theme.panel
+        Row { id: head; y: 220; Repeater { model: [["name", "Name", 0], ["pid", "PID", 80], ["user", "User", 110], ["cpu", "CPU", 80], ["mem", "Memory", 100]]
+            Rectangle { required property var modelData; width: modelData[2] || lv.width - 370; height: 30; color: "transparent"
                 Text { x: 10; anchors.verticalCenter: parent.verticalCenter; text: modelData[1] + (w.sort === modelData[0] ? (w.desc ? " ↓" : " ↑") : ""); color: w.sort === modelData[0] ? Theme.accent : Theme.dim; font { family: Theme.font; pixelSize: Theme.fs } }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { if (w.sort === modelData[0]) w.desc = !w.desc; else { w.sort = modelData[0]; w.desc = modelData[0] === "cpu" || modelData[0] === "mem" } } } } } }
         Scroll { target: lv }
-        ListView { id: lv; y: 232; width: parent.width - 16; height: parent.height - y; clip: true; boundsBehavior: Flickable.StopAtBounds; model: w.rows.length
-            delegate: Rectangle { id: r; required property int index; readonly property var modelData: w.rows[index] || { pid: 0, name: "", user: "", cpu: 0, mem: 0, mine: false, start: 0 }; readonly property bool on: !!w.pick && w.pick.pid === modelData.pid; radius: Theme.r * .5; width: lv.width; height: 28; color: on ? Qt.alpha(Theme.accent, 0.25) : ra.containsMouse ? Theme.panel : "transparent"
+        ListView { id: lv; y: 254; width: parent.width - 16; height: parent.height - y; clip: true; boundsBehavior: Flickable.StopAtBounds; model: w.rows.length
+            delegate: Rectangle { id: r; required property int index; readonly property var modelData: w.rows[index] || { pid: 0, name: "", user: "", cpu: 0, mem: 0, mine: false, start: 0 }; readonly property bool on: !!w.pick && w.pick.pid === modelData.pid; radius: Theme.r * .5; width: lv.width; height: 32; color: on ? Qt.alpha(Theme.accent, 0.25) : ra.containsMouse ? Theme.raised : index % 2 ? "transparent" : Qt.alpha(Theme.panel, .6)
                 Row { anchors.verticalCenter: parent.verticalCenter; Repeater { model: [[r.modelData.name, lv.width - 370], [r.modelData.pid, 80], [r.modelData.user, 110], [r.modelData.cpu.toFixed(1) + "%", 80], [w.size(r.modelData.mem), 100]]
                     Text { required property var modelData; width: modelData[1]; leftPadding: 10; elide: Text.ElideRight; text: modelData[0]; color: r.modelData.mine ? Theme.text : Theme.dim; font { family: Theme.font; pixelSize: Theme.fs } textFormat: Text.PlainText } } }
                 MouseArea { id: ra; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton; onClicked: m => { w.pick = r.modelData; w.armed = false; w.note = ""; if (m.button === Qt.RightButton) { var q = mapToItem(pop, m.x, m.y); pop.show(q.x, q.y) } } } } } }

@@ -16,6 +16,7 @@
 #include "anim.h"
 #include "anim-private.h"
 #include <drm_fourcc.h>
+#include <malloc.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -51,6 +52,8 @@ static struct {
 	bool ready;
 	const struct anim_effect *effect; /* NULL: animations are off */
 	bool wild; /* another one every time */
+	const struct anim_effect *next; /* wild: the one after this, made ready in a quiet moment */
+	struct wl_event_source *tidy;
 	int speed;
 	bool trail, sparks;
 	struct wl_list all;
@@ -243,6 +246,19 @@ use(const struct anim_effect *effect)
 	}
 }
 
+static const struct anim_effect *
+any_but(const struct anim_effect *not)
+{
+	const struct anim_effect *pool[MAX_EFFECTS];
+	int n = 0;
+	for (int i = 0; anim_effects[i] && n < MAX_EFFECTS; i++) {
+		if (anim_effects[i]->color && anim_effects[i] != not) {
+			pool[n++] = anim_effects[i];
+		}
+	}
+	return pool[MIN((int)(rnd() * n), n - 1)];
+}
+
 /* wild magic: nobody knows which spell it will be */
 static void
 roll(void)
@@ -250,15 +266,32 @@ roll(void)
 	if (!A.wild) {
 		return;
 	}
-	const struct anim_effect *pool[MAX_EFFECTS];
-	int n = 0;
-	for (int i = 0; anim_effects[i] && n < MAX_EFFECTS; i++) {
-		if (anim_effects[i]->color && anim_effects[i] != A.effect) {
-			pool[n++] = anim_effects[i];
+	A.effect = A.next ? A.next : any_but(A.effect);
+	A.next = any_but(A.effect);
+	use(A.effect);
+	wl_event_source_timer_update(A.tidy, 700);
+}
+
+/* when nothing moves: draw the pictures of the next spell, and forget those that are not coming up */
+static int
+tidy(void *data)
+{
+	if (!wl_list_empty(&A.all)) {
+		wl_event_source_timer_update(A.tidy, 700);
+		return 0;
+	}
+	for (int i = 0; anim_effects[i] && i < MAX_EFFECTS; i++) {
+		if (arts[i].made && anim_effects[i] != A.effect && anim_effects[i] != A.next) {
+			anim_now = &arts[i];
+			drop_art();
 		}
 	}
-	A.effect = pool[MIN((int)(rnd() * n), n - 1)];
+	if (A.wild && A.next) {
+		use(A.next);
+	}
 	use(A.effect);
+	malloc_trim(0);
+	return 0;
 }
 
 /* a spark is a point of light or, more often, one of the effect's own shapes */
@@ -1669,14 +1702,8 @@ anim_reload(void)
 		anim_now = &arts[i];
 		drop_art();
 	}
-	if (A.wild) { /* have them all ready, so that no spell is late */
-		int64_t t = now_ms();
-		for (int i = 0; anim_effects[i]; i++) {
-			use(anim_effects[i]);
-		}
-		wlr_log(WLR_DEBUG, "wild magic: pictures drawn in %d ms", (int)(now_ms() - t));
-		roll();
-	}
+	A.next = NULL;
+	roll();
 	use(A.effect);
 }
 
@@ -1687,7 +1714,8 @@ anim_init(void)
 	A.tree = lab_wlr_scene_tree_create(&server.scene->tree);
 	wlr_scene_node_place_above(&A.tree->node, &server.workspace_tree->node);
 	A.watchdog = wl_event_loop_add_timer(server.wl_event_loop, watchdog, NULL);
-	A.ready = A.watchdog != NULL;
+	A.tidy = wl_event_loop_add_timer(server.wl_event_loop, tidy, NULL);
+	A.ready = A.watchdog != NULL && A.tidy != NULL;
 	ctl_init();
 	anim_reload();
 }

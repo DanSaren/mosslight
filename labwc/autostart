@@ -1,6 +1,6 @@
 # Started with the session. Add startup programs in Settings > Startup.
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY XCURSOR_THEME XCURSOR_SIZE
 "@ROOT@/bin/mosslight-apply" --displays
-( while kill -0 "$LABWC_PID" 2>/dev/null; do s=$(date +%s); qs -p "@ROOT@/shell"; [ $(( $(date +%s) - s )) -lt 5 ] && sleep 5; done ) >/dev/null 2>&1 &
+"@ROOT@/bin/mosslight-shell" >/dev/null 2>&1 &
 lxqt-policykit-agent >/dev/null 2>&1 &
 ( sleep 3; "@ROOT@/bin/mosslight-apply" --startup ) &

@@ -25,14 +25,12 @@ FloatingWindow {
     readonly property var icons: ({ error: "fireball", warning: "bolt", info: "scroll" })
     readonly property var tints: ({ error: Theme.danger, warning: Theme.accent, info: Theme.accent2 })
 
-    Item { anchors { fill: parent; margins: 22 }
-        Slot { size: 56; name: "book"; glow: true } Title { x: 74; y: 4; px: 3; text: "Chronicle" }
-        Label { x: 74; y: 34; faint: true; text: w.busy ? "Reading..." : !w.count("error") && !w.count("warning") ? "All is well since you started the computer" : "Since you started the computer: " + w.count("error") + (w.count("error") === 1 ? " error, " : " errors, ") + w.count("warning") + (w.count("warning") === 1 ? " warning" : " warnings") }
-        Row { anchors.right: parent.right; y: 8; spacing: 6; Btn { icon: "undo"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
-        Rule { y: 62; width: parent.width }
-        Flow { id: bar; y: 84; width: parent.width; spacing: 6
-            Field { id: find; width: 230; icon: "lens"; hint: "Search the chronicle"; focus: true }
-            Repeater { model: [["problems", "Problems"], ["errors", "Errors only"], ["all", "Everything"]]; Btn { required property var modelData; text: modelData[1]; on: w.level === modelData[0]; onClicked: w.level = modelData[0] } }
+    Item { anchors { fill: parent; margins: 26 }
+        Head { width: parent.width; icon: "book"; title: "Chronicle"; hint: w.busy ? "Reading..." : !w.count("error") && !w.count("warning") ? "All is well since you started the computer" : "Since you started the computer: " + w.count("error") + (w.count("error") === 1 ? " error, " : " errors, ") + w.count("warning") + (w.count("warning") === 1 ? " warning" : " warnings")
+            Btn { icon: "undo"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
+        Flow { id: bar; y: 82; width: parent.width; spacing: 6
+            Field { id: find; width: 230; height: 36; icon: "lens"; hint: "Search the chronicle"; focus: true }
+            Choice { value: w.level; options: [["problems", "Problems"], ["errors", "Errors only"], ["all", "Everything"]]; onChosen: v => w.level = v }
             Item { width: 10; height: 1 }
             Repeater { model: w.sources; Btn { required property var modelData; flat: true; text: modelData[0] + "  " + modelData[1]; on: w.source === modelData[0]; onClicked: w.source = w.source === modelData[0] ? "" : modelData[0] } } }
         ListView { id: lv; anchors { top: bar.bottom; topMargin: 12; bottom: parent.bottom; left: parent.left; right: parent.right; rightMargin: 16 } clip: true; spacing: 5; boundsBehavior: Flickable.StopAtBounds; model: w.shown

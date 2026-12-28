@@ -20,7 +20,7 @@ FloatingWindow {
     property string kind: "Length"; property int from: 2; onKindChanged: from = Math.min(2, units[kind].length - 1)
     function turn(v, a, b) { if (kind === "Warmth") { var c = a === "°F" ? (v - 32) / 1.8 : a === "K" ? v - 273.15 : v; return b === "°F" ? c * 1.8 + 32 : b === "K" ? c + 273.15 : c } var u = units[kind]; return v * u.find(x => x[0] === a)[1] / u.find(x => x[0] === b)[1] }
     Item { anchors { fill: parent; margins: 18 }
-        Row { spacing: 6; Btn { icon: "abacus"; text: "Sums"; on: w.tab === "sum"; onClicked: w.tab = "sum" } Btn { icon: "compass"; text: "Measures"; on: w.tab === "unit"; onClicked: w.tab = "unit" } }
+        Choice { value: w.tab; options: [["sum", "Sums", "abacus"], ["unit", "Measures", "compass"]]; onChosen: v => w.tab = v }
         Item { visible: w.tab === "sum"; y: 48; width: parent.width; height: parent.height - 48
             Field { id: ex; width: parent.width; height: 50; input.font.pixelSize: 22; hint: "2 × (3 + 4), 15% of it, √(2)..."; focus: true; input.focus: true; onAccepted: w.done() }
             Item { y: 56; width: parent.width; height: 34; Label { anchors { right: parent.right; rightMargin: 8 } add: 9; strong: true; color: w.now === null ? Theme.dim : Theme.accent; text: w.now === null ? "..." : w.now ? "= " + w.now : "" } Btn { visible: !!w.now; flat: true; icon: "copy"; tip: "Copy the result"; onClicked: Quickshell.clipboardText = w.now } }

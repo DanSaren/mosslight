@@ -11,7 +11,7 @@ Singleton {
     Component.onCompleted: {
         var d = JSON.parse(f.text()), p = d.pages, extra = []
         Registry.modules.forEach(m => { if (!m.settings || !m.settings.length) return; var n = m.settingsPage || m.name
-            if (!p[n]) { p[n] = { icon: m.icon, hint: m.hint, rows: [] }; extra.push(n) } p[n].rows = (p[n].rows || []).concat(m.settings) })
+            if (!p[n]) { p[n] = { icon: m.icon, hint: m.hint, rows: [] }; extra.push(n) } p[n].rows = (p[n].rows || []).concat(m.settings.map((r, i) => i || r.g || m.name === n ? r : Object.assign({ g: m.name }, r))) })
         if (extra.length) d.categories.push({ name: "Modules' own", pages: extra })
         pages = p; categories = d.categories
     }

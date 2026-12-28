@@ -1,0 +1,11 @@
+import Quickshell
+import QtQuick
+import qs.core
+import qs.kit
+
+Column { property var w; spacing: 10
+    Rectangle { width: parent.width; height: 116; radius: Theme.r; color: w.s.termBgMode === "black" ? "#000000" : w.s.termBgMode === "match" ? Theme.bg : /^#[0-9a-f]{6}$/i.test(w.s.termBg) ? w.s.termBg : "#000000"; opacity: .35 + .65 * w.s.termOpacity / 100; border { width: 1; color: Theme.edge }
+        Column { x: 22; y: 20; spacing: 6; Text { text: "<b><font color='" + Theme.accent + "'>◆ traveller</font></b> <font color='" + Theme.accent2 + "'>~/quests</font>"; font { family: Theme.mono; pixelSize: 14 } color: Theme.text } Text { text: "❯ ls --all the things"; color: /^#[0-9a-f]{6}$/i.test(w.s.termFg) ? w.s.termFg : Theme.text; font { family: Theme.mono; pixelSize: 14 } } Text { text: "map.txt   lantern/   letters/"; color: Theme.dim; font { family: Theme.mono; pixelSize: 14 } } } }
+    Plate { width: parent.width; Row { spacing: 6; Label { width: 200; text: "My background"; anchors.verticalCenter: parent.verticalCenter } Repeater { model: ["#101820", "#1a1026", "#0c1c14", "#24140c", "#1c1c1c", "#0a1a2e"]; Rectangle { required property string modelData; width: 30; height: 30; radius: Theme.r; color: modelData; border { width: w.s.termBg === modelData ? 3 : 1; color: w.s.termBg === modelData ? Theme.accent : Theme.edge } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { w.s.termBg = modelData; w.s.termBgMode = "custom" } } } } Field { width: 100; text: w.s.termBg; hint: "#101820"; input.maximumLength: 7; onAccepted: if (/^#[0-9a-f]{6}$/i.test(text)) { w.s.termBg = text.toLowerCase(); w.s.termBgMode = "custom" } } }
+    Row { spacing: 6; Label { width: 200; text: "Text colour"; anchors.verticalCenter: parent.verticalCenter } Btn { text: "Match"; on: w.s.termFg === ""; onClicked: w.s.termFg = "" } Repeater { model: ["#f2f2f2", "#e8d7ad", "#9fe8a0", "#ffc46a", "#a8d8ff"]; Rectangle { required property string modelData; width: 30; height: 30; radius: Theme.r; color: modelData; border { width: w.s.termFg === modelData ? 3 : 1; color: w.s.termFg === modelData ? Theme.accent : Theme.edge } MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: w.s.termFg = modelData } } } }
+    Btn { icon: "tablet"; text: "Open a terminal to look"; onClicked: App.terminal() } } }

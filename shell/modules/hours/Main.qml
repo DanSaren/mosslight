@@ -6,19 +6,18 @@ import qs.kit
 FloatingWindow {
     id: w
     property var ctx
-    title: "Hourglass"; implicitWidth: 620; implicitHeight: 600; minimumSize: Qt.size(540, 440); color: Theme.bg
+    title: "Hourglass"; implicitWidth: 740; implicitHeight: 620; minimumSize: Qt.size(680, 440); color: Theme.bg
     onVisibleChanged: if (!visible) App.closed(ctx)
     property string tab: ctx.arg || "timer"; property var edit: null
     readonly property var dn: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
     component Big: Text { color: Theme.accent; font { family: Theme.titleFont; pixelSize: 40; weight: Font.Bold; features: ({ tnum: 1 }) } }
-    Item { anchors { fill: parent; margins: 20 }
-        Slot { size: 52; name: "hourglass"; glow: Hours.running.length > 0 } Title { x: 68; y: 3; px: 3; text: "Hourglass" } Label { x: 68; y: 31; faint: true; text: Hours.nextAlarm ? "Next alarm " + Qt.formatDateTime(Hours.nextAlarm.at, Config.s.clock24 ? "dddd HH:mm" : "dddd h:mm AP") : "Time, kept in glass" }
-        Row { anchors.right: parent.right; y: 9; spacing: 6; Repeater { model: [["timer", "Timers", "hourglass"], ["alarm", "Alarms", "bell"], ["watch", "Stopwatch", "clock"]]; Btn { required property var modelData; icon: modelData[2]; text: modelData[1]; on: w.tab === modelData[0]; onClicked: w.tab = modelData[0] } } }
-        Rule { y: 58; width: parent.width }
+    Item { anchors { fill: parent; margins: 26 }
+        Head { width: parent.width; icon: "hourglass"; title: "Hourglass"; hint: Hours.nextAlarm ? "Next alarm " + Qt.formatDateTime(Hours.nextAlarm.at, Config.s.clock24 ? "dddd HH:mm" : "dddd h:mm AP") : "Time, kept in glass"
+            Choice { value: w.tab; options: [["timer", "Timers", "hourglass"], ["alarm", "Alarms", "bell"], ["watch", "Stopwatch", "clock"]]; onChosen: v => w.tab = v } }
         // ---- timers
         Item { visible: w.tab === "timer"; y: 82; width: parent.width; height: parent.height - 82
-            Row { spacing: 6; Field { id: tn; width: 190; hint: "What for? (tea, laundry...)"; onAccepted: go.clicked() } Field { id: tm; width: 84; hint: "Minutes"; text: "10"; input.maximumLength: 6; onAccepted: go.clicked() } Btn { id: go; icon: "hourglass"; text: "Turn it"; on: true; onClicked: { var v = parseFloat(tm.text.replace(",", ".")); if (v > 0 && v < 6000) { Hours.start(v, tn.text.trim()); tn.text = "" } } } }
-            Flow { id: quick; y: 44; width: parent.width; spacing: 6; Repeater { model: [["Tea", 4], ["Egg", 7], ["Short rest", 10], ["Pasta", 11], ["Long rest", 30], ["An hour", 60]]; Btn { required property var modelData; height: 30; text: modelData[0] + "  " + modelData[1] + "m"; onClicked: Hours.start(modelData[1], modelData[0]) } } }
+            Row { spacing: 8; Field { id: tn; height: 38; width: Math.max(170, w.width - 330); hint: "What for? (tea, laundry...)"; onAccepted: go.clicked() } Field { id: tm; height: 38; width: 84; hint: "Minutes"; text: "10"; input.maximumLength: 6; onAccepted: go.clicked() } Btn { id: go; height: 38; icon: "hourglass"; text: "Turn it"; on: true; onClicked: { var v = parseFloat(tm.text.replace(",", ".")); if (v > 0 && v < 6000) { Hours.start(v, tn.text.trim()); tn.text = "" } } } }
+            Flow { id: quick; y: 52; width: parent.width; spacing: 6; Repeater { model: [["Tea", 4], ["Egg", 7], ["Short rest", 10], ["Pasta", 11], ["Long rest", 30], ["An hour", 60]]; Btn { required property var modelData; height: 30; text: modelData[0] + "  " + modelData[1] + "m"; onClicked: Hours.start(modelData[1], modelData[0]) } } }
             ListView { id: tl; y: quick.y + quick.height + 14; width: parent.width - 16; height: parent.height - y; clip: true; spacing: 8; boundsBehavior: Flickable.StopAtBounds; model: ScriptModel { values: Hours.timers; objectProp: "id" }
                 delegate: Rectangle { id: ti; required property var modelData; readonly property real rest: Hours.left(modelData); width: tl.width; height: 84; radius: Theme.r; color: Theme.panel; border { width: 1; color: Qt.alpha(Theme.edge, .45) } Rectangle { x: 1; anchors { bottom: parent.bottom; bottomMargin: 1 } height: 5; width: (parent.width - 2) * (1 - ti.rest / Math.max(1, ti.modelData.len)); color: Theme.accent2 }
                     Big { x: 18; y: 8; text: Hours.text(ti.rest); opacity: ti.modelData.end ? 1 : .55 } Label { x: 20; y: 54; faint: true; text: (ti.modelData.name ? ti.modelData.name + ", " : "") + (ti.modelData.end ? "done at " + Qt.formatDateTime(new Date(ti.modelData.end), Config.s.clock24 ? "HH:mm" : "h:mm AP") : "paused") }

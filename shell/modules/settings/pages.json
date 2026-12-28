@@ -51,7 +51,7 @@
   "World": {
    "icon": "globe",
    "hint": "Where your desktop is",
-   "view": "world",
+   "view": "World",
    "keys": [
     "world",
     "wallpaper"
@@ -83,7 +83,8 @@
       ]
      ],
      "t": "Light",
-     "h": "Outdoor worlds"
+     "h": "Outdoor worlds",
+     "g": "Sky and season"
     },
     {
      "k": "weather",
@@ -116,7 +117,8 @@
      "k": "journey",
      "b": 1,
      "t": "Journey",
-     "h": "Travel to a different world as the day goes by"
+     "h": "Travel to a different world as the day goes by",
+     "g": "Living scenery"
     },
     {
      "k": "parallax",
@@ -139,7 +141,8 @@
     {
      "k": "nightTint",
      "b": 1,
-     "t": "Dim pixel worlds at night"
+     "t": "Dim pixel worlds at night",
+     "g": "Night in the pixel worlds"
     },
     {
      "k": "nightFrom",
@@ -179,7 +182,7 @@
   "Style": {
    "icon": "palette",
    "hint": "How everything is drawn",
-   "view": "style",
+   "view": "Style",
    "keys": [
     "style",
     "palette"
@@ -195,7 +198,8 @@
       " px"
      ],
      "t": "Text size",
-     "words": "font bigger"
+     "words": "font bigger",
+     "g": "Letters"
     },
     {
      "k": "titleFont",
@@ -218,7 +222,8 @@
       " px"
      ],
      "t": "Rounded corners",
-     "h": "Soft paint only"
+     "h": "Soft paint only",
+     "g": "Finish"
     },
     {
      "k": "shadows",
@@ -236,7 +241,7 @@
   "Magic": {
    "icon": "staff",
    "hint": "Animations and effects",
-   "view": "magic",
+   "view": "Magic",
    "keys": [
     "windowMagic"
    ],
@@ -251,7 +256,8 @@
       "%"
      ],
      "t": "Casting speed",
-     "h": "Higher is quicker"
+     "h": "Higher is quicker",
+     "g": "The spell"
     },
     {
      "k": "magicSparks",
@@ -269,7 +275,8 @@
      "k": "motion",
      "b": 1,
      "t": "Smooth motion in menus and panels",
-     "words": "animation reduce"
+     "words": "animation reduce",
+     "g": "Menus and panels"
     }
    ]
   },
@@ -282,7 +289,8 @@
      "k": "companion",
      "b": 1,
      "t": "Companions live here",
-     "h": "Click to pet, double-click the ground to call"
+     "h": "Click to pet, double-click the ground to call",
+     "g": "Manners"
     },
     {
      "k": "friendFps",
@@ -309,7 +317,8 @@
     {
      "k": "restReminder",
      "b": 1,
-     "t": "Reminds you to take a break every hour"
+     "t": "Reminds you to take a break every hour",
+     "g": "Rest and focus"
     },
     {
      "k": "focusMinutes",
@@ -323,7 +332,7 @@
      "words": "pomodoro timer"
     }
    ],
-   "view": "companions",
+   "view": "Companions",
    "keys": [
     "companions",
     "friendNames"
@@ -341,7 +350,8 @@
     {
      "k": "desktopIcons",
      "b": 1,
-     "t": "Show icons on the desktop"
+     "t": "Show icons on the desktop",
+     "g": "Icons"
     },
     {
      "k": "iconSize",
@@ -357,7 +367,8 @@
      "k": "heroName",
      "x": 1,
      "t": "Your name",
-     "h": "Greets you in the start menu"
+     "h": "Greets you in the start menu",
+     "g": "Your hero"
     },
     {
      "k": "levels",
@@ -370,7 +381,7 @@
   "Taskbar": {
    "icon": "hammer",
    "hint": "The bar with your windows",
-   "view": "taskbar",
+   "view": "Taskbar",
    "keys": [
     "panelOff",
     "panelPins",
@@ -395,12 +406,13 @@
      "t": "Window previews",
      "h": "A small picture when you point at a window"
     }
-   ]
+   ],
+   "rowsFirst": 1
   },
   "Widgets": {
    "icon": "puzzle",
    "hint": "Things that live on the desktop",
-   "view": "widgets",
+   "view": "Widgets",
    "keys": [
     "widgets",
     "widgetPlaces",
@@ -428,12 +440,14 @@
       ""
      ],
      "t": "Workspaces",
-     "words": "virtual desktops"
+     "words": "virtual desktops",
+     "g": "Space"
     },
     {
      "k": "snapEdges",
      "b": 1,
-     "t": "Snap when dragged to an edge"
+     "t": "Snap when dragged to an edge",
+     "g": "Edges"
     },
     {
      "k": "gap",
@@ -467,7 +481,8 @@
        "List"
       ]
      ],
-     "t": "Alt + Tab shows"
+     "t": "Alt + Tab shows",
+     "g": "Opening and switching"
     },
     {
      "k": "placement",
@@ -494,12 +509,21 @@
     {
      "k": "focusFollows",
      "b": 1,
-     "t": "Focus follows the mouse"
+     "t": "Focus follows the mouse",
+     "g": "Focus"
     },
     {
      "k": "raiseOnFocus",
      "b": 1,
      "t": "Bring focused windows to the front"
+    },
+    {
+     "k": "appLook",
+     "b": 1,
+     "g": "Other programs",
+     "t": "Programs follow the light or dark of the style",
+     "h": "Firefox, GTK programs and web pages that ask for it",
+     "words": "dark mode theme buttons title bar"
     }
    ]
   },
@@ -542,7 +566,8 @@
      "k": "clipHistory",
      "b": 1,
      "t": "Clipboard history",
-     "h": "Kept on this computer, including any password you copy"
+     "h": "Kept on this computer, including any password you copy",
+     "g": "Clipboard"
     },
     {
      "k": "clipMax",
@@ -564,19 +589,21 @@
     {
      "k": "shotDir",
      "x": 1,
-     "t": "Screenshots folder"
+     "t": "Screenshots folder",
+     "g": "Screenshots"
     },
     {
      "k": "shotCopy",
      "b": 1,
      "t": "Copy screenshots to the clipboard"
     }
-   ]
+   ],
+   "short": "Clipboard, captures"
   },
   "Display": {
    "icon": "monitor",
    "hint": "Resolution, scale, rotation",
-   "view": "display",
+   "view": "Display",
    "keys": [
     "displays"
    ],
@@ -599,7 +626,8 @@
       ]
      ],
      "t": "Draw the desktop with",
-     "h": "Takes effect at next login"
+     "h": "Takes effect at next login",
+     "g": "Drawing"
     },
     {
      "k": "legacyScreen",
@@ -612,13 +640,14 @@
   "Sound": {
    "icon": "horn",
    "hint": "Speakers, microphone, ambience",
-   "view": "sound",
+   "view": "Sound",
    "words": "audio volume music mute",
    "rows": [
     {
      "k": "ambience",
      "b": 1,
-     "t": "Ambient sounds"
+     "t": "Ambient sounds",
+     "g": "Ambience and music"
     },
     {
      "k": "ambienceVolume",
@@ -652,7 +681,8 @@
     {
      "k": "sounds",
      "b": 1,
-     "t": "Desktop sound effects"
+     "t": "Desktop sound effects",
+     "g": "Effects"
     },
     {
      "k": "soundVolume",
@@ -673,7 +703,8 @@
       1,
       "%"
      ],
-     "t": "Volume key step"
+     "t": "Volume key step",
+     "g": "Volume keys"
     },
     {
      "k": "volumeBoost",
@@ -685,7 +716,7 @@
   "Network": {
    "icon": "net",
    "hint": "Wi-Fi and cables",
-   "view": "network",
+   "view": "Network",
    "words": "internet wifi ethernet dns connection",
    "rows": []
   },
@@ -702,7 +733,8 @@
       0.05,
       ""
      ],
-     "t": "Pointer speed"
+     "t": "Pointer speed",
+     "g": "Pointer"
     },
     {
      "k": "mouseAccel",
@@ -726,7 +758,8 @@
       0.1,
       "x"
      ],
-     "t": "Scroll speed"
+     "t": "Scroll speed",
+     "g": "Scrolling"
     },
     {
      "k": "naturalScroll",
@@ -737,7 +770,8 @@
     {
      "k": "leftHanded",
      "b": 1,
-     "t": "Left-handed buttons"
+     "t": "Left-handed buttons",
+     "g": "Buttons"
     },
     {
      "k": "doubleClick",
@@ -767,24 +801,28 @@
       ]
      ],
      "t": "Cursor size",
-     "h": "Open programs update when restarted"
+     "h": "Open programs update when restarted",
+     "g": "Cursor"
     },
     {
      "k": "tapClick",
      "b": 1,
-     "t": "Touchpad: tap to click"
+     "t": "Tap to click",
+     "g": "Touchpad",
+     "words": "touchpad"
     },
     {
      "k": "typingGuard",
      "b": 1,
-     "t": "Touchpad: ignore while typing"
+     "t": "Ignore while typing",
+     "words": "touchpad"
     }
    ]
   },
   "Keyboard": {
    "icon": "runes",
    "hint": "Layouts and key repeat",
-   "view": "keyboard",
+   "view": "Keyboard",
    "keys": [
     "layouts"
    ],
@@ -806,7 +844,8 @@
        "Ctrl + Shift"
       ]
      ],
-     "t": "Switch layout with"
+     "t": "Switch layout with",
+     "g": "Keys"
     },
     {
      "k": "capsKey",
@@ -838,7 +877,8 @@
       50,
       " ms"
      ],
-     "t": "Repeat after"
+     "t": "Repeat after",
+     "g": "Holding a key"
     },
     {
      "k": "repeatRate",
@@ -860,7 +900,7 @@
   "Shortcuts": {
    "icon": "bolt",
    "hint": "Keys that do things",
-   "view": "shortcuts",
+   "view": "Shortcuts",
    "keys": [
     "shortcuts"
    ],
@@ -893,7 +933,8 @@
       ]
      ],
      "t": "Effort",
-     "h": "Light suits old or small computers"
+     "h": "Light suits old or small computers",
+     "g": "Effort"
     },
     {
      "k": "fps",
@@ -904,7 +945,8 @@
       " fps"
      ],
      "t": "Smoothness of the scenery",
-     "h": "The most it will draw"
+     "h": "The most it will draw",
+     "g": "Scenery"
     },
     {
      "k": "easeOff",
@@ -933,7 +975,7 @@
   "Terminal": {
    "icon": "tablet",
    "hint": "Colours, cursor, prompt",
-   "view": "terminal",
+   "view": "Terminal",
    "keys": [
     "termBg",
     "termFg"
@@ -957,7 +999,8 @@
       ]
      ],
      "t": "Background",
-     "h": "New terminal windows use it"
+     "h": "New terminal windows use it",
+     "g": "Look"
     },
     {
      "k": "termOpacity",
@@ -997,7 +1040,8 @@
        "Underline"
       ]
      ],
-     "t": "Cursor"
+     "t": "Cursor",
+     "g": "Behaviour"
     },
     {
      "k": "termLines",
@@ -1034,14 +1078,14 @@
   "Default programs": {
    "icon": "key",
    "hint": "What opens what",
-   "view": "defaults",
+   "view": "Defaults",
    "words": "browser open with mime",
    "rows": []
   },
   "Startup": {
    "icon": "door",
    "hint": "What starts when you log in",
-   "view": "startup",
+   "view": "Startup",
    "keys": [
     "startup"
    ],
@@ -1056,7 +1100,8 @@
     {
      "k": "idleLock",
      "b": 1,
-     "t": "Lock when idle"
+     "t": "Lock when idle",
+     "g": "Lock"
     },
     {
      "k": "lockMinutes",
@@ -1092,7 +1137,8 @@
     {
      "k": "screenOff",
      "b": 1,
-     "t": "Turn the screen off when idle"
+     "t": "Turn the screen off when idle",
+     "g": "Screen"
     },
     {
      "k": "screenOffMinutes",
@@ -1108,20 +1154,22 @@
     {
      "k": "confirmPower",
      "b": 1,
-     "t": "Ask before logging out or shutting down"
+     "t": "Ask before logging out or shutting down",
+     "g": "Leaving"
     }
    ]
   },
   "Date and time": {
    "icon": "clock",
    "hint": "Clock and time zone",
-   "view": "date",
+   "view": "Date",
    "words": "timezone calendar ntp",
    "rows": [
     {
      "k": "clock24",
      "b": 1,
-     "t": "24-hour clock"
+     "t": "24-hour clock",
+     "g": "The clock"
     },
     {
      "k": "showSeconds",
@@ -1138,14 +1186,14 @@
   "Modules": {
    "icon": "puzzle",
    "hint": "What the desktop is made of",
-   "view": "modules",
+   "view": "Modules",
    "words": "plugins extensions add-ons",
    "rows": []
   },
   "About": {
    "icon": "orb",
    "hint": "This computer and Mosslight",
-   "view": "about",
+   "view": "About",
    "words": "version system info kernel update memory processor",
    "rows": []
   }

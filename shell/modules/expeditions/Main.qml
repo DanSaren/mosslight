@@ -13,10 +13,9 @@ FloatingWindow {
     function span(m) { return m < 60 ? m + " minutes" : m % 60 ? Math.floor(m / 60) + " h " + m % 60 + " min" : m / 60 + (m === 60 ? " hour" : " hours") }
     property real t: 0; FrameAnimation { running: w.visible && w.tab === "map" && Tales.out && !Tales.back; onTriggered: w.t += frameTime / ((w.walker.loops || {}).walk || .75) }
 
-    Item { anchors { fill: parent; margins: 22 }
-        Slot { size: 56; name: "compass"; glow: true } Title { x: 74; y: 4; px: 3; text: "Expeditions" } Label { x: 74; y: 34; faint: true; text: Journal.d.trips + " home safely, " + Object.keys(Journal.d.trinkets).length + " of " + Tales.trinkets.length + " trinkets on the shelf" }
-        Row { anchors.right: parent.right; y: 10; spacing: 6; Repeater { model: [["map", "The road", "map"], ["shelf", "Trinkets", "chest"], ["tales", "Tales", "book"]]; Btn { required property var modelData; icon: modelData[2]; text: modelData[1]; on: w.tab === modelData[0]; onClicked: w.tab = modelData[0] } } }
-        Rule { y: 62; width: parent.width }
+    Item { anchors { fill: parent; margins: 26 }
+        Head { width: parent.width; icon: "compass"; title: "Expeditions"; hint: Journal.d.trips + " home safely, " + Object.keys(Journal.d.trinkets).length + " of " + Tales.trinkets.length + " trinkets on the shelf"
+            Choice { value: w.tab; options: [["map", "The road", "map"], ["shelf", "Trinkets", "chest"], ["tales", "Tales", "book"]]; onChosen: v => w.tab = v } }
         Loader { y: 86; width: parent.width; height: parent.height - 86; sourceComponent: w.tasks[w.tab] } }
     readonly property var tasks: ({ map: Tales.out || w.tale ? road : map, shelf: shelf, tales: tales })
 

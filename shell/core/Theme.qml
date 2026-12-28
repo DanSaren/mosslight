@@ -86,7 +86,7 @@ Singleton {
     onPChanged: push.restart()
     onSkinChanged: push.restart()
     onMagicChanged: push.restart()
-    Connections { target: Config; function onChanged(k) { if (/^(term|border|skyTime|magic|roundness|shadows)/.test(k)) { push.interval = 900; push.restart() } } }
+    Connections { target: Config; function onChanged(k) { if (/^(term|border|appLook|skyTime|magic|roundness|shadows)/.test(k)) { push.interval = 900; push.restart() } } }
     Component.onCompleted: push.restart()
     Timer { id: push; interval: 400; onTriggered: { interval = 400; if (Config.greeter) return
         Quickshell.execDetached([App.bin + "mosslight-theme", t.p.bg, t.p.panel, t.p.raised, t.p.edge, t.p.text, t.p.dim, t.p.accent, t.p.accent2, t.p.danger, t.world, t.skin.id, t.magic]) } }

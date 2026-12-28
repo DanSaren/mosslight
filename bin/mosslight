@@ -7,8 +7,11 @@ mkdir -p "$cfg/labwc" "$HOME"/{Desktop,Pictures}
 logs="$HOME/.local/state/mosslight"; mkdir -p "$logs"
 for i in 4 3 2 1; do [ -e "$logs/session-$i.log" ] && mv -f "$logs/session-$i.log" "$logs/session-$((i + 1)).log"; done
 [ -e "$logs/session.log" ] && mv -f "$logs/session.log" "$logs/session-1.log"
-# written again when the folder of Mosslight has moved
-grep -qsF "\"$root/bin/mosslight-apply\"" "$cfg/labwc/autostart" || sed "s|@ROOT@|$root|g" "$root/labwc/autostart" > "$cfg/labwc/autostart"
+# written again when the folder of Mosslight has moved, or when it is from an older version (that one is kept beside it)
+if ! grep -qsF "\"$root/bin/mosslight-shell\"" "$cfg/labwc/autostart"; then
+ [ -e "$cfg/labwc/autostart" ] && cp -f "$cfg/labwc/autostart" "$cfg/labwc/autostart.old"
+ sed "s|@ROOT@|$root|g" "$root/labwc/autostart" > "$cfg/labwc/autostart"
+fi
 boot=$("$root/bin/mosslight-apply" --boot) || { echo "Could not write the window manager config."; exit 1; }
 eval "$boot"
 "$root/bin/mosslight-index" 2>> "$logs/session.log"

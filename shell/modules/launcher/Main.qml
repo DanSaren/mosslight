@@ -6,7 +6,7 @@ import qs.kit
 
 FocusScope {
     id: l
-    implicitWidth: 660; implicitHeight: 640
+    implicitWidth: 700; implicitHeight: 690
     readonly property string q: box.text.trim().toLowerCase()
     property int sel: 0
     property string tab: "fav"
@@ -38,11 +38,11 @@ FocusScope {
     function turn(d) { var i = tabs.findIndex(t => t[0] === tab); tab = tabs[(i + d + tabs.length) % tabs.length][0] }
 
     Frame { anchors.fill: parent
-        Item { visible: Theme.scene !== "pixel"; anchors { fill: parent; margins: 14 } clip: true; Image { source: "file://" + Quickshell.shellDir + "/scene/sprites/runes.png"; width: 230; height: 230; x: parent.width - 152; y: -88; opacity: .45; sourceSize: Qt.size(230, 230) } }
-        Icon { name: Registry.hasIcon(Theme.icons, Config.s.startIcon) ? Config.s.startIcon : "start"; size: 46; x: parent.width - 74; y: 16 }
-        Title { x: 26; y: 20; text: Config.s.heroName ? "Hail, " + Config.s.heroName : "Where to?"; px: 2 }
-        Label { x: 26; y: 48; faint: true; add: -1; text: (Config.s.levels ? "Level " + Journal.level + " " + Journal.rank + "  ·  " : "") + Theme.worldNow.name + (App.weather === "clear" ? "" : ", " + ({ rain: "raining", snow: "snowing", mist: "misty" })[App.weather]) }
-        Field { id: box; x: 24; y: 76; width: parent.width - 48; height: 38; icon: "lens"; hint: "Search programs, settings and files, or type a sum"; focus: true; input.focus: true; onAccepted: l.go()
+        Item { visible: Theme.scene !== "pixel"; anchors { fill: parent; margins: 14 } clip: true; Image { source: "file://" + Quickshell.shellDir + "/scene/sprites/runes.png"; width: 230; height: 230; x: parent.width - 176; y: -118; opacity: .4; sourceSize: Qt.size(230, 230) } }
+        Icon { name: Registry.hasIcon(Theme.icons, Config.s.startIcon) ? Config.s.startIcon : "start"; size: 50; x: parent.width - 86; y: 22 }
+        Title { x: 28; y: 22; text: Config.s.heroName ? "Hail, " + Config.s.heroName : "Where to?"; px: 3 }
+        Label { x: 28; y: 54; faint: true; add: -1; text: Theme.worldNow.name + (App.weather === "clear" ? "" : ", " + ({ rain: "raining", snow: "snowing", mist: "misty" })[App.weather]) }
+        Field { id: box; x: 26; y: 88; width: parent.width - 52; height: 42; icon: "lens"; hint: "Search programs, settings and files, or type a sum"; focus: true; input.focus: true; onAccepted: l.go()
             input.Keys.onDownPressed: l.move(l.q ? 1 : l.per)
             input.Keys.onUpPressed: l.move(l.q ? -1 : -l.per)
             input.Keys.onRightPressed: e => { if (l.q) e.accepted = false; else l.move(1) }
@@ -50,11 +50,11 @@ FocusScope {
             input.Keys.onTabPressed: l.turn(1)
             input.Keys.onBacktabPressed: l.turn(-1) }
         // chapters
-        Column { visible: !l.q; x: 22; y: 126; width: 138; spacing: 3
+        Column { visible: !l.q; x: 24; y: 148; width: 146; spacing: 4
             Repeater { model: l.tabs.filter(t => !t[3] || l.all.some(p => p.group === t[0] || (p.cats && t[3].test(p.cats))))
-                Btn { required property var modelData; flat: true; width: 138; height: 38; on: l.tab === modelData[0]; onClicked: l.tab = modelData[0]
+                Btn { required property var modelData; flat: true; width: 146; height: 38; on: l.tab === modelData[0]; onClicked: l.tab = modelData[0]
                     Icon { x: 8; size: 24; name: parent.modelData[2]; anchors.verticalCenter: parent.verticalCenter } Label { x: 40; text: parent.modelData[1]; anchors.verticalCenter: parent.verticalCenter } } } }
-        GridView { id: gv; visible: !l.q; x: 172; y: 124; width: parent.width - 198; height: parent.height - 206; clip: true; cellWidth: Math.floor(width / l.per); cellHeight: 104; boundsBehavior: Flickable.StopAtBounds; model: l.shown
+        GridView { id: gv; visible: !l.q; x: 186; y: 146; width: parent.width - 218; height: parent.height - 236; clip: true; cellWidth: Math.floor(width / l.per); cellHeight: 110; boundsBehavior: Flickable.StopAtBounds; model: l.shown
             delegate: Item { id: tl; required property var modelData; required property int index; width: gv.cellWidth; height: gv.cellHeight; readonly property bool on: index === l.sel
                 Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.r; color: Qt.alpha(Theme.spell, tl.on ? .16 : 0); Behavior on color { ColorAnimation { duration: Theme.ms * .6 } } }
                 Slot { size: 52; anchors.horizontalCenter: parent.horizontalCenter; y: 8; name: tl.modelData.icon || "app"; img: tl.modelData.img || ""; glow: tl.on; pressed: ga.pressed }
@@ -62,7 +62,7 @@ FocusScope {
                 MouseArea { id: ga; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; acceptedButtons: Qt.LeftButton | Qt.RightButton; onEntered: l.sel = tl.index
                     onClicked: m => { if (m.button === Qt.LeftButton) App.start(tl.modelData); else { var q = mapToItem(null, m.x, m.y); App.programMenu(tl.modelData, q.x, q.y + (Config.s.panelTop ? Theme.bar.height + Theme.bar.margin : 0)) } } } } }
         Label { visible: !l.q && !l.shown.length; anchors.centerIn: gv; text: "Nothing here yet"; faint: true }
-        ListView { id: lv; visible: !!l.q; x: 24; y: 126; width: parent.width - 60; height: parent.height - 208; clip: true; model: l.hits; boundsBehavior: Flickable.StopAtBounds
+        ListView { id: lv; visible: !!l.q; x: 26; y: 146; width: parent.width - 66; height: parent.height - 236; clip: true; model: l.hits; boundsBehavior: Flickable.StopAtBounds
             delegate: Item { id: hr; required property var modelData; required property int index; width: lv.width; height: 50
                 Rectangle { anchors { fill: parent; margins: 1 } radius: Theme.r * .7; color: Qt.alpha(Theme.spell, hr.index === l.sel ? .2 : 0); Rectangle { width: 3; height: parent.height; color: Theme.spell; visible: hr.index === l.sel } }
                 Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; name: hr.modelData.icon || "app"; img: hr.modelData.img || ""; size: 32 }
@@ -72,9 +72,9 @@ FocusScope {
         Scroll { target: l.q ? lv : gv }
         Label { anchors.centerIn: lv; visible: !!l.q && !l.hits.length; text: "Nothing by that name"; faint: true }
         // the hero, and the way out
-        Rule { x: 24; width: parent.width - 48; y: parent.height - 78 }
+        Rectangle { x: 26; width: parent.width - 52; height: 1; y: parent.height - 80; color: Qt.alpha(Theme.edge, .35) }
         Icon { x: 28; y: parent.height - 57; size: 36; name: "hat" }
-        Label { x: 74; y: parent.height - 60; text: Config.s.heroName || "Traveller"; strong: true }
+        Label { x: 74; y: parent.height - 60; text: Config.s.levels ? "Level " + Journal.level + "  ·  " + Journal.rank : Config.s.heroName || "Traveller"; strong: true }
         Item { visible: Config.s.levels; x: 74; y: parent.height - 34; width: 190; height: 12; Surface { role: "field"; anchors.fill: parent } Rectangle { x: 3; y: 3; height: 6; width: (parent.width - 6) * Journal.progress; color: Theme.spell } HoverHandler { id: xh } HoverTip { over: xh.hovered; title: "Level " + Journal.level; text: Math.round(Journal.progress * 100) + "% of the way to the next" } }
         Row { anchors { right: parent.right; rightMargin: 24; bottom: parent.bottom; bottomMargin: 20 } spacing: 6
             Btn { icon: "satchel"; iconSize: 24; width: 42; height: 38; tip: "Files"; onClicked: App.launch("files") } Btn { icon: "gear"; iconSize: 24; width: 42; height: 38; tip: "Settings"; onClicked: App.settings() } Btn { icon: "lock"; iconSize: 24; width: 42; height: 38; tip: "Lock"; onClicked: { App.overlay = ""; App.lock() } } Btn { icon: "power"; iconSize: 24; width: 42; height: 38; tip: "Power"; onClicked: App.overlay = "power" } } }

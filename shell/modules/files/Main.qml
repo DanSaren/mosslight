@@ -82,7 +82,7 @@ FloatingWindow {
         Column { x: 14; width: parent.width - 28; anchors { bottom: parent.bottom; bottomMargin: 12 } spacing: 5; visible: w.disk.size > 0
             Label { text: Files.size(w.disk.free) + " free"; faint: true; add: -2 } Item { width: parent.width; height: 12; Surface { role: "field"; anchors.fill: parent } Rectangle { x: 3; y: 3; height: 6; width: (parent.width - 6) * (1 - w.disk.free / Math.max(1, w.disk.size)); color: w.disk.free / w.disk.size < .1 ? Theme.danger : Theme.accent } } } }
 
-    Item { id: main; anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 12 }
+    Item { id: main; anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 16 }
         Item { id: bar; width: parent.width; height: 36
             Row { id: nav; spacing: 4; Btn { width: 36; height: 36; text: "‹"; tip: "Back  (Alt + Left)"; enabled: w.hist.length > 0; onClicked: w.back() } Btn { width: 36; height: 36; text: "›"; tip: "Forward  (Alt + Right)"; enabled: w.ahead.length > 0; onClicked: w.forth() } Btn { width: 36; height: 36; text: "↑"; tip: "Up  (Backspace)"; enabled: w.path !== "/"; onClicked: w.up() } }
             // the path: click a part to go there, click beside it to type

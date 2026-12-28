@@ -2,6 +2,25 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.2.0
+**Window buttons.** Firefox, VS Code and other programs that draw their own title bar show minimise and maximise again, not only the cross. They also follow the light or dark of your style (Settings > Windows, if you would rather not). Restart a program to see it.
+
+**Settings, designed anew**
+- World, Style and Magic open with a large picture of what you have now, and their settings right below it.
+- Everything there is to choose from waits in a gallery of its own, with search, filters and as many columns as fit. Only what is in sight is drawn, so a hundred worlds are no slower than ten, and never in the way.
+- Settings lie in named groups, with their controls lined up. In a small window the chapters fold to their icons, and the window can be made much smaller.
+- Widgets, companions, modules and startup programs show what is in use; the rest is one click away.
+
+**Tidier everywhere**: the Sanctum tells switches from places to go and is no taller than it needs to be. The start menu, Hearth, burrow, Hourglass, Expeditions, tavern, Chronicle, Scribe, Task Manager and workshop have more air and one kind of header and tabs.
+
+**Calmer magic.** Tide, Grove, Void and Radiance no longer cover the whole window: one wave, a flowering vine that parts, a small whirling hole, and a single ray of light. Log out and in once to see them.
+
+**Lighter**
+- The interface needs about a quarter less memory, and wild magic keeps two spells at hand instead of all of them.
+- A helper that watched the network stayed behind each time the interface restarted. No more.
+
+**Better**: programs on the desktop show their own name and picture instead of "something.desktop".
+
 ## 1.1.0
 **The style workshop** (Super+Shift+D). Design your own style with sliders, switches and a colour picker, give it a name, and watch the whole desktop follow. Undo, copies, "Surprise me", a check that text stays readable, and one file to share it with.
 

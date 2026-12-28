@@ -1,0 +1,9 @@
+#!/bin/sh
+# Draws the interface (Quickshell), and draws it again should it ever stop. Started by labwc's autostart.
+root=$(dirname "$(dirname "$(realpath "$0")")")
+# give memory back soon after it was used. Emptied again in shell.qml, so that programs started from here keep their own ways
+export MALLOC_CONF="narenas:2,dirty_decay_ms:1500,muzzy_decay_ms:0,background_thread:true${MALLOC_CONF:+,$MALLOC_CONF}"
+while kill -0 "${LABWC_PID:-$PPID}" 2> /dev/null; do
+  s=$(date +%s); qs -p "$root/shell"
+  [ $(($(date +%s) - s)) -lt 5 ] && sleep 5
+done

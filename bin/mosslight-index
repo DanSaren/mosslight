@@ -40,6 +40,9 @@ def friend_ok(d, p):
     if not os.path.exists(os.path.dirname(p) + '/sheet.png'): return 'sheet.png is missing: 12 pictures in a row, 6 rows'
 idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': scan('worlds', '*.json', {'name': str, 'palette': dict}),
        'modules': scan('modules', '*/module.json', MODULE, module_ok), 'companions': scan('companions', '*.json', {'name': str}) + scan('companions', '*/companion.json', {'name': str}, friend_ok), 'icons': {}, 'problems': problems}
+for w in idx['worlds']:  # pictures of it: a small one, and the rendered ones by time of day
+    w['thumb'] = next((p for x in ('png', 'jpg') if os.path.exists(p := f"{w['dir']}/thumbs/{w['id']}.{x}")), '')
+    w['art'] = {t: p for t in ('dawn', 'day', 'dusk', 'night') if os.path.exists(p := f"{ROOT}/art/scenes/{w['id']}-{t}-bg.png")}
 for s in glob.glob(ROOT + '/shell/icons/*/'): idx['icons'][os.path.basename(s[:-1])] = sorted(os.path.splitext(f)[0] for f in os.listdir(s) if f.endswith('.png'))
 idx['music'] = sorted(p for d in (ROOT + '/sounds/music', HOME + '/.config/mosslight/music') for p in glob.glob(d + '/*') if p.lower().endswith(('.flac', '.ogg', '.mp3', '.wav', '.opus')))
 s = json.dumps(idx)

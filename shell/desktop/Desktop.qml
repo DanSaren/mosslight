@@ -31,7 +31,8 @@ FocusScope {
     Timer { id: fresh; interval: 60; onTriggered: d.files = d.list() }
     property var files: []
     function list() { var a = []; if (fm.status === FolderListModel.Ready && App.pathOf(fm.folder) === dir) for (var i = 0; i < fm.count; i++) a.push({ key: "/" + fm.get(i, "fileName"), name: fm.get(i, "fileName"), path: fm.get(i, "filePath"), isDir: fm.get(i, "fileIsDir"), time: +fm.get(i, "fileModified"), size: fm.get(i, "fileSize") }); return a }
-    readonly property var items: Config.s.desktopPins.map(id => App.program(id)).filter(p => p).map(p => ({ key: p.id, name: p.name, icon: p.icon, img: p.img, program: p })).concat(files.map(f => Object.assign(f, look(f))))
+    readonly property int known: DesktopEntries.applications.values.length   // read a moment after the start: names and icons of programs
+    readonly property var items: Config.s.desktopPins.map(id => App.program(id)).filter(p => p).map(p => ({ key: p.id, name: p.name, icon: p.icon, img: p.img, program: p })).concat(known ? files.map(f => Object.assign({}, f, look(f))) : files)
     function look(f) {
         if (f.isDir) return { icon: "folder" }
         if (/\.desktop$/.test(f.name)) { var e = DesktopEntries.byId(f.name.replace(/\.desktop$/, "")); return e ? { icon: "app", img: e.icon, name: e.name } : { icon: "app" } }
