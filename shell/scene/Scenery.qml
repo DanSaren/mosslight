@@ -22,7 +22,7 @@ Item { id: r
     property string back; property string fore; property var lamps: []
     property bool none                      // this world has no picture: draw a simple one in its colours
     property string want; property string shown; property string mended
-    function fetch() { if (custom || width < 100 || !shown) return; var q = [shown, Theme.phase, Math.round(width) + 2 * pad, Math.round(height) + pad, look].join(" "); if (q === want) return; want = q; fit.kick() }
+    function fetch() { if (custom || width < 100 || height < 100 || !shown) return; var q = [shown, Theme.phase, Math.round(width) + 2 * pad, Math.round(height) + pad, look].join(" "); if (q === want) return; want = q; fit.kick() }
     function show(l) { var p = l.split("\t"); none = p.length < 3; back = none ? "" : p[0]; fore = none ? "" : p[1]; try { lamps = none ? [] : JSON.parse(p[2]).lamps } catch (e) { lamps = [] } snap.restart(); if (none) reveal() }
     Process { id: fit; property string doing
         function kick() { if (running || !r.want || r.want === doing) return; doing = r.want; command = [App.bin + "mosslight-scenes", "fit"].concat(doing.split(" ")); running = true }

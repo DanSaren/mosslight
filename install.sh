@@ -58,7 +58,8 @@ done
 
 title "Ready"
 troubles
-if [ "$UPDATE" = 1 ]; then say "Log out and in again to see the new version."
+# a desktop that is running notices new files the first time, and loads them the second time
+if [ "$UPDATE" = 1 ]; then touch "$ROOT/shell/shell.qml"; say "Log out and in again to see all of the new version."
 elif [ ${#only[@]} -eq 0 ]; then
   [ "$LOGIN" = yes ] && say "Restart the computer: the login screen is waiting." || say "Restart the computer and log in on the first console."
   say "To start it right now from a text console: $ROOT/bin/mosslight"
