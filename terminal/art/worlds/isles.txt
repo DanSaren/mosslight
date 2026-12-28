@@ -1,0 +1,46 @@
+# 1: #ffe07a glow
+# day: #1f5f94 #7fb8d4
+# far: #6fa8c0 #8fc4d4
+# far-high: .25
+# ink: g
+# ground: ,.'"v`
+# soil: #7ac05a #1c3a2c
+# air: petal
+--- landmark
+             _  .                      ¦             r
+            |>  |\                     ¦            nr  tt
+       .-~~-.|  |_\    __              ¦       gggggg   ntt    nn
+     .(  ~  ,)  |  _.-'  `-._          ¦     glg  g gg  n  gggggggg
+      `-.||.-'__|_/ " ,  " . \_        ¦      ggnnggttttgglglglglg
+     __,_||__/=====\_,__'__.___\       ¦     gggnngggntttttnglggggggg
+     \  ` .   \_ /  '   `  _ .-'       ¦     mmmmmmmmmnmmmmmmmmmmm
+      `-._  .   `   .  _.-'            ¦      mmmmmmmmmmmmmmmm
+          `-.__  . __.'                ¦          mmmmmmmmmm
+               `-.'                    ¦               mmm
+--- sky isle
+  ,_^_,.   ¦  ggegg
+ (_____,)  ¦ ngggggn
+   `-.'    ¦   mmm
+--- sky birds
+  v    v  ¦  w    w
+     v    ¦     w
+--- windmill
+  \  /    ¦  t  t
+   \/_    ¦   tts
+   /\_\   ¦   ttrr
+  / || \  ¦  t ss t
+    ||    ¦    ss
+   _||_   ¦   ssss
+--- flowers
+ *  , *  ¦ p  g y
+ |\*| |, ¦ gggggg
+--- tree
+   .~.   ¦   lgl
+  (  ~)  ¦  g  gg
+ (_ , _) ¦ ggglgg
+    |    ¦    n
+--- post
+  __    ¦  nn
+ |__>   ¦ nnnn
+  |     ¦  n
+  |     ¦  n

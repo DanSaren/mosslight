@@ -7,6 +7,8 @@ built-in one with the same id. After adding something: *Settings > Modules > Loo
 
     styles/<id>/style.json      how things are drawn       worlds/<id>.json          a place
     modules/<id>/module.json    a feature                  companions/<id>.json      somebody who lives there
+    terminal/spells/<name>      a word for the terminal    terminal/prompts/<id>.sh  a prompt
+    terminal/art/...            drawings made of letters
     shell/icons/<set>/x.png     an icon called "x"
 
 New styles, worlds and companions show up at once; a new module makes the desktop start afresh by itself.
@@ -104,6 +106,27 @@ in `shell/core/schools.json` (name, icon, colour, spark): Settings, the taskbar 
 Wild magic includes it by itself.
 
 In the shell, `Burst { id: b }` with `b.go(12)` throws sparks, and `Unveil { }` uncovers what opens behind a line of light.
+
+## Things for the terminal
+**A spell without C:** any program or script in `~/.config/mosslight/terminal/spells/`, with a line `# hint: what it does`
+near its top. Its name is the word you type, and it appears in the spellbook.
+
+**A prompt:** `terminal/prompts/<id>.sh` (copy one). At its top `# name:`, `# hint:`, and `# look:` lines for the gallery in
+Settings; then a bash function `__ml_face` that sets `PS1`. It may use `$rc` (what the last command ended with), `$branch`,
+`$took`, `$__ml_hp` and `$__ml_most` (half hearts), and the colours `$A $B $E $D $T $R $S` (accent, second accent, edge, dim,
+text, danger, magic; `$X` ends them). Start no programs in it: it runs before every line.
+
+**A drawing:** `terminal/art/README.md` explains the files. A new world without `art/worlds/<id>.txt` gets the forest's.
+
+**A spell in C:** a new file in `terminal/realm/`, nothing else:
+
+    #include "realm.h"
+    SPELL(wave, 240, "wave [NAME]", "Says hello") { canvas(30, 1); bold(1, 0, th.accent, "Hello, %s!", argc > 1 ? argv[1] : hero_name()); print_canvas(); return 0; }
+
+and `make -C terminal/realm`. `realm.h` lists what there is: a canvas of coloured letters, worlds with light and weather,
+the journal, keys. The number is the place in the book (100 road, 200 fire, 300 adventures, 400 desk). Three rules: names of files
+and words from outside go through `clean()`; ask `motion()` before moving anything and stop when `typed()`; ambient things are
+small and slow. Rewards go through the desktop, with `tell("reward", "5", "1", "why", NULL)`.
 
 ## Explaining a log message
 Add a line to `modules/chronicle/known.json`: `match` (a pattern), `say`, `means`, `fix`, and optionally `level`.

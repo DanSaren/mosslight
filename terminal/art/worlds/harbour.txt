@@ -1,0 +1,45 @@
+# 1: #ffe6a0 glow
+# 2: #ffc169 glow
+# far: #3c5a6c #2c4656
+# far-high: .3
+# ink: t
+# ground: ~-~=~ ~-
+# soil: #7ac0d4 #12303e
+# air: spray
+--- landmark
+      _                               ¦      r
+    _/_\_                             ¦    rrrrr
+   ==|◆|==>- -  -                     ¦   111z1z11111 1  1
+    _|_|_             |\              ¦    zzzzz             tt
+    |   |             | \   |\        ¦    w   w             w t   nt
+    |///|       __    |  \  |_\       ¦    wrrrw       rr    w  t  ntt
+    |   |    __/_\_\  |___\ |         ¦    w   w    rrrrrrr  tttttnn
+    |///|___|_|▪_▪|_|___|___|____     ¦    wrrrwnnntn2n2ntnnnnnnnnnnn
+   _|_n_|===========\_____ ____/      ¦   wwwmwwnnnnnnnnnnnmmmmmmmmmm
+--- boat
+     |\     ¦     nw
+     | \    ¦     n w
+     |__\   ¦     nwww
+  \__|___/  ¦  rrrrrrrr
+--- post
+  _   ¦  n
+ |_|= ¦ nnnt
+ |_|  ¦ nnn
+ | |  ¦ n n
+--- crates
+   ___    ¦   nnn
+ _|_x_|__ ¦ nnnmnnnn
+ |_x_|_x_|¦ nnmnnnmnn
+--- lamppost
+  _    ¦  z
+ |◆|   ¦ z2z
+  |    ¦  z
+  |    ¦  z
+ _|_   ¦ nnn
+--- sky gulls
+  ~v~    ¦  www
+      ~v~¦      www
+--- buoy
+  ^   ¦  2
+ /r\  ¦ rrr
+(___) ¦ rwrwr

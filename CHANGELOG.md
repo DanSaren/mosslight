@@ -2,6 +2,31 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.4.0
+**The terminal got its share of the magic**, drawn in letters and colour. Open a new one, and type `spells`.
+
+**A greeting that is alive.** The world you are in, drawn in letters: its lamps light up what stands around them, stars and moon come out at night, and it is composed anew every time. All fifteen worlds. The painting is still there, and so are your character and your companion (Settings > Terminal).
+
+**For the working day**
+- `cast COMMAND` runs something long behind a casting bar. It remembers how long that took, so the bar knows how far it is. What was said is shown when it fails.
+- `warp NAME` takes you back to a folder you were in; `warp` alone opens a portal with a list.
+- `loot` shows what takes the room, in the colours of its rarity. `inspect` shows a file as a card, `map` a folder as a dungeon with rooms and hoards.
+- `quest` is a proper quest log: `quest done 2` finishes one.
+- `hero` shows your character, and what the computer is made of.
+- A misspelled command gets a suggestion, and a command that took long calls you when you are looking at something else.
+
+**For the evening**
+- `delve`: a dungeon of three floors, different every time. Keys and locked doors, cracked walls, a sword that throws its light while your hearts are full, spells to learn, loot from poor to legendary, and three lords who say what they are about to do. Your calling decides what you start with.
+- `fishing`: a rod, and a lake that mirrors the world above it. Eighteen things to catch, some only in certain worlds; `fishing book` keeps count.
+- `camp`: a fire to sit by with your companion. `camp 25` for twenty-five minutes.
+- `chest`: one every day. `say`: your companion says it.
+
+**Six prompts.** One counts in hearts: a command that fails costs half a heart, and one that works heals it.
+
+**Entering a new folder is a discovery**, with a little experience. What you win in the terminal counts on the desktop: glints, trinkets, four new deeds and three new bounties.
+
+**Better**: the greeting knows the names of all worlds, also of your own.
+
 ## 1.3.1
 **Several windows at once no longer bring the desktop to its knees**, above all in virtual machines. Log out and in once for it.
 - The screen of a virtual machine has no rhythm of its own, and everything that moved was painted as often as the processor could manage. The window manager now beats time itself: 60 pictures a second, and fewer when painting takes long.

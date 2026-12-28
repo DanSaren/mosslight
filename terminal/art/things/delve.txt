@@ -1,0 +1,111 @@
+# The dungeon's people and things: 4 letters wide and 2 high; bosses 8 by 4. A drawing called x2 is x a moment later.
+# 1: #ffd36a glow
+# 2: #7fe8ff glow
+# 3: #ff5a4a glow
+# 4: #c08bff glow
+# 5: #ff9a3c glow
+--- hero
+(")/ ¦ ttty
+/|\  ¦ egen
+--- slime
+ __  ¦  ll
+(oo) ¦ lwwl
+--- slime2
+     ¦
+(oo_ ¦ lwwl
+--- bat
+\^^/ ¦ vwwv
+ ""  ¦  vv
+--- bat2
+_^^_ ¦ vwwv
+/""\ ¦ vvvv
+--- bones
+ _   ¦  w
+(oo) ¦ w33w
+--- bones2
+(oo) ¦ w33w
+-#-  ¦ www
+--- imp
+ /\* ¦  vv4
+(••) ¦ v44v
+--- knight
+[==] ¦ sszs
+[#]\ ¦ yryw
+--- guard
+[==] ¦ sszs
+[##] ¦ wyyw
+--- mimic
+/vv\ ¦ nwwn
+[^^] ¦ nwwn
+--- spider
+/oo\ ¦ m33m
+/""\ ¦ mmmm
+--- boss1
+ .-~~-.  ¦  eellee
+/ O  O \ ¦ e 1  1 e
+( \vv/ ) ¦ l owwo l
+~~~~~~~~ ¦ glglglgl
+--- boss2
+',',',',  ¦ 11111111
+[=v==v=] ¦ yyoyyoyy
+( *  * ) ¦ w 3  3 w
+/|####|\ ¦ rrwwwwrr
+--- boss3
+<\_/\_/> ¦ vssssssv
+ ( ••  ) ¦  s 44  s
+ \\vvv// ¦  sswwwss
+/|\/\/|\ ¦ ssvsvsvs
+--- chest
+,--, ¦ yyyy
+[__] ¦ nyyn
+--- opened
+\__/ ¦ nnnn
+[  ] ¦ nyyn
+--- key
+ o-- ¦  yyy
+   " ¦    y
+--- bigkey
+(@)= ¦ 1311
+  "" ¦   11
+--- heart
+ __  ¦  33
+ \/  ¦  33
+--- shard
+ /\  ¦  22
+ \/  ¦  cc
+--- bomb
+  ,' ¦   n5
+ (_) ¦  sss
+--- lit
+  *' ¦   55
+ (_) ¦  333
+--- potion
+ []  ¦  nn
+(~~) ¦ p33p
+--- star
+ .'. ¦  bbb
+ '.' ¦  bbb
+--- gear
+ <>  ¦  11
+ ][  ¦  yy
+--- tome
+ __  ¦  44
+[_|] ¦ v44v
+--- stairs
+|=_  ¦ sss
+|==\ ¦ szss
+--- spring
+ **  ¦  22
+(~~) ¦ s22s
+--- keeper
+ ,-. ¦  nnn
+("") ¦ tnnt
+--- rock
+.--. ¦ ssss
+(__) ¦ zzzz
+--- post
+ ()  ¦  zz
+ ||  ¦  zz
+--- brazier
+ '^  ¦  51
+ \/  ¦  zz

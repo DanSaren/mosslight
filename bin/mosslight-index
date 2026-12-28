@@ -2,9 +2,10 @@
 """Finds every style, world, module and icon and writes ~/.cache/mosslight/index.json.
 Drop a folder (or file) in one of these places and it exists; nothing has to be registered:
     shell/styles/<id>/style.json     shell/worlds/<id>.json     shell/modules/<id>/module.json     shell/companions/<id>.json
-    ~/.config/mosslight/{styles,worlds,modules,companions}/...   (yours; they win over a built-in with the same id)
+    terminal/prompts/<id>.sh
+    ~/.config/mosslight/{styles,worlds,modules,companions,terminal/prompts}/...   (yours; they win over a built-in with the same id)
 Prints problems it found. Broken entries are skipped and shown in Settings > Modules."""
-import glob, json, os, sys
+import glob, json, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 HOME = os.path.expanduser('~'); OUT = HOME + '/.cache/mosslight/index.json'
 MODULE = {'name': str, 'kind': str}
@@ -40,6 +41,20 @@ def friend_ok(d, p):
     if not os.path.exists(os.path.dirname(p) + '/sheet.png'): return 'sheet.png is missing: 12 pictures in a row, 6 rows'
 idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': scan('worlds', '*.json', {'name': str, 'palette': dict}),
        'modules': scan('modules', '*/module.json', MODULE, module_ok), 'companions': scan('companions', '*.json', {'name': str}) + scan('companions', '*/companion.json', {'name': str}, friend_ok), 'icons': {}, 'problems': problems}
+# prompts of the terminal: "# name: ..." and the like at the top, then a bash function
+idx['prompts'] = []
+for base, mine in ((ROOT + '/terminal/prompts', False), (HOME + '/.config/mosslight/terminal/prompts', True)):
+    for p in sorted(glob.glob(base + '/*.sh')):
+        d = {'id': os.path.basename(p)[:-3], 'mine': mine, 'look': []}
+        with open(p, errors='replace') as f:
+            for l in f:
+                m = re.match(r'#\s*(name|hint|look|order):\s?(.*)', l)
+                if not m: break
+                if m[1] == 'look': d['look'].append(m[2])
+                else: d[m[1]] = int(m[2]) if m[1] == 'order' and m[2].isdigit() else m[2]
+        if 'name' not in d: problems.append({'path': p, 'why': 'its first line should be "# name: ..."'}); continue
+        idx['prompts'] = [q for q in idx['prompts'] if q['id'] != d['id']] + [d]
+idx['prompts'].sort(key=lambda d: (d.get('order', 500), d['name']))
 for w in idx['worlds']:  # pictures of it: a small one, and the rendered ones by time of day
     w['thumb'] = next((p for x in ('png', 'jpg') if os.path.exists(p := f"{w['dir']}/thumbs/{w['id']}.{x}")), '')
     w['art'] = {t: p for t in ('dawn', 'day', 'dusk', 'night') if os.path.exists(p := f"{ROOT}/art/scenes/{w['id']}-{t}-bg.png")}
@@ -53,6 +68,6 @@ if not same:
     with open(OUT + '.new', 'w') as f: f.write(s)
     os.replace(OUT + '.new', OUT)
 if '--check' in sys.argv:
-    for k in ('styles', 'worlds', 'modules', 'companions'): print(f'{len(idx[k])} {k}: ' + ', '.join(d['id'] + ('*' if d['mine'] else '') for d in idx[k]))
+    for k in ('styles', 'worlds', 'modules', 'companions', 'prompts'): print(f'{len(idx[k])} {k}: ' + ', '.join(d['id'] + ('*' if d['mine'] else '') for d in idx[k]))
     print('* = yours')
 for p in problems: print(f'{p["path"]}: {p["why"]}', file=sys.stderr)

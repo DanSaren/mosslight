@@ -1,0 +1,18 @@
+# ink: n
+# paint: O=y v=o ^=o
+--- awake
+   ,___,    ¦   nnnnn
+   (O,O)    ¦   nyoyn
+   /)_)\    ¦   nttnn
+  --"-"--   ¦  mmomomm
+--- happy
+  ,___,     ¦  nnnnn
+  (^,^)/    ¦  nyoynn
+ \/)_)/     ¦ nnttnn
+  --"-"--   ¦  mmomomm
+--- asleep
+        z   ¦         D
+   ,___, z  ¦   nnnnn D
+   (-,-)    ¦   nyoyn
+   /)_)\    ¦   nttnn
+  --"-"--   ¦  mmomomm

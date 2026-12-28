@@ -1,0 +1,45 @@
+# 1: #ffae54 glow
+# far: #2c2444 #1e1832
+# far-high: .5
+# ink: i
+# ground: .,'`; ,
+# soil: #6a5a8a #15101f
+# air: leaf
+--- landmark
+            |>                      ¦            vr
+         /\ |     /\                ¦         vv v     vv
+        /__\/\   /__\   ,           ¦        vvvvvv   vvvv   v
+    /\  |▪ |__\ _|▪ |  /|\          ¦    vv  i1 ivvv ii1 i  vvv
+   /__\_|  |▪ |[_]  |_/_|_\         ¦   vvvvii  i1 iiii  iivvvvv
+   |▪ |_ [ ] _| _ [ ]|_| ▪|         ¦   i1 iz iii zi z iiizi 1i
+   |  | |_| | |/ \| |_| |_|         ¦   i  i iii i immmi iii iii
+   |__|_____|_||#||______||         ¦   iiiiiiiiiiimymiiiiiiiii
+--- deadtree
+  \ | /_   ¦  mmmmm
+   \|/ /   ¦   mmm m
+  '-| /    ¦  mmm m
+    |/     ¦    mm
+   _|_     ¦   mmm
+--- grave
+  .-.   ¦  sss
+ | + |  ¦ s z s
+ |___|. ¦ ssssse
+--- graves
+  _     _   ¦  s     s
+ | |  _(+)_ ¦ s s  szzzs
+ |_|,|____| ¦ ssseszzzzs
+--- fence
+ ^ ^ ^ ^ ^ ¦ zzzzzzzzz
+_|_|_|_|_|_¦ zzzzzzzzzz
+ | | | | | ¦ zzzzzzzzz
+--- lantern
+  _    ¦  z
+ | '.  ¦ z zz
+ |  o  ¦ z  1
+ |     ¦ z
+--- pumpkin
+   ,    ¦   e
+ (^v^)  ¦ o111o
+--- sky bats
+  ^v^    ¦  vvv
+      ^v^¦      vvv

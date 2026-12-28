@@ -10,7 +10,7 @@ A storybook RPG desktop for Arch Linux, with a login screen to match.
 | ![The Sanctum, with quick switches and messages: Old realms, Frosthollow](docs/realms.jpg) | ![The login screen](docs/login.jpg) |
 | *The Sanctum, in Old realms* | *The login screen* |
 
-**Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen worlds.** **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. Right-click any program or file for its **properties**, its place on the disk and its path. **Super+/** shows every shortcut.
+**Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen worlds.** **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. A **terminal full of spells**, drawn in letters: a campfire, a daily chest, a lake to fish in and a dungeon to go down into. Right-click any program or file for its **properties**, its place on the disk and its path. **Super+/** shows every shortcut.
 
 | | |
 |---|---|
@@ -18,6 +18,27 @@ A storybook RPG desktop for Arch Linux, with a login screen to match.
 | *The gallery of worlds, in Sunken court* | *Menus and Properties, in Verdant court* |
 | ![Designing a style with sliders](docs/workshop.jpg) | ![Widgets and companions in Glowcap Hollow](docs/widgets.jpg) |
 | *The style workshop, halfway through a new style* | *Widgets and companions in Glowcap Hollow* |
+
+## The terminal
+| | |
+|---|---|
+| ![A new terminal: the forest at night, drawn in letters, and a prompt with hearts](docs/terminal.jpg) | ![A lord of the dungeon, and the floor that is about to burn](docs/delve.jpg) |
+| *A greeting that is different every time, and lit by its lamps* | *`delve`: three floors, keys, loot and lords who say what they will do* |
+| ![Sitting by the fire with a companion](docs/camp.jpg) | ![Fishing in water that mirrors the harbour](docs/fishing.jpg) |
+| *`camp 25`: a fire to work by* | *`fishing`: no hurry* |
+
+Type **`spells`** for the book of all of them. Some are for the working day:
+
+| | |
+|---|---|
+| `cast make` | runs something long behind a casting bar that remembers how long it took last time; shows what was said if it fails |
+| `warp moss` | back to a folder you were in, by a part of its name; `warp` alone shows a list |
+| `loot`, `inspect FILE`, `map` | what takes the room in a folder, what a file is, and the folder as a dungeon |
+| `quest`, `quest done 2` | the quests of the desktop |
+| `hero` | your character, and what the computer is made of |
+| `chest`, `camp`, `say`, `delve`, `fishing` | not for the working day. What you find is yours on the desktop too |
+
+A misspelled command gets a suggestion, a long one calls you when it is done and you are looking elsewhere, and new folders are discoveries. Six prompts (one counts your failures in hearts) and all switches are in *Settings > Terminal*. A key always cuts an animation short, and what you type meanwhile is not lost.
 
 ## Install
 On Arch Linux, as an ordinary user that may use `sudo`:
@@ -59,7 +80,7 @@ The login screen you had before comes back. Settings stay unless you add `--sett
 - `shell/` is the interface (Quickshell/QML): `core/` shared state, `kit/` building blocks, `scene/` the background, `desktop/` icons and widgets, `panel/` the taskbar, `overlay/` menu hosts, `modules/` every feature, `styles/`, `worlds/`, `companions/`, `icons/`.
 - `compositor/` is our labwc: the stock one plus `anim.c` (animation engine), `anim-effects.c`, `anim-spells.c` and `anim-schools.c` (the looks), `ctl.c` (window commands and thumbnails). `build.sh` fetches the matching labwc source and builds `native/labwc`. **The stock labwc is used automatically if ours cannot run**; `MOSSLIGHT_STOCK=1` forces that.
 - `login/` is the login screen: greetd starts `login/start`, which shows `shell/greeter.qml` as the user "greeter" from a copy in `/usr/local/share/mosslight`. `login/install.sh` installs or updates that copy, `login/remove.sh` brings the text login back. `bin/mosslight-look` carries your style, world and level over to it. If it cannot start, a text login appears instead.
-- `terminal/` is our foot: the stock terminal plus a scroll bar. `build.sh` builds `native/foot`; the stock one is used if ours cannot run.
+- `terminal/` is our foot: the stock terminal plus a scroll bar. `build.sh` builds `native/foot`; the stock one is used if ours cannot run. `terminal/realm` is the C behind the spells (`native/realm`), `terminal/art` their drawings, `terminal/prompts` the prompts, and `bin/termrc` joins it all to the shell.
 - `render/` is C: 3D places, companions, item icons and carved interface pieces; `stat.c` is the system monitor. `render/all.sh` re-renders everything (slow).
 - Settings: `~/.config/mosslight/settings.json`. Quests, levels, wardrobe, notes, timers, trinkets: `~/.local/share/mosslight/journal.json`. Cache: `~/.cache/mosslight` (safe to delete).
 
@@ -80,7 +101,7 @@ Locked out by the lock screen? From that console: `rm $XDG_RUNTIME_DIR/mosslight
 After a labwc or wlroots update, run `mosslight-update` to get the window effects back.
 
 ## Working on Mosslight
-- `tests/check.sh` checks scripts, data files and package names in a few seconds. `tests/smoke.sh` starts the desktop (or, with `login`, the login screen) without a monitor and photographs it. GitHub runs both after a complete installation on a fresh Arch, on every change and every Monday.
+- `tests/check.sh` checks scripts, data files and package names in a few seconds. `tests/smoke.sh` starts the desktop (or, with `login`, the login screen) without a monitor and photographs it. `tests/terminal.py` tries every spell of the terminal and lets the dungeon play itself. GitHub runs all three after a complete installation on a fresh Arch, on every change and every Monday.
 - A new package goes in a list in `install/packages`; a new step of the installation is a file in `install/steps`. Nothing else has to know.
 - After changing `shell/`, `login/install.sh` brings the login screen's copy up to date.
 - **To publish a version**, write what is new in [CHANGELOG.md](CHANGELOG.md) under a heading with its number, such as `## 2.0.0`, commit, and run `tools/release.sh 2.0.0`.

@@ -1,0 +1,13 @@
+# 1: #ffd06a glow
+# ink: z
+--- portrait
+         .--.         ¦          iiii
+       .'    `.       ¦        ii    ii
+      /  .--.  \      ¦       i  kkkk  i
+     |  / •• \  |     ¦      i  k 11 k  i
+     |  |####|  |     ¦      i  krrrrk  i
+    /\_ \####/ _/\    ¦     iiii krrrrk iiii
+  _/   `-.\/.-'   \_  ¦   ii   iiirriii   ii
+ / \  |\  ||  /|  / \ ¦  i i  ws  yy  sw  i i
+ \  \_|/  ||  \|_/  / ¦  i  ttnw  ii  wntt  i
+  `--'|___/\___|`--'  ¦   iiiiiiiiiiiiiiiiii

@@ -1,0 +1,20 @@
+# ink: r
+# paint: o=w O=w
+--- awake
+    .-"-.    ¦    rrrrr
+  .'o  O `.  ¦  rrw  w rr
+ (_o___.__o) ¦ rrwrrrwrrwr
+   ( •.• )   ¦   t kpk t
+    `"""'    ¦    ttttt
+--- happy
+    .-"-.    ¦    rrrrr
+  .'o  O `.  ¦  rrw  w rr
+ (_o___.__o) ¦ rrwrrrwrrwr
+  \( ^o^ )/  ¦  tt kpk tt
+    `"""'    ¦    ttttt
+--- asleep
+          z  ¦           D
+    .-"-. z  ¦    rrrrr D
+  .'o  O `.  ¦  rrw  w rr
+ (_o___.__o) ¦ rrwrrrwrrwr
+   ( -.- )   ¦   t kpk t

@@ -1,0 +1,17 @@
+# ink: l
+# paint: o=k ~=w '=w
+--- awake
+    .--.     ¦    llll
+  .' ' '`.   ¦  llw wll
+ (  o  o  )  ¦ l  w  w  l
+ (___~____)  ¦ gggeggggg
+--- happy
+    .---.    ¦    lllll
+   / ' ' \   ¦   l w   l
+  (  ^ ^  )  ¦  l  w w  l
+ (____u____) ¦ gggggeggggg
+--- asleep
+        z    ¦         D
+           z ¦            D
+   .-----.   ¦   lllllll
+ (__-__-___) ¦ gggwggwgggg

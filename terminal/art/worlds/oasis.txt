@@ -1,0 +1,47 @@
+# 1: #ffc24d glow
+# 2: #4fd0c8 glow
+# day: #2f7aa8 #e0b878
+# dusk: #3a1c44 #d8743c
+# far: #c89858 #a87a44
+# far-high: .4
+# ink: t
+# ground: .  ~ . - .
+# soil: #e8c484 #4a3420
+# air: sand
+# air-night: fly
+--- landmark
+            /\                        ¦            yy
+           /  \        \_\|/_/        ¦           y  t        gggggggg
+          / -- \       '/_|_\`        ¦          t mm t       gggggggg
+     /\  /  __  \    \|/  |           ¦     yy  t  nn  t    ggg  n
+    /  \/  |@@|  \   '|`  |           ¦    y  tt  n11n  t   gng  n
+   / -- \ _|__|_  \   | _/_           ¦   t mm t nnnnnn  t   n nnn
+  /______/_/  \_\__\__)/____~~~~~~    ¦  tttttttnnttttnntttttnnnnn222222
+             ~~~~~~~~~~~~~~~~~        ¦             22222222222222222
+--- palm
+ \_\|/_/  ¦ ggggggg
+ '/ | \`  ¦ gg n gg
+    )     ¦    n
+   (      ¦   n
+   _)_    ¦   nnn
+--- cactus
+    _    ¦    e
+ | | | | ¦ e e g e
+ |_| |_| ¦ eee gee
+   | |   ¦   e g
+--- jars
+  _  __  ¦  n  oo
+ ( )(  ) ¦ n nooo o
+  "  ""  ¦  n  oo
+--- sphinx
+     __      ¦     yy
+   _/oo\     ¦   yyt11ty
+  /_|  |___  ¦  yytt tttt
+ |_)|__|__ ) ¦ ttttttttttt
+--- tent
+    /|\     ¦    rwr
+   / | \    ¦   r w r
+  /  ▪  \   ¦  w  1  w
+ /__/_\__\  ¦ rrrmmmrrrr
+--- bones
+ _.-.-.~o ¦ wwwwwwwww

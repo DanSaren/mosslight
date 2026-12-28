@@ -1,0 +1,31 @@
+# 1: #ffe07a glow
+# 2: #fff6d0 glow
+# ink: n
+# paint: |=y =y _=n
+--- closed
+    ________________      ¦     yyyyyyyyyyyyyyyy
+   /  |   ____   |  \     ¦    y  y   nnnn   y  y
+  /   |          |   \    ¦   y   y          y   y
+ |____|___.--.___|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy
+ |    |   |()|   |    |   ¦  y    y   ykky   y    y
+ | == |   `--'   | == |   ¦  y mm y   yyyy   y mm y
+ |    |          |    |   ¦  y    y          y    y
+ |____|__________|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy
+--- ajar
+    ________________      ¦     yyyyyyyyyyyyyyyy
+   /  |   ____   |  \     ¦    y  y   nnnn   y  y
+  /___|__________|___\    ¦   yyyyyyyyyyyyyyyyyyyy
+  ~~~~~~~~~~~~~~~~~~~~    ¦   11112222222222221111
+ |____|___.--.___|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy
+ |    |   |  |   |    |   ¦  y    y   y  y   y    y
+ | == |   `--'   | == |   ¦  y mm y   yyyy   y mm y
+ |____|__________|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy
+--- open
+    ________________      ¦     yyyyyyyyyyyyyyyy
+   /________________\     ¦   ymmmmmmmmmmmmmmmmy
+   |%%%%%%%%%%%%%%%%|     ¦   ymmmmmmmmmmmmmmmmy
+   \*~*~*~**~*~*~**~/     ¦   y1212112212112121y
+ |____|___.--.___|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy
+ |    |   |  |   |    |   ¦  y    y   y  y   y    y
+ | == |   `--'   | == |   ¦  y mm y   yyyy   y mm y
+ |____|__________|____|   ¦  yyyyyyyyyyyyyyyyyyyyyy

@@ -1,0 +1,47 @@
+# 1: #ffcf7d glow
+# 2: #8ff0cf glow
+# night: #0a0f2c #2a4a6c
+# dawn: #2c2c58 #a87898
+# day: #3a5c86 #a8c4d8
+# dusk: #221e4c #a06488
+# far: #8fa4cc #6478a8
+# far-high: .6
+# ink: w
+# ground: .  '  , . 
+# soil: #f0f6ff #56688c
+# air: snow
+--- landmark
+        (  )                          ¦        zz
+         )(      _/\_                 ¦         z       wwww
+     ____||____ /_/\_\    __[]___     ¦     wwwwmmwwww wwwwww    wwmmwww
+    /_/_/__\_\_\ |[]| ___/_/_/_\_\    ¦    wrwrwwrwrww n11n wwwwrwrwrwrw
+     |[]|  |[]|  |__|/_/_\ |[] []|    ¦     n11n  n11n  nnnnwwwww n11 11n
+     |  | _|  |  |/\| |[]| | __  |    ¦     n  n nn  n  nmmn n11n n mm  n
+     |__||_|__|__||||_|__|_||__|_|    ¦     nnnnnmnnnnnnnmmnnnnnnnnmmmmnn
+--- house
+      _  )     ¦      m  z
+   __| |___    ¦   wwm mwww
+  /_/_/_\__\   ¦  wbwbwbwwww
+   |[] _ []|   ¦   t11 m 11t
+   |__|.|__|   ¦   tttmytttt
+--- fir
+    *    ¦    1
+   /_\   ¦   wew
+  /_ \\  ¦  wwewe
+ /_\__\  ¦ wwewwew
+   ||    ¦   mm
+--- snowman
+   _▂_   ¦   zzz
+  (•>•)  ¦  wkokw
+ >(  : )-¦ nw  k wn
+ (___:_) ¦ wwwwkww
+--- lamp
+  ,^.  ¦  zzz
+  [o]  ¦  z1z
+   |   ¦   z
+  _|_  ¦  www
+--- fence
+ _|_|_|_|_ ¦ wnwnwnwnw
+  | | | |  ¦  n n n n
+--- skybow
+ ~-._  _.-~~-._    ¦ 22222222222222

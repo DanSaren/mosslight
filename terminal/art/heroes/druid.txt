@@ -1,0 +1,14 @@
+# 1: #a8f078 glow
+# ink: n
+# paint: '=l
+--- portrait
+   \_|/      \|_/     ¦    nnnn      nnnn
+     \\_.--._//       ¦      nnggggggnn
+     .'  __  `.       ¦      gg  gg  gg
+    /  ,'  `.  \   ,  ¦     g  gt  tg  g   1
+    | (  ••  ) |  (@) ¦     g t  ll  t g  1g1
+    (  `. ~~ ,'  ) \| ¦     g  tt mm tt  g nn
+    _)  `nnnn'  (_  | ¦     gg  tnnnnt  gg  n
+   / \_  \nn/  _/ \_| ¦    e gg  nnnn  gg een
+  / , ,\__\/__/, , \) ¦   e l leeeeeeeel l et
+ (___'_____'____'___| ¦  eeeeleeeeeleeeeleeen

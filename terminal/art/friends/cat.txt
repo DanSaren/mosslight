@@ -1,0 +1,17 @@
+# ink: z
+# paint: o=y .=p ^=p
+--- awake
+  |\__/|        ¦  zzzzzz
+  ( o.o) _      ¦  z ypyz z
+  (  > \/ )     ¦  z  w zz z
+  (_(_)__/      ¦  zzwwwzzz
+--- happy
+  |\__/|    _   ¦  zzzzzz    z
+  ( ^.^)   ( \  ¦  z ypyz   z z
+  (  > \____) ) ¦  z  w zzzzz z
+  (_(_)______/  ¦  zzwwwzzzzzz
+--- asleep
+         z      ¦          D
+       z  __    ¦        D  zz
+   |\-.-'~  `.  ¦   zzzzzz   zz
+  (_-.-_,_)__)  ¦  zzpzzzwwwzzz

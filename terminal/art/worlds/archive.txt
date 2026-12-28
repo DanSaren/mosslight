@@ -1,0 +1,57 @@
+# 1: #ffcf6a glow
+# 2: #9fe0ff glow
+# inside: #0e0a08 #33200f
+# ambient: .6 .54 .5
+# ink: n
+# paint: '=1
+# ground: = -_ =
+# soil: #9a6b3a #1e130a
+# air: page
+--- landmark
+   _______________________________    ¦
+  |=================================| ¦  mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+  | |||||//|| ||\|| .-"-. |||/|| |||| ¦   rgbtoorgb tbvrg zzzzz rtbgvv yrbg
+  |_|||||//||_||\||/ \|/ \|||/||_|||| ¦   vtrgyyrbt obgtr 22222 gbtrvo tgbr
+  | ||||| || |||||| --*-- ||||\\ |||| ¦   orgbt vr gtbryo 22w22 tyrgbb vrgt
+  |_|||\\_||_|||||| /|\ /_||||\\_||\\ ¦   brtgg bo ytrgbv z222z rgbtyy orbb
+  | |||||||| ||||| '-.-'  |||||| |||| ¦   tyrgbvor gbtyr  zzz   ortgbv gtyr
+  |_||||||||_|||||___|____||||||_||||_¦   gbtroygb trbgo  z     btyrgo rbgt
+--- candles
+  '  '    ¦  1  1
+  |' |    ¦  w1 w
+  || | '  ¦  ww w 1
+ (_____|) ¦ zzzzzwz
+--- desk
+      '        ¦      1
+  ,_  | __     ¦  ww  w tt
+ _\_\_|/_/_,__ ¦ nwwnnwttnbnn
+ |__________|  ¦ mmmmmmmmmmmm
+  ||      ||   ¦  mm      mm
+--- stack
+  ____   ¦  rrrr
+ (____|  ¦ rttttr
+  |____) ¦  gttttg
+ (_____| ¦ btttttb
+--- ladder
+  |-| ¦
+  |-| ¦
+  |-| ¦
+  |-| ¦
+  |-| ¦
+--- globe
+   .-.   ¦   zzz
+  (~ ,)  ¦  bg gb
+   '-'   ¦   zzz
+   _|_   ¦   nnn
+--- shelf
+ _________ ¦
+ |||/|||\| ¦ nrgybtovn
+ |=======| ¦ nnnnnnnnn
+ |||\\|||| ¦ ntbggrvyn
+ |=======| ¦ nnnnnnnnn
+--- hang lamp
+   |   ¦   z
+ '_|_' ¦ 1zzz1
+--- hang candle
+  '  ¦  1
+  |  ¦  w

@@ -1,0 +1,52 @@
+# 1: #6fe3d6 glow
+# 2: #f2c879 glow
+# inside: #06182a #11405a
+# ambient: .55 .75 .85
+# far: #123a50 #0d2c40
+# far-high: .5
+# ink: s
+# paint: ~=e *=1
+# ground: .,:~`.
+# soil: #6a9a94 #0c2430
+# air: bubble
+--- landmark
+     _______________________       ¦
+    /_ ___ __ _*_ __ ___ __/|      ¦             1
+     ||  |||  ,-^-.  |||  ||       ¦           ss2ss
+     ||  |||  |{ }|  || \          ¦            1 1
+     ||. |||  |:::|  |||           ¦       g    zzz
+     ||  |||  |:::|  |||. ||       ¦            zzz    g
+    ~||  |||~ |:::|  |||  ||~      ¦    g      g
+   _/__\/___\_/:::\_/___\/__\_     ¦            zzz
+--- pillar
+ _____   ¦
+ \___/   ¦
+  |||  ~ ¦       e
+  | |,~  ¦     gge
+  |||    ¦
+ _|_|_   ¦
+--- stump
+  ,_/|   ¦  z
+  || |   ¦
+ _||_|_  ¦
+--- weed
+  )  (   ¦  e  g
+ (  (  ) ¦ g  e  e
+  )  ) ( ¦  e  g e
+ (  (  ) ¦ g  e  g
+--- urn
+  ,_,  ¦  t
+ (   ) ¦ n   n
+  )_(  ¦  nnn
+--- sky fish
+ ><(('> ¦ oooowo
+--- sky fishes
+    <')))><  ¦    owbbbbb
+ <°))><      ¦ bwbbbb
+--- shell
+  _  _   ¦  p  p
+ (,\/,)  ¦ pppppp
+--- crystal
+  /\   ¦  11
+ /| \/\¦ 1c c11
+ \|_/|/¦ cccccc

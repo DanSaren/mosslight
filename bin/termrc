@@ -1,28 +1,64 @@
 # Mosslight's terminal touches. Your own ~/.bashrc runs first and still applies.
 [ -f ~/.bashrc ] && . ~/.bashrc
 [ -f ~/.config/mosslight/term.env ] && . ~/.config/mosslight/term.env
-__ml_bin=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
-__c() { printf '\e[38;2;%sm' "$1"; }
-quest() { if [ $# -gt 0 ]; then "$__ml_bin/mosslight-ipc" quest "$*"; else "$__ml_bin/mosslight-ipc" quests; fi; }
-scribe() { "$__ml_bin/mosslight-ipc" edit "$(realpath -m -- "${1:?which file?}")"; }
-files() { "$__ml_bin/mosslight-ipc" files "$(realpath -- "${1:-.}")"; }
+__ml_bin=$(dirname "$(realpath "${BASH_SOURCE[0]}")"); __ml_realm=$__ml_bin/../native/realm; __ml_own=~/.config/mosslight/terminal
 export LS_COLORS="di=1;38;2;$ML_A:ln=38;2;$ML_B:ex=1;38;2;$ML_B:*.png=38;2;$ML_E:*.jpg=38;2;$ML_E:*.tar=38;2;$ML_R:*.gz=38;2;$ML_R:*.zip=38;2;$ML_R:*.md=38;2;$ML_T:"
 alias ls='ls --color=auto --group-directories-first' grep='grep --color=auto'
-if [ "$ML_PROMPT" = 1 ]; then
-  # no programs are started here, so the prompt stays instant
-  __ml_t0=
-  trap '[ -z "$__ml_t0" ] && [ "$BASH_COMMAND" != __ml_prompt ] && __ml_t0=$EPOCHREALTIME' DEBUG
-  __ml_prompt() {
-    local rc=$? d= g= p=$PWD h t=$EPOCHREALTIME A="\[\e[1;38;2;${ML_A}m\]" B="\[\e[38;2;${ML_B}m\]" E="\[\e[38;2;${ML_E}m\]" D="\[\e[38;2;${ML_D}m\]" R="\[\e[1;38;2;${ML_R}m\]" X='\[\e[0m\]'
-    if [ -n "$__ml_t0" ]; then local s=$(( (${t/[.,]/} - ${__ml_t0/[.,]/}) / 1000000 )); if [ $s -ge 3600 ]; then d=" ${D}took $((s/3600))h$((s%3600/60))m"; elif [ $s -ge 60 ]; then d=" ${D}took $((s/60))m$((s%60))s"; elif [ $s -ge 3 ]; then d=" ${D}took ${s}s"; fi; fi
-    while [ -n "$p" ]; do if [ -r "$p/.git/HEAD" ]; then read -r h < "$p/.git/HEAD"; case $h in ref:*) g=${h#ref: refs/heads/} ;; *) g=${h:0:7} ;; esac; g=${g//[^A-Za-z0-9._\/-]/}; g=" ${E}on ${B}$g"; break; fi; p=${p%/*}; done
-    PS1="\n${E}╭─${A}◆ \u ${E}in ${B}\w$g$d\n${E}╰─"; if [ $rc -eq 0 ]; then PS1+="${A}❯${X} "; else PS1+="${R}$rc ❯${X} "; fi
-    printf '\e]0;%s\a' "${PWD/#$HOME/\~}"; __ml_t0=
-  }
-  PROMPT_COMMAND=__ml_prompt
+
+# ---- the spells: a word for each. A program of that name goes first; "realm NAME" always works
+realm() { "$__ml_realm" "$@"; }
+if __ml_s=$("$__ml_realm" names 2> /dev/null); then
+  for __ml_w in $__ml_s; do type "$__ml_w" > /dev/null 2>&1 || eval "$__ml_w() { \"\$__ml_realm\" $__ml_w \"\$@\"; }"; done
+  if [ "$(type -t warp)" = function ]; then
+    warp() { local d; d=$("$__ml_realm" warp "$@") && [ -n "$d" ] && cd -- "$d"; }
+    __ml_warp() { local v l f p c=${COMP_WORDS[COMP_CWORD]}; COMPREPLY=(); [ -r ~/.local/share/mosslight/atlas ] && while read -r v l f p; do p=${p##*/}; [[ $p == "$c"* ]] && COMPREPLY+=("${p// /\\ }"); done < ~/.local/share/mosslight/atlas; }
+    complete -F __ml_warp warp
+  fi
+  [ "$(type -t cast)" = function ] && complete -c cast
+  complete -W "$__ml_s" realm
+  declare -F command_not_found_handle > /dev/null || command_not_found_handle() { "$__ml_realm" guess "$1"; }
+else   # they are not built: these three do without
+  unset -f realm
+  quest() { if [ $# -gt 0 ]; then "$__ml_bin/mosslight-ipc" quest "$*"; else "$__ml_bin/mosslight-ipc" quests; fi; }
+  scribe() { "$__ml_bin/mosslight-ipc" edit "$(realpath -m -- "${1:?which file?}")"; }
+  files() { "$__ml_bin/mosslight-ipc" files "$(realpath -- "${1:-.}")"; }
+  __ml_realm=
 fi
-__ml_greet() {
-  local a=$__ml_bin/../art/scenes h ph f cw=9 r w b=0 line
+for __ml_w in "$__ml_own"/spells/*; do __ml_s=${__ml_w##*/}; [ -f "$__ml_w" ] && [ -x "$__ml_w" ] && [[ $__ml_s =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]] && eval "$__ml_s() { \"\$__ml_own/spells/$__ml_s\" \"\$@\"; }"; done
+unset __ml_s __ml_w
+
+# ---- the prompt. How it looks is in terminal/prompts; no programs are started for it, so it stays instant
+__ml_t0= __ml_was= __ml_hp=6 __ml_most=6
+trap '[ -z "$__ml_t0" ] && [ "$BASH_COMMAND" != __ml_prompt ] && __ml_t0=$EPOCHREALTIME' DEBUG
+__ml_span() { if [ $1 -ge 3600 ]; then took=$(($1/3600))h$(($1%3600/60))m; elif [ $1 -ge 60 ]; then took=$(($1/60))m$(($1%60))s; else took=${1}s; fi; }
+__ml_prompt() {
+  local rc=$? s=0 t=$EPOCHREALTIME took= branch= p=$PWD h c
+  local A="\[\e[1;38;2;${ML_A}m\]" B="\[\e[38;2;${ML_B}m\]" E="\[\e[38;2;${ML_E}m\]" D="\[\e[38;2;${ML_D}m\]" T="\[\e[38;2;${ML_T}m\]" R="\[\e[1;38;2;${ML_R}m\]" S="\[\e[38;2;${ML_SPELL:-$ML_A}m\]" X='\[\e[0m\]'
+  if [ -n "$__ml_t0" ]; then
+    s=$(( (${t/[.,]/} - ${__ml_t0/[.,]/}) / 1000000 )); [ $s -ge 3 ] && __ml_span $s
+    # every miss costs half a heart, every hit gives it back
+    if [ $rc -eq 0 ] || [ $rc -eq 130 ]; then [ $__ml_hp -lt $__ml_most ] && __ml_hp=$((__ml_hp + 1)); else __ml_hp=$((__ml_hp - 1)); fi
+    # foot shows this only while another window has the focus
+    if [ $s -ge 20 ] && [ "$ML_CALL" = 1 ]; then c=$(HISTTIMEFORMAT= history 1); [[ $c =~ ^\ *[0-9]+\*?\ *(.*) ]] && c=${BASH_REMATCH[1]}; c=${c//[^[:print:]]/ }; printf '\e]777;notify;%s;%s\a' "$([ $rc -eq 0 ] && echo "Done after $took" || echo "Failed after $took")" "${c//;/,}"; fi
+  fi
+  if [ "$PWD" != "$__ml_was" ]; then __ml_was=$PWD; [ -n "$__ml_realm" ] && [ "$ML_TALES" = 1 ] && "$__ml_realm" arrive "$PWD"; fi
+  if [ "$ML_PROMPT" = 1 ]; then
+    while [ -n "$p" ]; do if [ -r "$p/.git/HEAD" ]; then read -r h < "$p/.git/HEAD"; case $h in ref:*) branch=${h#ref: refs/heads/} ;; *) branch=${h:0:7} ;; esac; branch=${branch//[^A-Za-z0-9._\/-]/}; break; fi; p=${p%/*}; done
+    __ml_face; printf '\e]0;%s\a' "${PWD/#$HOME/\~}"
+  fi
+  [ $__ml_hp -le 0 ] && __ml_hp=$__ml_most   # a spring, just in time
+  __ml_t0=
+}
+if [ "$ML_PROMPT" = 1 ]; then
+  for __ml_f in "$__ml_own/prompts/$ML_FACE.sh" "$__ml_bin/../terminal/prompts/$ML_FACE.sh" "$__ml_bin/../terminal/prompts/traveller.sh"; do [ -r "$__ml_f" ] && . "$__ml_f" && break; done; unset __ml_f
+  # a heart more for every third level, up to eight
+  [ -r ~/.local/share/mosslight/journal.json ] && [[ $(< ~/.local/share/mosslight/journal.json) =~ \"xp\":\ *([0-9]+) ]] && { while [ $((30 * (__ml_most / 2 * 3 - 6) * (__ml_most / 2 * 3 - 6))) -le ${BASH_REMATCH[1]} ] && [ $__ml_most -lt 16 ]; do __ml_most=$((__ml_most + 2)); done; __ml_hp=$__ml_most; }
+fi
+PROMPT_COMMAND=__ml_prompt
+
+# ---- what a new terminal opens with
+__ml_picture() {
+  local a=$__ml_bin/../art/scenes h ph f cw=9 r w b=0
   printf -v h '%(%-H)T' -1; case $ML_SKY in dawn|day|dusk|night) ph=$ML_SKY ;; *) if [ $h -lt 6 ] || [ $h -ge 20 ]; then ph=night; elif [ $h -lt 9 ]; then ph=dawn; elif [ $h -lt 17 ]; then ph=day; else ph=dusk; fi ;; esac
   f=$a/$ML_WORLD-$ph; [ -r "$f-bg.png" ] || f=$a/$ML_WORLD-day
   if [ -r "$f-bg.png" ] && [ -x "$__ml_bin/../native/scene" ] && [[ $TERM == foot* ]]; then
@@ -30,9 +66,15 @@ __ml_greet() {
     w=$(( ${COLUMNS:-$(tput cols)} * cw - 2 )); [ $w -gt 1300 ] && w=1300; [ "$ML_STYLE" = pixel ] && b=1
     [ $w -ge 200 ] && "$__ml_bin/../native/scene" banner "$f-bg.png" "$f-fg.png" $w $(( w / 6 > 168 ? 168 : w / 6 )) $b && echo
   fi
-  local n; case $ML_WORLD in forest) n="Mosslight Forest" ;; ruins) n="Sunken Ruins" ;; cavern) n="Ember Caverns" ;; isles) n="Skyreach Isles" ;; village) n="Frosthollow" ;; hold) n="Ironmarch Hold" ;; circle) n="The Stone Circle" ;; tumble) n="Tumbledown Hills" ;; station) n="Station Below" ;; raven) n="Ravenmoor" ;; esac
-  local s=("The gate is quiet. What next?" "Your lantern is full." "Fresh ink, clean page." "Somewhere, a kettle is on." "The map has room for more." "Mind the third step."); read -r r _ < /proc/uptime; r=${r%.*}
-  printf ' %s◆ %s%s\e[0m  %s%s  ·  up %dh %dm\e[0m\n' "$(__c "$ML_A")" $'\e[1m' "$n" "$(__c "$ML_D")" "${s[RANDOM % ${#s[@]}]}" $((r/3600)) $((r%3600/60))
-  printf ' %squest%s add or list quests   %sscribe%s edit a file   %sfiles%s open this folder\e[0m\n' "$(__c "$ML_B")" "$(__c "$ML_D")" "$(__c "$ML_B")" "$(__c "$ML_D")" "$(__c "$ML_B")" "$(__c "$ML_D")"
+}
+__ml_greet() {
+  local how=$ML_WELCOME l r A=$'\e[1;38;2;'"$ML_A"m B=$'\e[38;2;'"$ML_B"m D=$'\e[38;2;'"$ML_D"m X=$'\e[0m'
+  [ "$how" = mix ] && { l=(scene scene picture hero companion); how=${l[RANDOM % 5]}; }; [ -n "$__ml_realm" ] || how=picture
+  case $how in hero) "$__ml_realm" hero ;; companion) "$__ml_realm" say ;; picture) __ml_picture ;; *) "$__ml_realm" greet ;; esac
+  l=("The gate is quiet. What next?" "Your lantern is full." "Fresh ink, clean page." "Somewhere, a kettle is on." "The map has room for more." "Mind the third step."); read -r r _ < /proc/uptime; r=${r%.*}
+  if [ "$how" = picture ]; then printf ' %s◆ %s%s  %s' "$A" "$ML_NAME" "$X" "$D"; else printf ' %s' "$D"; fi
+  printf '%s  ·  up %dh %dm' "${l[RANDOM % ${#l[@]}]}" $((r/3600)) $((r%3600/60))
+  if [ -n "$__ml_realm" ]; then printf '  ·  %sspells%s opens the book%s\n' "$B" "$D" "$X"; else printf '%s\n' "$X"; fi
 }
 [ "$ML_GREET" = 1 ] && [ -t 1 ] && __ml_greet
+__ml_t0=   # what happened up to here was not a command

@@ -1,0 +1,48 @@
+# 1: #ff8a3c glow
+# 2: #b98cff glow
+# 3: #7fd8ff glow
+# inside: #0e0710 #3a1410
+# ambient: .62 .5 .56
+# far: #3a1a1c #281014
+# far-high: .7
+# ink: z
+# ground: .:_,.'
+# soil: #b06038 #2a0f0c
+# air: ember
+--- landmark
+            /\                    ¦            22
+       /\  /  \   /\              ¦       22  2vv2   33
+      /  \/ |  \_/ |\  /\         ¦      2v22 v  2z3 b3  22
+     / |  \ |  / \ | \/  \        ¦     2 v  2 v  2 3 b 32  2
+    /  |  /\|_/   \|_/|   \       ¦    v  v  vvvv   bbbb v   v
+ __/___|_/__\______\_/_|___\__    ¦ zzvvvvvvvvvvzzzzzbbbbvvvvvzz
+ ~-=~~=-~~-=~~~-=~~=-~~~=-~~~     ¦ 111111111111111111111111111111
+--- gems
+   /\     ¦   33
+  /| \/\  ¦  3b 322
+ /_|_/|_\ ¦ bbbbbvvv
+--- gem
+  .^.  ¦  222
+ /|  \ ¦ 2v  2
+ \|__/ ¦ vvvvv
+--- cart
+  ______   ¦
+ \*o*o*/   ¦ nyoyoyn
+  \___/    ¦  nnnnn
+  (o)(o)   ¦  sssssss
+--- brazier
+  (^)  ¦  1y1
+ \###/ ¦ zoooz
+   |   ¦
+  /_\  ¦
+--- rock
+   __    ¦
+ _/  \_  ¦
+/_____ \ ¦
+--- hang tooth
+\   / ¦
+ \ /  ¦
+  V   ¦
+--- hang teeth
+\ /\  / ¦
+ V  \/  ¦

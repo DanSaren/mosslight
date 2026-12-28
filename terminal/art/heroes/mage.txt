@@ -1,0 +1,13 @@
+# 1: #b98cff glow
+# ink: v
+--- portrait
+        /\            ¦         vv
+       /  \      *    ¦        v  v      1
+      / *  \    (o)   ¦       v y  v    n1n
+    _/______\_   |    ¦     vvyyyyyyvv   n
+   '--.----.--'  |    ¦    vvvttttttvvv  n
+      | •  • |   |    ¦       t k  k t   n
+      ( `~~' )   |    ¦       w wwww w   n
+    ./ \wwww/ \._|_   ¦     vv wwwwww vvtnt
+   /   |:  :|   \_)   ¦    v   vy  yv   vtt
+  /____|:__:|____\|   ¦   vvvvvvyvvyvvvvvvn

@@ -8,7 +8,7 @@ import QtQuick
 Singleton {
     id: root
     // each is replaced only when it changed, so that a new style does not make every module start over
-    property var styles: []; property var worlds: []; property var modules: []; property var companions: []
+    property var styles: []; property var worlds: []; property var modules: []; property var companions: []; property var prompts: []
     property var icons: ({}); property var music: []; property var problems: []
     property bool settled: false
 
@@ -32,7 +32,7 @@ Singleton {
         var n; try { n = JSON.parse(f.text()) } catch (e) { console.warn("No index yet:", e); return }
         // a module was added, changed or removed: start the shell afresh with it. Everything else is taken over live
         if (settled && !same(n.modules, modules)) { Quickshell.reload(true); return }
-        ;["styles", "worlds", "modules", "companions", "icons", "music", "problems"].forEach(k => { if (n[k] !== undefined && !same(n[k], root[k])) root[k] = n[k] })
+        ;["styles", "worlds", "modules", "companions", "prompts", "icons", "music", "problems"].forEach(k => { if (n[k] !== undefined && !same(n[k], root[k])) root[k] = n[k] })
         refreshed()
     }
     Component.onCompleted: { read(); settled = styles.length > 0; scan.running = true }

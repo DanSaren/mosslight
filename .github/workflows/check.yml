@@ -25,7 +25,9 @@ jobs:
       - name: Quick checks
         run: sudo -u hero tests/check.sh
       - name: Our own programs were built
-        run: for p in labwc foot; do sudo -u hero native/$p --version; done; test -x native/scene -a -x native/stat
+        run: for p in labwc foot; do sudo -u hero native/$p --version; done; test -x native/scene -a -x native/stat -a -x native/realm
+      - name: The spells of the terminal
+        run: sudo -u hero tests/terminal.py
       - name: Installing changed no files of the repository
         run: sudo -u hero git status --porcelain | tee /dev/stderr | wc -l | grep -qx 0
       - name: The desktop and the login screen start

@@ -1,0 +1,43 @@
+# 1: #ff9a3c glow
+# 2: #ffcf7d glow
+# far: #4a4652 #38343e
+# far-high: .85
+# ink: s
+# ground: _.  ,_ .
+# soil: #8a7a6a #1c1612
+# air: ember
+--- landmark
+      |>             <|               ¦      sr             rs
+   _  |_  _  _____  _|  _             ¦
+  | |_| |_|_|_   _|_|_|_| |_|         ¦
+  |  _   ___  | |  ___   _  |         ¦
+  | |▪| /   \_|_|_/   \ |▪| |         ¦     2                 2
+  |  "  | _ _______ _ |  "  |         ¦         zzzzzzzzzzzz
+ (^)|   ||  ||#|#||  ||   |(^)        ¦ 1y1    n  mmnmnmm  n    1y1
+ \#/ -- ||  |#|#|#|  || -- \#/        ¦ zoz z  n  mnmnmnm  n  z zoz
+  |  |  ||__||#|#||__||  |  |         ¦ zz zz  nnnmmnmnmmnnn zz zz
+--- tower
+  _  _  _  ¦
+ | |_| |_| ¦
+ |_  _  _| ¦
+  | [▪] |  ¦     2
+  |     |  ¦
+  |  _  |  ¦
+ _|_|#|_|_ ¦    zmz
+--- brazier
+  (^)  ¦  1y1
+ \###/ ¦ zoooz
+   |   ¦ zzz
+  /_\  ¦ zzz
+--- shield
+  |>_  ¦  nrr
+  |    ¦  n
+ /|\   ¦ nnn
+--- anvil
+  ____,  ¦  zzzzz
+ `-. ,-' ¦ zzz zzz
+  _)_(_  ¦  mmmmm
+--- barrels
+  .-.     ¦  nnn
+ (===).-. ¦ nzzznnnn
+ |===(==) ¦ nzzzzzzn

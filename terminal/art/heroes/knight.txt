@@ -1,0 +1,13 @@
+# 1: #ffe6a0 glow
+# ink: s
+--- portrait
+       _/~\_      |   ¦        rrrrr      w
+     .' ___ `.    |   ¦      ss sss ss    w
+    /  /   \  \   |   ¦     s  s   s  s   w
+    | |=====| |   |   ¦     s szzzzzs s   w
+    | | • • | |   |   ¦     s s 1 1 s s   w
+    \ |  |  | / --+-- ¦     s s  z  s s yyyyy
+   __`-\_|_/-'__  |   ¦    sssssszssssss  n
+  /  _  \_/  _  \_|)  ¦   s  s  sss  s  sstt
+ |  (_|\ | /|_)  |    ¦  s  sssr y rsss  s
+ |___|  \|/  |___|    ¦  sssss  ryr  sssss

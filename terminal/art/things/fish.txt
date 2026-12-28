@@ -1,0 +1,91 @@
+# What swims here. "# fish ID: how rare 0-5 | name | from-to centimetres | what is said about it | worlds, or any"
+# fish dace: 1 | Puddle dace | 8-16 | Lives in puddles. Dreams of ponds | any
+# fish perch: 1 | Lantern perch | 15-32 | Handy when the lamp goes out | any
+# fish mud: 1 | Whiskered mudling | 20-44 | Has opinions about worms | any
+# fish needle: 1 | Needlefin | 24-50 | The tailor's favourite | any
+# fish moon: 2 | Moonscale carp | 30-62 | Only bites when it is not looking | any
+# fish puff: 2 | Offended puffer | 10-24 | Whatever you said, it heard | any
+# fish cave: 2 | Blind caveling | 12-26 | Sees more than most | cavern station glowcap ruins
+# fish ice: 2 | Frostgill | 18-40 | Tastes of peppermint | village isles raven
+# fish ember: 3 | Ember eel | 60-120 | Do not put it in your pocket | cavern hold cogspire oasis
+# fish ghost: 3 | Pale lady | 40-80 | She was somebody once | raven ruins circle archive
+# fish cog: 3 | Clockwork trout | 28-52 | Runs eleven minutes late | cogspire station archive
+# fish star: 3 | Starback ray | 50-110 | A map of a sky nobody knows | any
+# fish king: 4 | King of the shallows | 90-140 | The crown is real. The kingdom is not | any
+# fish old: 4 | Old Whiskerby | 120-210 | Has been caught by everybody's grandfather | any
+# fish first: 5 | The First Fish | 200-300 | It remembers the water before there was land | any
+# fish boot: 0 | Left boot | 28-31 | Still warm | any
+# fish weed: 0 | Rather a lot of weed | 40-90 | Green | any
+# fish bottle: 2 | Message in a bottle | 24-26 | "Do not dig under the third stone." It does not say why | any
+# 1: #ff9a3c glow
+# 2: #ffe9a0 glow
+--- dace
+ ><>        ¦ bbw
+--- perch
+  _/\_      ¦  oyyo
+><_o_ _°>   ¦ ooyoooow
+--- mud
+ ,__  _     ¦ nnn  n
+>(___(o)<=  ¦ nnnnnwnmm
+--- needle
+>--==---->- ¦ sssswsssss
+--- moon
+   _.._     ¦   wwww
+>=(( ( o)   ¦ cccwcwcwc
+   `''`     ¦   wwww
+--- puff
+  .'""'.    ¦  ytyyty
+>( . , ò>   ¦ yytytywo
+  `.,,.'    ¦  ytyyty
+--- cave
+  __.       ¦  ppp
+>(_(_-)     ¦ pwpwpkp
+--- ice
+  _/|_      ¦  cwwc
+>=<_*_o>    ¦ cccwwwwc
+--- ember
+ _   _   _  ¦ 1   1   1
+/ \_/ \_/o> ¦ 111111111w1
+--- ghost
+  .-~~-._   ¦  wwwwwww
+~(  ( ( o)  ¦ cw  c c ww
+  `~-~-~'   ¦  ccccccc
+--- cog
+  _[]_      ¦  ynny
+>={*=*]o>   ¦ oosyoysyo
+--- star
+   .-^-.    ¦   ivivi
+--<* .* o>  ¦ iii2i2iww
+   `-v-'    ¦   ivivi
+--- king
+   WWW      ¦   222
+  /===\__   ¦  yyyyyyy
+>( ( ( o_>  ¦ oyoyoyowoo
+  \___/     ¦  yyyyy
+--- old
+   ___/\___    ¦   ezzeezzz
+>=(  ( (  o\=  ¦ zzz  e e  yzww
+   `--..--'    ¦   zzzeezzz
+     " "       ¦     w w
+--- first
+    __/\/\__      ¦     22vvvv22
+>>=(  * ( * o\    ¦ vvvv  2 v 2 wv
+>>=( * ( *  __>   ¦ vvvv 2 v 2  vvv
+    ``\/\/''      ¦     22vvvv22
+--- boot
+  __    ¦  mm
+ |  |_  ¦ m  mm
+ |____) ¦ mmmmmm
+--- weed
+ )()(   ¦ egge
+()())(  ¦ gegegg
+--- bottle
+  __      ¦  nn
+ / _\==]  ¦ ccwcccn
+ \___/    ¦ ccccc
+--- angler
+  __         ¦  nn
+ /__\        ¦ nnnn
+ (••)  __,   ¦ t  t  nnn
+ /|\\_/      ¦ eegtnn
+ _\\_        ¦ mmmm

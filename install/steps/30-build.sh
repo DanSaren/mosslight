@@ -13,6 +13,7 @@ build() {
 # what is used instead: the one built before, while it still runs, or else the stock one
 kept() { "$native/$1" --version > /dev/null 2>&1 && echo "The one you had keeps working." || echo "The stock one is used, $2."; }
 build scene "gcc" render make -B -C "$ROOT/render" || warn "The helpers did not build. Mosslight works without them, with a slower monitor. Log: $native/scene.log"
+build realm "gcc" terminal/realm make -B -C "$ROOT/terminal/realm" || warn "The spells of the terminal did not build. It works without them. Log: $native/realm.log"
 wlroots=$(pacman -Qq | grep '^wlroots')
 build labwc "labwc $wlroots" compositor "$ROOT/compositor/build.sh" || warn "Our own window manager did not build. $(kept labwc "without window effects") Log: $native/labwc.log"
 # so that windows stay smooth while programs are busy; a copy of the file does not keep this, so it is given every time

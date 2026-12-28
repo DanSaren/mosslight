@@ -1,0 +1,49 @@
+# 1: #4fe3b4 glow
+# 2: #f09a3e glow
+# 3: #ff6472 glow
+# inside: #050c10 #0f2a32
+# ambient: .55 .7 .72
+# far: #10262c #0b1c22
+# far-high: .45
+# ink: s
+# ground: =-_. .
+# soil: #4a7a80 #0a171b
+# air: spore
+--- landmark
+   _________________________________    ¦
+  /_/  STATION  BELOW  \___|•|___|•|\   ¦     z  1111111  11111  zzz1zzzz2zz
+  | .---. .---. .---. .---. |  ___  |   ¦    zzzzz zzzzz zzzzz zzzzz
+  | |•  | |  ~| |• @| | ~ | | /_ _\ |   ¦     1   z z  ez z1 gz z e z
+  | |___| |__(| |__)| |_)_| | | | | |   ¦      zzz   zze   zzgz  zgzz   z
+  |_________________________|_|_|_|_|   ¦                                 z
+  \__(o)=(o)_____________(o)=(o)____/   ¦     zz1zzz1z             z1zzz1z
+--- tank
+  .---.  ¦  zzzzz
+  |  •|  ¦  z  1z
+  | ~ |  ¦  z e z
+  |(  |  ¦  zg  z
+  |_)_|  ¦  zzgzz
+  /___\  ¦
+--- pipes
+ ==.   ¦
+   |__ ¦
+  _|==|¦   zz
+ (_)  |¦ 222
+--- vine
+ (  )  ¦ e  g
+  )(   ¦  ge
+ (  )  ¦ g  e
+  )(_, ¦  eggl
+--- console
+  ___   ¦
+ |•.•|  ¦  1z2
+ |___|  ¦
+ /===\  ¦
+--- hang cable
+  |   ¦ zzz
+  )   ¦ zzz
+ (o)  ¦ z1z
+--- hang cables
+ |  (  ¦ z  e
+ (  )  ¦ z  g
+  ) '  ¦  z l

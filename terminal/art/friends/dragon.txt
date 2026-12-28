@@ -1,0 +1,18 @@
+# 1: #ff9a3c glow
+# 2: #ffe07a glow
+# ink: r
+--- awake
+  ,/\_/\,       ¦  yyrrryy
+ <( o.o )>      ¦ or wrw ro
+ /|  v  |\      ¦ or  t  ro
+  `(_)(_)'~~>   ¦  rtttttt rro
+--- happy
+  ,/\_/\,  *    ¦  yyrrryy  1
+ <( ^o^ )>'*'   ¦ or w1w ro121
+ /|  v  |\ '    ¦ or  t  ro 1
+  `(_)(_)'~~>   ¦  rtttttt rro
+--- asleep
+         z      ¦         D
+  ,/\_/\,  z    ¦  yyrrryy  D
+ <( -.- )___    ¦ or wrw rooo
+  `(_)(_)___)~> ¦  rttttttrrrrro

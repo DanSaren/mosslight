@@ -38,6 +38,15 @@ ShellRoot {
         function world(id: string): void { Config.s.wallpaper = ""; Config.s.journey = false; Config.s.world = id }
         function quest(text: string): string { Journal.addQuest(text); return "Added to your quests." }
         function quests(): string { return Journal.d.quests.map(q => (q.done ? "[x] " : "[ ] ") + q.t).join("\n") || "No quests yet." }
+        // for the spells of the terminal; they answer with words for it to show
+        function questDone(n: int): string { var q = Journal.d.quests[n - 1]; if (!q) return ""; Journal.toggleQuest(n - 1); return (q.done ? "-" : "") + q.t }
+        function questDrop(n: int): string { var q = Journal.d.quests[n - 1]; if (!q) return ""; Journal.dropQuest(n - 1); return q.t }
+        function chest(): string { return JSON.stringify(Tales.chest()) }
+        function reward(xp: int, glints: int, why: string): void { Journal.reward(xp, glints, why) }
+        function delved(floor: int, won: int, xp: int, glints: int): void { Journal.delved(floor, won > 0, xp, glints) }
+        function caught(id: string, cm: int, rare: int): void { Journal.caught(id, cm, rare) }
+        function pet(): void { Journal.d.pets++; App.pip("pet") }
+        function notice(title: string, body: string): void { App.notify(title, body) }
         function play(): void { App.playPause() }
         function rank(): string { return "Level " + Journal.level + " " + Journal.rank }
         function get(key: string): string { return JSON.stringify(Config.s[key]) }

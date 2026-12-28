@@ -1,0 +1,46 @@
+# 1: #5fe8c8 glow
+# 2: #c08bff glow
+# 3: #7fb0ff glow
+# inside: #080a1c #14304a
+# ambient: .5 .6 .8
+# far: #16304c #0f2238
+# far-high: .5
+# ink: w
+# ground: .,o'` .
+# soil: #4f9a9a #0b1a26
+# air: spore
+--- landmark
+          _.-"""""-._                 ¦          22222222222
+       .-'  o   .  o `-.              ¦       222  w   w  w 222
+     .' .   _   O   .  o'.   .--.     ¦     22 w   w   w   w  22   1111
+    (__o__.___.____o___.__)_( o  )_   ¦    vv2w22v222w2222w222v11 w1 w11
+      `"-.\\|  |//.-"'  (___.____)    ¦      vvvvttt  tttvvvv  11111111
+          `\|  |/`          )  (      ¦          tttt tttt          t  t
+     ,--.   |  |   .-.      |  |      ¦     3333   t  t   222      t  t
+    (_.__)  | n|  (_._)     |  |      ¦    333333  t mt  22222     t  t
+      )(   _|__|_  )(      _|__|_     ¦      tt   ttttt   tt       tttttt
+--- cap
+  .-"-.  ¦  11111
+ (_o_._) ¦ 111w1w1
+   | |   ¦   t t
+   |_|   ¦   ttt
+--- caps
+    .-.    ¦    333
+ .-(_._)   ¦ 22333333
+(_o_))(    ¦ 22w22tt
+ )( _||    ¦ tt ttt
+--- small
+  .-.  ,  ¦  222  1
+ (_._)(_) ¦ 22222111
+  _|_ _|  ¦  ttt tt
+--- fern
+ ` \|/ ' ¦ c ccc c
+  -\|/-  ¦  bbbbb
+--- hang thread
+  |  ¦  b
+  :  ¦  b
+  o  ¦  3
+--- hang threads
+ |  |  ¦ b  b
+ :  o  ¦ b  1
+ o     ¦ 2

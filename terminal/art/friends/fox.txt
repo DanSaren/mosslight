@@ -1,0 +1,18 @@
+# ink: o
+# k: #c8483a
+# paint: '=o
+--- awake
+  /\_/\         ¦  mooom
+ ( o.o )___     ¦ o wkw oooo
+  > ^ <    `~.  ¦  w w w   oww
+  (_)-(_)___/   ¦  ooooooooow
+--- happy
+  /\_/\   _     ¦  mooom   w
+ ( ^w^ )__\`)   ¦ o wkw ooooww
+  >   <    /    ¦  w   w   o
+  (_)-(_)_/     ¦  ooooooooo
+--- asleep
+        z       ¦         D
+   /\_ z        ¦   omo D
+  ( -.-)~~~--.  ¦  o wkwoooooo
+ (_(_____`~~~') ¦ ooooooooowwwwo

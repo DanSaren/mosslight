@@ -1,0 +1,56 @@
+# 1: #ffb648 glow
+# 2: #ff7a3c glow
+# inside: #120c08 #3a2412
+# ambient: .66 .58 .5
+# far: #2c1c10 #20140c
+# far-high: .75
+# ink: o
+# paint: |=n _=n #=z
+# ground: =_-=  _.
+# soil: #b8823c #22150a
+# air: ember
+# air-day: dust
+--- landmark
+        _.-'''''''-._                  ¦        yyyyyyyyyyyyy
+      .'  .  XII  .  '.      _||_      ¦      yy  w  www  w  yy      zzzz
+     /  X    |      I  \   _/ __ \_    ¦     y  w    1      w  y   oooooooo
+    |        |          |={  /  \  }=  ¦    y        1          yzoo  oooo oz
+    | IX     o----  III |  ) \__/ (    ¦    y ww     1yyyy  www y  oo oooo o
+    |                   |={_      _}=  ¦    y                   yzooo      ooz
+     \  VI       .  V  /    \_||_/     ¦     y  ww       w  w  y    oooooo
+      '._  .  VI  . _.'   __ ||        ¦      yyy  w  ww  w yyy   zz zz
+     ____'-._____.-'_____/==\||__      ¦     nnnnyyyyyyyyynnnnnnnzzzznnn
+--- cog
+   _||_    ¦   oooo
+ _/ __ \_  ¦ oooooooo
+={ (__) }= ¦ oo zzzz oo
+ '-.__.-'  ¦ oooooooo
+   '||'    ¦   oooo
+--- boiler
+    ||   ¦    zz
+  .-||-. ¦  oozzoo
+ | (*) | ¦ o z1z o
+ |=====| ¦ onnnnno
+ |_|^|_| ¦ ooz2zoo
+--- pipes
+  ____   ¦  zzzz
+ /  __)  ¦ z  zzy
+ | (_,   ¦ z zzz
+ |___)=  ¦ zzzzzz
+--- gauge
+  .-.   ¦  yyy
+ ( / )  ¦ y r y
+  '-'   ¦  yyy
+   |    ¦   z
+--- lamp
+  .=.  ¦  zzz
+  )*(  ¦  y1y
+ _|_|_ ¦ zzzzz
+--- hang chain
+  8  ¦  z
+  8  ¦  z
+  J  ¦  z
+--- hang pendulum
+  |   ¦  y
+  |   ¦  y
+ (_)  ¦ yyy

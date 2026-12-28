@@ -1,0 +1,39 @@
+# 1: #ffd98a glow
+# far: #8a6a94 #6a5a84
+# far-high: .7
+# ink: l
+# ground: ,'.`v,"
+# soil: #9ac070 #2a2438
+# air: seed
+--- landmark
+       \ | /              \|/          ¦       w w w              www
+     `. \|/ .'          -- * --        ¦     ww wyw ww          ww y ww
+    --- (*) ---     __    /|\          ¦    www wyw www     rr    www
+     .' /|\ `.   __/  \__  |           ¦     ww www ww   rrrrrrrr  l
+       / | \    /________\ |           ¦       w w w    rrrrrrrrrr l
+         |      | o  _ o | |           ¦         l      t 1  m 1 t l
+        \|      |___|'|__|\|/          ¦        ll      ttttmymttt lll
+        _|/__,__/________\_|_          ¦        gllggggggttttttttggll
+--- clock
+ \|/  ¦ www
+--*-- ¦ wwyww
+ /|\  ¦ www
+  |   ¦  l
+ \|   ¦ ll
+  |/  ¦  ll
+--- clocks
+  .:.    ¦  www
+ (:*:)   ¦ wwyww
+  ':'\|/ ¦  wwwpvp
+   | /|\ ¦   l pvp
+   |/ |  ¦   ll l
+--- bee
+  _     ¦  w
+ ={:}'  ¦ yykyk
+--- fence
+ |--|--|-- ¦ nmmnmmnmm
+ |--|--|-- ¦ nmmnmmnmm
+--- snail
+    .-.  @  ¦    ttt  n
+   ( @ )/'  ¦   t n tnn
+ ~-'---'    ¦ nnnnnnn

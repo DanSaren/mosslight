@@ -1,0 +1,13 @@
+# ink: e
+# paint: •=l
+--- portrait
+        .--.      )   ¦         gggg      n
+      .'    `.   | \  ¦       gg    gg   w n
+     /  .--.  \  |  ) ¦      g  eeee  g  w  n
+    (  / •• \  ) |  | ¦     g  e ll e  g w  n
+     \ \ -- / /  |  | ¦      g e tt e g  w  n
+    _/\ `--' /\__|__) ¦     gg e tttt e ggttt
+   /   `.__.'   \|  | ¦    g   eeeeee   gw  n
+  /  /| \  / |\  |  ) ¦   g  gn g  g ng  w  n
+ (__/ |__\/__| \_| /  ¦  gggg nnnyynnn ggw n
+     |___||___|  )'   ¦      gggggggggg  nn

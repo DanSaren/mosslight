@@ -1,0 +1,56 @@
+# 1: #ffcf6a glow
+# ink: g
+# paint: |=n /=n \=n _=n o=1 @=l *=1 T=n
+# far: #2c5240 #1d3a30
+# far-high: .6
+# ground: .,'"`,;'
+# soil: #5f9a4e #14241a
+# air: leaf
+# air-night: fly
+--- landmark
+          .-~~~~-.
+     .-~~(  .  ~  )~~-.       ¦
+   .(  ~   ) .-~.(   .  ).    ¦
+  ( .  .~-(   ~   )-~. ~  )   ¦
+   `-.(  \ `-. .-' /  ).-'    ¦      n        n
+      `~--\  \|/  /--~'       ¦          n   n
+       |   \  |  /    |       ¦       n   n nnn  n
+      [o]   | . |    [o]      ¦      m1m            m1m
+            | n |             ¦            n m n
+           /|_|_|\            ¦           nnnnnnn
+--- cottage
+     ~  .                     ¦     zz z
+      _||______               ¦      ssmmmmmm
+    /`/\`  ` ` \              ¦    rrrrrrrrrr
+   /_/__\_______\             ¦   rrrrrrrrrrr
+    |[]| .-. [] |             ¦    t11t nnn 11 t
+    |__|_|'|____|             ¦    tttttntnttttt
+--- fir
+    ^    ¦    e
+   /_\   ¦   eee
+  /_,_\  ¦  eeeee
+ /_'__\  ¦ eeeeeee
+   |||   ¦   mmm
+--- firs
+   ^        ¦   e
+  /,\   ^   ¦  eee   e
+ /__`\ /'\  ¦ eeeee eee
+/_'___/,__\ ¦ eeeeeeeeee
+  ||   ||   ¦  mm   mm
+--- caps
+ .-.     ¦ rrr
+(o_o) ,. ¦ rwrwr rr
+ )_(  )( ¦ twt  tt
+--- fern
+\|/ , ¦ lgl g
+ \|/  ¦  gge
+--- lamppost
+ ,=.  ¦ mmm
+ [o]  ¦ m1m
+  |   ¦  m
+  |   ¦  m
+ _|_  ¦ mmm
+--- hang vine
+ {  ¦ e
+ }  ¦ g
+ '  ¦ l

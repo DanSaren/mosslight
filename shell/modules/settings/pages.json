@@ -974,13 +974,14 @@
   },
   "Terminal": {
    "icon": "tablet",
-   "hint": "Colours, cursor, prompt",
+   "hint": "Colours, prompt, and the spells it knows",
    "view": "Terminal",
    "keys": [
     "termBg",
-    "termFg"
+    "termFg",
+    "termFace"
    ],
-   "words": "console shell command",
+   "words": "console shell command ascii prompt greeting spell",
    "rows": [
     {
      "k": "termBgMode",
@@ -1056,13 +1057,62 @@
     {
      "k": "termGreeting",
      "b": 1,
-     "t": "Greet me with a view of the world"
+     "t": "Greet me",
+     "h": "When a terminal opens",
+     "g": "Welcome"
+    },
+    {
+     "k": "termWelcome",
+     "c": [
+      [
+       "scene",
+       "Drawn in letters"
+      ],
+      [
+       "picture",
+       "A painting"
+      ],
+      [
+       "hero",
+       "My character"
+      ],
+      [
+       "companion",
+       "My companion"
+      ],
+      [
+       "mix",
+       "A surprise"
+      ]
+     ],
+     "t": "With",
+     "if": "termGreeting",
+     "words": "ascii art banner picture"
     },
     {
      "k": "termPrompt",
      "b": 1,
      "t": "Mosslight prompt",
-     "h": "Folder, git branch, and how long slow commands took"
+     "h": "Folder, git branch, and how long slow commands took",
+     "g": "On the road"
+    },
+    {
+     "k": "termTales",
+     "b": 1,
+     "t": "Discoveries",
+     "h": "New folders are places on your map, and a little experience"
+    },
+    {
+     "k": "termCall",
+     "b": 1,
+     "t": "Call me when a long command is done",
+     "h": "Only when you are looking at something else"
+    },
+    {
+     "k": "termMotion",
+     "b": 1,
+     "t": "Things move",
+     "h": "The greeting, chests, casting bars. A key always skips it"
     }
    ]
   },

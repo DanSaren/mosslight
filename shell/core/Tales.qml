@@ -35,6 +35,14 @@ Singleton {
         Journal.d.tales = [tale].concat(Journal.d.tales).slice(0, 30); Journal.d.trip = ({}); Journal.d.trips++; Journal.earn(n); Journal.gain(Math.round(p.minutes / 6)); App.blip("glint"); App.pip("back"); return tale
     }
 
+    // ---- a chest a day, opened in the terminal
+    function chest() {
+        if (Journal.d.chest === today) return { open: false }
+        Journal.d.chest = today; count("chests"); var n = 1 + Math.floor(Math.random() * 3) + (Math.random() < .1 ? 4 : 0), found = null, r = Math.random()
+        if (r < .5) { var want = r < .02 ? 3 : r < .09 ? 2 : r < .24 ? 1 : 0, l = trinkets.filter(t => t.rare === want), fresh = l.filter(t => !Journal.d.trinkets[t.id]); found = pick(fresh.length && Math.random() < .75 ? fresh : l); var o = Object.assign({}, Journal.d.trinkets); o[found.id] = (o[found.id] || 0) + 1; Journal.d.trinkets = o }
+        Journal.earn(n); App.blip("glint"); return { open: true, glints: n, name: found ? found.name : "", about: found ? found.about : "", rare: found ? found.rare : 0 }
+    }
+
     // ---- the garden: grows with what gets done, and a little when it is watered
     readonly property var garden: Object.assign({ kind: 0, grow: 8, wet: "", blooms: 0 }, Journal.d.garden)
     readonly property var plant: plants[garden.kind % plants.length]
