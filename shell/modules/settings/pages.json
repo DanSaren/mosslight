@@ -339,7 +339,7 @@
    ]
   },
   "Desktop": {
-   "icon": "grid",
+   "icon": "desktop",
    "hint": "Icons and your hero",
    "keys": [
     "desktopLayout",
@@ -379,7 +379,7 @@
    ]
   },
   "Taskbar": {
-   "icon": "hammer",
+   "icon": "taskbar",
    "hint": "The bar with your windows",
    "view": "Taskbar",
    "keys": [
@@ -908,7 +908,7 @@
    "rows": []
   },
   "Performance": {
-   "icon": "fireball",
+   "icon": "gauge",
    "hint": "How hard the computer works",
    "words": "fps speed slow battery cpu",
    "rows": [
@@ -1076,7 +1076,7 @@
    "rows": []
   },
   "Default programs": {
-   "icon": "key",
+   "icon": "app",
    "hint": "What opens what",
    "view": "Defaults",
    "words": "browser open with mime",

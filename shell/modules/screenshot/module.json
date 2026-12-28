@@ -1,7 +1,7 @@
 {
   "kind": "app",
   "name": "Screenshot",
-  "icon": "eye",
+  "icon": "camera",
   "hint": "Drag to capture an area",
   "order": 8,
   "main": "",

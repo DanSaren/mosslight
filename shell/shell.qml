@@ -33,6 +33,7 @@ ShellRoot {
         function settings(page: string): void { App.settings(page) }
         function files(path: string): void { App.openFiles(path) }
         function edit(path: string): void { App.openText(path) }
+        function properties(what: string): void { App.properties(what) }
         function style(id: string): void { Config.s.style = id }
         function world(id: string): void { Config.s.wallpaper = ""; Config.s.journey = false; Config.s.world = id }
         function quest(text: string): string { Journal.addQuest(text); return "Added to your quests." }

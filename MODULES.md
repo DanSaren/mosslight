@@ -56,7 +56,8 @@ the taskbar icon) `shortcut` (`"W-g"`: W Super, C Ctrl, A Alt, S Shift) and **`s
 and has a row in Settings (`settingsPage` puts it on an existing page).
 A row with `"g": "Name"` starts a group of that name. For something people choose from a list that may grow, use
 `Gallery` (search, filters, only draws what is in sight) and `Hero` (what is chosen now) as in
-`shell/modules/settings/views/World.qml`; `Head`, `Heading`, `Plate`, `Choice` and `Hint` make a window look like the others.
+`shell/modules/settings/views/World.qml`; `App.properties(what)`, `App.reveal(path)` and `App.aboutMenu(id)` give a menu the usual
+last entries; `Head`, `Heading`, `Plate`, `Choice` and `Hint` make a window look like the others.
 
 
 ### What you can use

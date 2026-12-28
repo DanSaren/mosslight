@@ -2,6 +2,16 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.3.0
+**Properties**, for every program, file and folder: right-click it, or press Alt+Enter.
+- Programs: version, where it came from, size, when it was installed, whether it is running and how much memory it takes, what it starts, which files it opens, what it needs.
+- Files and folders: size and size on disk, what is inside, dates, what opens it, who may read or change it (your own can be switched there), and a checksum for downloads.
+- Every line can be copied.
+
+**Fuller menus.** Programs have *Open file location*, *Copy as path* and *Uninstall...* (which shows what goes, and asks first), on the desktop, in the start menu and on the taskbar. Shortcuts to programs on the desktop are treated as programs. *Copy as path* is there for files too.
+
+**Signs that say what they mean.** Thirteen new icons: *Remove from the desktop* no longer shows a map, pinning shows a pin, *Rename* a name tag, *Save* a disk, and the pages Taskbar, Desktop and Performance got pictures of their own.
+
 ## 1.2.0
 **Window buttons.** Firefox, VS Code and other programs that draw their own title bar show minimise and maximise again, not only the cross. They also follow the light or dark of your style (Settings > Windows, if you would rather not). Restart a program to see it.
 

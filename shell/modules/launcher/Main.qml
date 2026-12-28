@@ -12,7 +12,7 @@ FocusScope {
     property string tab: "fav"
     onQChanged: { sel = 0; if (q.length > 2 && Config.s.menuFiles) look.restart(); else found = [] }
     onTabChanged: sel = 0
-    readonly property var tabs: [["fav", "Favourites", "heart", null], ["all", "Everything", "app", null], ["tool", "Tools", "hammer", /Utility|TextEditor|Accessories/], ["net", "Internet", "net", /Network|Email|WebBrowser/], ["play", "Games", "sword", /Game/], ["art", "Media", "note", /Audio|Video|Graphics/], ["work", "Office", "book", /Office|Education|Science/], ["dev", "Making", "runes", /Development/], ["sys", "System", "gear", /System|Settings/]]
+    readonly property var tabs: [["fav", "Favourites", "heart", null], ["all", "Everything", "app", null], ["tool", "Tools", "hammer", /Utility|TextEditor|Accessories/], ["net", "Internet", "net", /Network|Email|WebBrowser/], ["play", "Games", "sword", /Game/], ["art", "Media", "note", /Audio|Video|Graphics/], ["work", "Office", "book", /Office|Education|Science/], ["dev", "Making", "code", /Development/], ["sys", "System", "gear", /System|Settings/]]
     readonly property var own: Registry.modules.filter(m => (m.kind === "app" || m.kind === "overlay") && !m.hidden).map(m => Object.assign(App.program(m.id), { group: m.group || "tool" }))
     readonly property var apps: DesktopEntries.applications.values.filter(e => !e.noDisplay && !/quickshell|^(org\.codeberg\.dnkl\.)?foot|Xwayland/i.test(e.id)).map(e => ({ id: "app:" + e.id, name: e.name, hint: e.comment || e.genericName, img: e.icon, entry: e, words: (e.keywords || []).join(" "), cats: (e.categories || []).join(" ") }))
     readonly property var all: own.concat(apps).sort((a, b) => a.name.localeCompare(b.name))

@@ -27,7 +27,7 @@ FloatingWindow {
 
     Item { anchors { fill: parent; margins: 26 }
         Head { width: parent.width; icon: "book"; title: "Chronicle"; hint: w.busy ? "Reading..." : !w.count("error") && !w.count("warning") ? "All is well since you started the computer" : "Since you started the computer: " + w.count("error") + (w.count("error") === 1 ? " error, " : " errors, ") + w.count("warning") + (w.count("warning") === 1 ? " warning" : " warnings")
-            Btn { icon: "undo"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
+            Btn { icon: "refresh"; text: "Read again"; onClicked: { w.busy = true; read.running = true } } Btn { icon: "scroll"; text: copied.running ? "Copied" : "Copy all shown"; tip: "To send to someone who can help"; onClicked: w.report() } Btn { icon: "folder"; tip: "The log files"; onClicked: App.openFiles(App.home + "/.local/state/mosslight") } }
         Flow { id: bar; y: 82; width: parent.width; spacing: 6
             Field { id: find; width: 230; height: 36; icon: "lens"; hint: "Search the chronicle"; focus: true }
             Choice { value: w.level; options: [["problems", "Problems"], ["errors", "Errors only"], ["all", "Everything"]]; onChosen: v => w.level = v }

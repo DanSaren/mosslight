@@ -35,7 +35,7 @@ Item {
     function away() { Config.s.widgets = Config.s.widgets.filter(x => x !== inst) }
     function menu(x, y) { App.menu(x, y, [mod.multi ? { t: "Another one like this", icon: "plus", f: () => more() } : null, { t: "Size", icon: "winfull", row: (free ? [["S", .75], ["M", 1], ["L", 1.4]] : [["S", .75], ["M", 1], ["L", 1.35], ["XL", 1.75]]).map(q => ({ t: q[0], f: () => { if (free) { fw = Math.max(least[0], mod.size[0] * q[1]); fh = Math.max(least[1], mod.size[1] * q[1]) } else zoom = q[1]; remember() } })) },
         { t: "Put back where it was", icon: "undo", off: !w.saved && w.kept === undefined, f: () => { var p = Config.copy(Config.s.widgetPlaces), s = Config.copy(Config.s.widgetSizes); delete p[inst]; delete s[inst]; Config.s.widgetSizes = s; Config.s.widgetPlaces = p; fresh() } },
-        { t: ld.item && ld.item.gone ? "Remove" : "Hide this widget", icon: ld.item && ld.item.gone ? "trash" : "moon", danger: !!(ld.item && ld.item.gone), f: () => { if (ld.item && ld.item.gone) ld.item.gone(); else away() } }, App.line, { t: "All widgets", icon: "puzzle", f: () => App.settings("Widgets") }]) }
+        { t: ld.item && ld.item.gone ? "Remove" : "Hide this widget", icon: ld.item && ld.item.gone ? "trash" : "hide", danger: !!(ld.item && ld.item.gone), f: () => { if (ld.item && ld.item.gone) ld.item.gone(); else away() } }, App.line, { t: "All widgets", icon: "puzzle", f: () => App.settings("Widgets") }]) }
 
     z: desk.topWidget === inst ? 2 : 1
     HoverHandler { id: over }

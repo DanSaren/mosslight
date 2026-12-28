@@ -1,18 +1,23 @@
 # Mosslight
 A storybook RPG desktop for Arch Linux, with a login screen to match.
 
-![The Frostglass citadel style in Ravenmoor](docs/frost.jpg)
+![The start menu, in the Frostglass citadel style and the world of Ravenmoor](docs/frost.jpg)
 
 | | |
 |---|---|
-| ![Ember throne, Ironmarch Hold](docs/ember.jpg) | ![Arcane sanctum, the Stone Circle](docs/arcane.jpg) |
-| ![Old realms, Frosthollow](docs/realms.jpg) | ![The login screen](docs/login.jpg) |
+| ![Sending a companion on an expedition: Ember throne, Ironmarch Hold](docs/ember.jpg) | ![Choosing a school of magic: Arcane sanctum, the Stone Circle](docs/arcane.jpg) |
+| *Expeditions, in Ember throne* | *Schools of magic, in Arcane sanctum* |
+| ![The Sanctum, with quick switches and messages: Old realms, Frosthollow](docs/realms.jpg) | ![The login screen](docs/login.jpg) |
+| *The Sanctum, in Old realms* | *The login screen* |
 
-**Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen worlds.** **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. **Super+/** shows every shortcut.
+**Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen worlds.** **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. Right-click any program or file for its **properties**, its place on the disk and its path. **Super+/** shows every shortcut.
 
 | | |
 |---|---|
-| ![The style workshop](docs/workshop.jpg) | ![Widgets in Glowcap Hollow](docs/widgets.jpg) |
+| ![Every world in a gallery that can be searched and filtered: Sunken court, Skyreach Isles](docs/worlds.jpg) | ![The properties of a program, and its menu: Verdant court, Gullwick Harbour](docs/properties.jpg) |
+| *The gallery of worlds, in Sunken court* | *Menus and Properties, in Verdant court* |
+| ![Designing a style with sliders](docs/workshop.jpg) | ![Widgets and companions in Glowcap Hollow](docs/widgets.jpg) |
+| *The style workshop, halfway through a new style* | *Widgets and companions in Glowcap Hollow* |
 
 ## Install
 On Arch Linux, as an ordinary user that may use `sudo`:
@@ -28,7 +33,7 @@ Rather look first? This does the same:
 
 **On a brand-new Arch:** in `archinstall`, choose the *Minimal* profile, add a user with sudo, and choose *NetworkManager* for the network. Restart, log in as that user, and run the line above. Nothing else has to be prepared.
 
-Applications such as a web browser are not included; install the ones you like with `pacman`, and they appear in the start menu.
+Applications such as a web browser are not included; install the ones you like with `pacman`, and they appear in the start menu. *Uninstall* in their menu removes them again.
 
 `install.sh --help` shows the options: `--yes` asks nothing, `--no-login` keeps your login screen, and a step's name runs only that step.
 
@@ -50,7 +55,7 @@ The login screen you had before comes back. Settings stay unless you add `--sett
 **To add a style, world, feature, icon or effect, read [MODULES.md](MODULES.md).** Everything is a folder that is found by itself. Your own things go in `~/.config/mosslight`; what everybody should have goes in this repository.
 
 ## Where things are
-- `bin/mosslight` starts the desktop; `install.sh` runs the steps in `install/steps`; the packages they need are listed in `install/packages`.
+- `bin/mosslight` starts the desktop, and the other programs in `bin/` are its helpers (`mosslight-props` finds what Properties shows, `mosslight-fs` works on files); `install.sh` runs the steps in `install/steps`; the packages they need are listed in `install/packages`.
 - `shell/` is the interface (Quickshell/QML): `core/` shared state, `kit/` building blocks, `scene/` the background, `desktop/` icons and widgets, `panel/` the taskbar, `overlay/` menu hosts, `modules/` every feature, `styles/`, `worlds/`, `companions/`, `icons/`.
 - `compositor/` is our labwc: the stock one plus `anim.c` (animation engine), `anim-effects.c`, `anim-spells.c` and `anim-schools.c` (the looks), `ctl.c` (window commands and thumbnails). `build.sh` fetches the matching labwc source and builds `native/labwc`. **The stock labwc is used automatically if ours cannot run**; `MOSSLIGHT_STOCK=1` forces that.
 - `login/` is the login screen: greetd starts `login/start`, which shows `shell/greeter.qml` as the user "greeter" from a copy in `/usr/local/share/mosslight`. `login/install.sh` installs or updates that copy, `login/remove.sh` brings the text login back. `bin/mosslight-look` carries your style, world and level over to it. If it cannot start, a text login appears instead.
@@ -74,7 +79,7 @@ After a labwc or wlroots update, run `mosslight-update` to get the window effect
 - `tests/check.sh` checks scripts, data files and package names in a few seconds. `tests/smoke.sh` starts the desktop (or, with `login`, the login screen) without a monitor and photographs it. GitHub runs both after a complete installation on a fresh Arch, on every change and every Monday.
 - A new package goes in a list in `install/packages`; a new step of the installation is a file in `install/steps`. Nothing else has to know.
 - After changing `shell/`, `login/install.sh` brings the login screen's copy up to date.
-- **To publish a version**, write what is new in [CHANGELOG.md](CHANGELOG.md) under `## 1.1.0`, commit, and run `tools/release.sh 1.1.0`.
+- **To publish a version**, write what is new in [CHANGELOG.md](CHANGELOG.md) under a heading with its number, such as `## 2.0.0`, commit, and run `tools/release.sh 2.0.0`.
 - `make-sprites.py`, `make-ambience.py`, `make-assets.py` and `render/all.sh` draw the artwork and make the sounds again; the results are in the repository, so this is only needed after changing them.
 
 ## License

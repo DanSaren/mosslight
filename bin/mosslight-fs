@@ -54,19 +54,6 @@ def restore(srcs):
         p = urllib.parse.unquote(p); os.makedirs(os.path.dirname(p), exist_ok=True)
         shutil.move(s, free(p)); os.unlink(info)
 
-def info(p):
-    s = os.lstat(p); d = stat.S_ISDIR(s.st_mode); size, n, end = s.st_size, -1, time.monotonic() + 2
-    if d:
-        size = n = 0
-        for r, ds, fs in os.walk(p):
-            n += len(ds) + len(fs)
-            for f in fs:
-                try: size += os.lstat(os.path.join(r, f)).st_size
-                except OSError: pass
-            if time.monotonic() > end: break
-    try: o = pwd.getpwuid(s.st_uid).pw_name
-    except KeyError: o = str(s.st_uid)
-    return {'name': os.path.basename(p) or p, 'kind': 'Link to ' + os.readlink(p) if stat.S_ISLNK(s.st_mode) else 'Folder' if d else (os.path.splitext(p)[1][1:].upper() or 'Plain') + ' file', 'size': size, 'items': n, 'changed': time.strftime('%d %b %Y %H:%M', time.localtime(s.st_mtime)), 'owner': o, 'mode': stat.filemode(s.st_mode)}
 def pack(dst, srcs):
     t = free(os.path.join(dst, (os.path.basename(srcs[0].rstrip('/')) if len(srcs) == 1 else 'archive') + '.tar.gz'))
     with tarfile.open(t + '.part', 'w:gz', compresslevel=6) as z:
@@ -121,7 +108,6 @@ try:
     elif op == 'undo': undo()
     elif op == 'pack': pack(a[0], a[1:])
     elif op == 'unpack': unpack(a[0], a[1])
-    elif op == 'info': print(json.dumps({'ok': True, 'info': info(a[0])})); sys.exit()
     elif op == 'draft':
         d = os.path.dirname(UNDO) + '/drafts'; os.makedirs(d, exist_ok=True); q = free(os.path.join(d, name_ok(a[0])))
         with open(q, 'w') as f: f.write(a[1])

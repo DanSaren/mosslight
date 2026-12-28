@@ -1,0 +1,172 @@
+#!/usr/bin/python3 -I
+"""What there is to know about a program, a file or a folder, for the Properties window and the menus.
+    show WHAT        everything, as JSON          path WHAT    only where it is
+    sum FILE         its SHA-256                  chmod FILE MODE
+    uninstall WHAT   asks, then removes the program with pacman (run it in a terminal)
+WHAT is a path, "app:ID" for an installed program, or the id of one of Mosslight's own."""
+import configparser, glob, grp, json, mimetypes, os, pwd, re, shlex, shutil, stat, subprocess, sys, time
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); HOME = os.path.expanduser('~')
+def run(*a, t=6):
+    try: return subprocess.run(a, capture_output=True, text=True, timeout=t, env={**os.environ, 'LC_ALL': 'C'}).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired): return ''
+def size(b, exact=True):
+    n, u = float(b), 0
+    while n >= 1024 and u < 4: n /= 1024; u += 1
+    s = f'{n:.{1 if u else 0}f} {("bytes", "KB", "MB", "GB", "TB")[u]}'; return f'{s} ({b:,} bytes)' if exact and u else s
+def when(t): return time.strftime('%A %-d %B %Y, %H:%M', time.localtime(t)) if t else ''
+def day(t):   # as pacman writes it
+    try: return when(time.mktime(time.strptime(re.sub(r'\s+', ' ', t), '%a %b %d %H:%M:%S %Y')))
+    except (ValueError, TypeError): return t or ''
+def short(p): return '~' + p[len(HOME):] if p == HOME or p.startswith(HOME + '/') else p
+def rows(*r): return [{'k': k, 'v': str(v)} for k, v in r if v not in (None, '', [])]
+
+# ---- installed programs
+def data_dirs():
+    return [os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share'] + (os.environ.get('XDG_DATA_DIRS') or '/usr/local/share:/usr/share').split(':')
+def desktop_file(i):
+    for d in data_dirs():
+        base = d + '/applications/'; p = base + i + '.desktop'
+        if os.path.isfile(p): return p
+        for q in glob.glob(glob.escape(base) + '**/*.desktop', recursive=True):
+            if q[len(base):-8].replace('/', '-') == i: return q
+def read(p):
+    c = configparser.RawConfigParser(strict=False, interpolation=None, delimiters=('=',), comment_prefixes=('#',)); c.optionxform = str
+    try: c.read(p, encoding='utf-8')
+    except (configparser.Error, UnicodeDecodeError): pass
+    return c
+def program(line):
+    """the file that a line such as "env A=1 /usr/bin/vlc %U" starts"""
+    try: w = shlex.split(line)
+    except ValueError: w = line.split()
+    while w and (os.path.basename(w[0]) == 'env' or re.match(r'\w+=', w[0])): w.pop(0)
+    return (shutil.which(w[0]) or '') if w else ''
+def package(*files):
+    for f in files:
+        n = run('pacman', '-Qqo', '--', f) if f else ''
+        if n: return n.split('\n')[0]
+    return ''
+def about_package(n):
+    d, last = {}, ''
+    for l in run('pacman', '-Qi', '--', n).split('\n'):
+        m = re.match(r'(\S[^:]*?)\s+: (.*)', l)
+        if m: last = m[1]; d[last] = m[2]
+        elif last and l.strip(): d[last] += '  ' + l.strip()
+    return {k: v for k, v in d.items() if v != 'None'}
+def running(exe, files):
+    n = mem = 0; real = os.path.realpath(exe) if exe else ''
+    for p in glob.glob('/proc/[0-9]*'):
+        try:
+            x = os.readlink(p + '/exe'); a = open(p + '/cmdline').read().split('\0')
+            if not (x == real or x in files or exe in a[:2]): continue
+            n += 1; mem += int(re.search(r'^Pss:\s+(\d+)', open(p + '/smaps_rollup').read(), re.M)[1]) * 1024
+        except (OSError, TypeError, UnicodeDecodeError): pass
+    return f'{n} process{"" if n == 1 else "es"}, {size(mem, False)} of memory' if n else 'No'
+def kinds(types):
+    names = [mimetypes.guess_extension(t) for t in types if '/' in t and not t.startswith('x-scheme')]; names = sorted({x[1:].upper() for x in names if x})
+    links = sorted(t.split('/')[1] for t in types if t.startswith('x-scheme-handler/'))
+    more = f' and {len(names) - 24} more' if len(names) > 24 else ''
+    return ', '.join(names[:24]) + more, ', '.join(links)
+def app(i):
+    f = desktop_file(i)
+    if not f: raise ValueError('That program is no longer installed')
+    c = read(f); s = 'Desktop Entry'; g = lambda k: c.get(s, k, fallback=''); exe = program(g('TryExec')) or program(g('Exec')); target = os.path.realpath(exe) if exe else ''
+    pk = package(f, exe); q = about_package(pk) if pk else {}; files = set(run('pacman', '-Qlq', '--', pk).split('\n')) if pk else set()
+    foreign = pk and run('pacman', '-Qqm', '--', pk) == pk; opens, links = kinds(g('MimeType').split(';')); st = os.stat(f)
+    acts = [c.get('Desktop Action ' + a, 'Name', fallback=a) for a in g('Actions').split(';') if a]
+    where = f'Package "{pk}", ' + ('built on this computer or from the AUR' if foreign else 'from the Arch Linux repositories') if pk else 'Not from a package'
+    return {'name': g('Name') or i, 'kind': g('GenericName') or 'Application', 'img': g('Icon'), 'icon': 'app', 'path': exe or f, 'removable': bool(pk), 'tabs': [
+        {'name': 'General', 'groups': [
+            {'rows': rows(('Type', 'Application'), ('About', g('Comment') or q.get('Description')), ('Version', q.get('Version')), ('Came from', where), ('Web page', q.get('URL')))},
+            {'rows': rows(('Program', exe), ('Really', target if target != exe else ''), ('Shortcut', f), ('Size', re.sub(r'([KMG])iB', r'\1B', q.get('Installed Size', '')) or (size(os.path.getsize(target)) if target else '')))},
+            {'rows': rows(('Installed', day(q.get('Install Date')) or when(st.st_mtime)), ('Running now', running(exe, files)))}]},
+        {'name': 'Shortcut', 'groups': [
+            {'rows': rows(('Target', g('Exec')), ('Start in', g('Path') or 'Your home folder'), ('Opens', 'In a terminal' if g('Terminal').lower() == 'true' else 'In a window of its own'), ('Icon', g('Icon')))},
+            {'rows': rows(('Menu entries', ', '.join(acts)), ('Opens files', opens), ('Opens links', links))}]},
+        {'name': 'Details', 'groups': [
+            {'rows': rows(('Package', pk), ('Description', q.get('Description')), ('Architecture', q.get('Architecture')), ('Licence', q.get('Licenses')), ('Built', day(q.get('Build Date'))), ('Packager', q.get('Packager')), ('Why it is here', {'Explicitly installed': 'Somebody installed it by name', 'Installed as a dependency for another package': 'Another package needs it'}.get(q.get('Install Reason'), q.get('Install Reason'))))},
+            {'rows': rows(('Needs', re.sub(r'\s+', ', ', q.get('Depends On', ''))), ('Needed by', re.sub(r'\s+', ', ', q.get('Required By', ''))))},
+            {'rows': rows(('Categories', g('Categories').strip(';').replace(';', ', ')), ('Keywords', g('Keywords').strip(';').replace(';', ', ')), ('Window name', g('StartupWMClass')), ('Shortcut changed', when(st.st_mtime)))}]}]}
+
+# ---- Mosslight's own
+def module(i):
+    d = json.load(open(HOME + '/.cache/mosslight/index.json')); m = next((m for m in d['modules'] if m['id'] == i), None)
+    if not m: raise ValueError('There is no "' + i + '"')
+    n = b = 0; last = 0
+    for r, _, fs in os.walk(m['dir']):
+        for f in fs: s = os.stat(os.path.join(r, f)); n += 1; b += s.st_size; last = max(last, s.st_mtime)
+    try: v = open(ROOT + '/VERSION').read().strip()
+    except OSError: v = ''
+    return {'name': m['name'], 'kind': 'Your own module' if m.get('mine') else 'Part of Mosslight', 'icon': m.get('icon') or 'app', 'path': m['dir'], 'tabs': [{'name': 'General', 'groups': [
+        {'rows': rows(('Type', {'app': 'Program', 'overlay': 'Overlay'}.get(m['kind'], m['kind'])), ('About', m.get('hint')), ('Version', '' if m.get('mine') else 'Mosslight ' + v), ('Id', i))},
+        {'rows': rows(('Folder', m['dir']), ('Size', f'{size(b)}, {n} file{"" if n == 1 else "s"}'), ('Changed', when(last)), ('Starts', ' '.join(m['run']) if m.get('run') else ''))}]}]}
+
+# ---- files and folders
+def handler(mime):
+    i = run('xdg-mime', 'query', 'default', mime); f = desktop_file(i[:-8]) if i.endswith('.desktop') else None
+    return read(f).get('Desktop Entry', 'Name', fallback='') if f else ''
+def born(p):
+    b = run('stat', '-c', '%W', '--', p); return int(b) if b.isdigit() else 0
+def item(p):
+    p = os.path.abspath(p); s = os.lstat(p); link = stat.S_ISLNK(s.st_mode); d = stat.S_ISDIR(s.st_mode); nf = nd = 0; b, disk, whole = s.st_size, s.st_blocks * 512, True
+    if d:
+        b = disk = 0; end = time.monotonic() + 3
+        for r, ds, fs in os.walk(p):
+            nd += len(ds); nf += len(fs)
+            for f in fs:
+                try: q = os.lstat(os.path.join(r, f)); b += q.st_size; disk += q.st_blocks * 512
+                except OSError: pass
+            if time.monotonic() > end: whole = False; break
+    mime = run('file', '-b', '--mime-type', '--', p); what = run('file', '-b', '--', p)
+    ext = os.path.splitext(p)[1][1:].upper(); kind = 'Folder' if d else 'Link' if link else f'{ext} file' if ext else 'File'
+    more = '' if whole else 'At least '
+    def who(f, n):
+        try: return f(n)[0]
+        except KeyError: return str(n)
+    name = os.path.basename(p) or p
+    out = {'name': name, 'kind': kind, 'path': p, 'dir': d, 'mode': stat.S_IMODE(s.st_mode), 'mine': s.st_uid == os.getuid() and not link, 'picture': not d and mime.startswith('image/') and s.st_size < 3e7, 'summable': stat.S_ISREG(s.st_mode), 'tabs': [
+        {'name': 'General', 'groups': [
+            {'rows': rows(('Type', kind if d or link else f'{kind} ({mime})'), ('Points to', os.readlink(p) if link else ''), ('Opens with', '' if d or link else handler(mime) or 'Nothing chosen yet'))},
+            {'rows': rows(('Location', os.path.dirname(p)), ('Size', more + size(b)), ('Size on disk', more + size(disk)), ('Contains', f'{more}{nf:,} file{"" if nf == 1 else "s"}, {nd:,} folder{"" if nd == 1 else "s"}' if d else ''))},
+            {'rows': rows(('Created', when(born(p))), ('Changed', when(s.st_mtime)), ('Opened', when(s.st_atime)))}]},
+        {'name': 'Access', 'groups': [{'rows': rows(('Owner', who(pwd.getpwuid, s.st_uid)), ('Group', who(grp.getgrgid, s.st_gid)), ('As text', f'{stat.filemode(s.st_mode)}  ({stat.S_IMODE(s.st_mode):o})'))}]},
+        {'name': 'Details', 'groups': [{'rows': rows(('Contents', what), ('MIME type', mime), ('Hidden', 'Yes, the name starts with a dot' if name.startswith('.') else 'No'), ('Hard links', '' if d else s.st_nlink), ('Drive', run('findmnt', '-no', 'SOURCE,FSTYPE', '-T', p)), ('Package', package(p) if not p.startswith(HOME) else ''))}]}]}
+    if d: out['icon'] = 'folder'
+    return out
+
+def show(w): return item(w) if w.startswith('/') else app(w[4:]) if w.startswith('app:') else module(w)
+def where(w):
+    if w.startswith('/'): return w
+    if w.startswith('app:'):
+        f = desktop_file(w[4:])
+        if not f: raise ValueError('That program is no longer installed')
+        c = read(f); return program(c.get('Desktop Entry', 'TryExec', fallback='')) or program(c.get('Desktop Entry', 'Exec', fallback='')) or f
+    return module(w)['path']
+def uninstall(w):
+    f = desktop_file(w[4:]) if w.startswith('app:') else None; name = read(f).get('Desktop Entry', 'Name', fallback=w[4:]) if f else w
+    pk = package(f, where(w)) if f else ''; needed = set()
+    for l in glob.glob(ROOT + '/install/packages/*.txt'): needed |= {x.split('#')[0].strip() for x in open(l)}
+    print(f'\n  Uninstall {name}\n')
+    if not pk: print(f'  It did not come from a package, so pacman cannot remove it.\n  Its shortcut is {short(f) if f else "gone"}')
+    elif pk in needed: print(f'  Mosslight itself needs "{pk}", so it stays.')
+    else:
+        print(f'  This removes the package "{pk}" and what only it needed. Your own files and settings stay.\n  Pacman shows the list and asks once more.\n'); sys.stdout.flush()
+        r = subprocess.run(['sudo', 'pacman', '-Rs', '--', pk]).returncode; print('\n  ' + ('Done.' if r == 0 else 'Nothing was removed.'))
+    try: input('\n  Press Enter to close ')
+    except (EOFError, KeyboardInterrupt): pass
+
+try:
+    op, a = sys.argv[1], sys.argv[2:]
+    if op == 'show': print(json.dumps({'ok': True, **show(a[0])}))
+    elif op == 'path': print(where(a[0]))
+    elif op == 'sum':
+        import hashlib
+        with open(a[0], 'rb') as f: print(hashlib.file_digest(f, 'sha256').hexdigest())
+    elif op == 'chmod':
+        m = int(a[1])
+        if not 0 <= m <= 0o7777 or os.path.islink(a[0]): raise ValueError('That is not possible')
+        os.chmod(a[0], m); print(json.dumps({'ok': True}))
+    elif op == 'uninstall': uninstall(a[0])
+    else: raise ValueError('unknown request')
+except (Exception, KeyboardInterrupt) as e:
+    why = getattr(e, 'strerror', None) or str(e) or type(e).__name__
+    print(json.dumps({'ok': False, 'error': why}) if len(sys.argv) > 1 and sys.argv[1] in ('show', 'chmod') else why, file=sys.stdout if len(sys.argv) > 1 and sys.argv[1] in ('show', 'chmod') else sys.stderr); sys.exit(1)

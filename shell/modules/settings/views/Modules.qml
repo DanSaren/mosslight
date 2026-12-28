@@ -4,7 +4,7 @@ import qs.core
 import qs.kit
 
 Column { id: v; property var w; spacing: 18
-    readonly property var kinds: [["Programs", "app", "app"], ["Overlays", "overlay", "windows"], ["On the taskbar", "panel", "hammer"], ["Widgets", "widget", "puzzle"], ["In the background", "", "cogs"]]
+    readonly property var kinds: [["Programs", "app", "app"], ["Overlays", "overlay", "windows"], ["On the taskbar", "panel", "taskbar"], ["Widgets", "widget", "puzzle"], ["In the background", "", "cogs"]]
     readonly property var parts: Registry.modules.map(m => Object.assign({ sort: kinds.some(k => k[1] === m.kind) ? m.kind : "" }, m)).concat(Registry.styles.map(s => ({ id: s.id, name: s.name, hint: s.blurb, icon: "palette", dir: s.dir, mine: s.mine, sort: "style" })), Registry.worlds.map(s => ({ id: s.id, name: s.name, hint: s.blurb, icon: "globe", dir: s.dir, mine: s.mine, sort: "world" })), Friends.all.map(s => ({ id: s.id, name: s.name, hint: s.species, icon: s.icon, dir: s.dir, mine: s.mine, sort: "friend" })))
     readonly property var tiles: [["Yours", null, "crown"], ["Styles", "style", "palette"], ["Worlds", "world", "globe"], ["Companions", "friend", "fox"]].concat(kinds)
     property int first: 0
@@ -16,6 +16,6 @@ Column { id: v; property var w; spacing: 18
             Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; size: 36; name: t.modelData[2] } Column { x: 66; anchors.verticalCenter: parent.verticalCenter; Label { text: t.modelData[0]; strong: true } Hint { text: t.n || "None yet" } }
             MouseArea { id: ta; anchors.fill: parent; enabled: t.n > 0; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { v.kind = t.modelData; w.pane = all } } } } }
     property var kind: tiles[0]
-    Flow { width: parent.width; spacing: 8; Btn { height: 38; icon: "folder"; text: "My folder"; onClicked: { App.run(["mkdir", "-p", App.home + "/.config/mosslight/modules"]); App.openFiles(App.home + "/.config/mosslight") } } Btn { height: 38; icon: "book"; text: "How to make one"; onClicked: App.openText(Quickshell.shellDir + "/../MODULES.md") } Btn { height: 38; icon: "lens"; text: "Look again"; onClicked: Registry.rescan() } }
+    Flow { width: parent.width; spacing: 8; Btn { height: 38; icon: "folder"; text: "My folder"; onClicked: { App.run(["mkdir", "-p", App.home + "/.config/mosslight/modules"]); App.openFiles(App.home + "/.config/mosslight") } } Btn { height: 38; icon: "book"; text: "How to make one"; onClicked: App.openText(Quickshell.shellDir + "/../MODULES.md") } Btn { height: 38; icon: "refresh"; text: "Look again"; onClicked: Registry.rescan() } }
     Component { id: all; Gallery { title: v.kind[0]; cell: 190; tall: 164; onWord: "Yours"; items: v.of(v.kind[1]); isOn: m => !!m.mine; onChosen: m => App.openFiles(m.dir); Hint { anchors.verticalCenter: parent.verticalCenter; text: "Click one to open its folder" } } }
 }

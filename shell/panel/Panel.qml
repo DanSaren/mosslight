@@ -26,8 +26,8 @@ PanelWindow {
             { t: "Task Manager", icon: "pulse", key: Config.pretty(Config.keyFor("tasks")), f: () => App.launch("tasks") }, { t: "Terminal", icon: "tablet", f: () => App.launch("terminal") }, { t: "All windows at once", icon: "windows", key: Config.pretty(Config.keyFor("overview")), f: () => App.toggle("overview") }, App.line,
             { t: "Minimise all windows", icon: "winmin", off: !tops.length, f: () => tops.forEach(t => t.minimized = true) }, { t: "Bring all windows back", icon: "windows", off: !tops.some(t => t.minimized), f: () => tops.forEach(t => t.minimized = false) },
             { t: "Close all windows", icon: "cross", danger: true, off: !tops.length, f: () => tops.forEach(t => t.close()) }, App.line,
-            { t: "Move to the " + (Config.s.panelTop ? "bottom" : "top"), icon: "undo", f: () => Config.s.panelTop = !Config.s.panelTop }, { t: "Floating", icon: "leaf", on: Config.s.floatPanel, f: () => Config.s.floatPanel = !Config.s.floatPanel },
-            { t: "Window previews", icon: "windows", on: Config.s.winPreviews, f: () => Config.s.winPreviews = !Config.s.winPreviews }, App.line,
+            { t: "Move to the " + (Config.s.panelTop ? "bottom" : "top"), icon: "taskbar", f: () => Config.s.panelTop = !Config.s.panelTop }, { t: "Floating", icon: "ontop", on: Config.s.floatPanel, f: () => Config.s.floatPanel = !Config.s.floatPanel },
+            { t: "Window previews", icon: "eye", on: Config.s.winPreviews, f: () => Config.s.winPreviews = !Config.s.winPreviews }, App.line,
             { t: "Lock", icon: "lock", key: Config.pretty(Config.keyFor("lock")), f: () => App.lock() }, { t: "Taskbar settings", icon: "gear", f: () => App.settings("Taskbar") } ])
     }
     IdleInhibitor { window: bar; enabled: App.vigil !== 0 }

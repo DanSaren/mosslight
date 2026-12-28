@@ -35,7 +35,7 @@ FocusScope {
     readonly property var items: Config.s.desktopPins.map(id => App.program(id)).filter(p => p).map(p => ({ key: p.id, name: p.name, icon: p.icon, img: p.img, program: p })).concat(known ? files.map(f => Object.assign({}, f, look(f))) : files)
     function look(f) {
         if (f.isDir) return { icon: "folder" }
-        if (/\.desktop$/.test(f.name)) { var e = DesktopEntries.byId(f.name.replace(/\.desktop$/, "")); return e ? { icon: "app", img: e.icon, name: e.name } : { icon: "app" } }
+        if (/\.desktop$/.test(f.name)) { var e = DesktopEntries.byId(f.name.replace(/\.desktop$/, "")); return e ? { icon: "app", img: e.icon, name: e.name, id: "app:" + e.id } : { icon: "app" } }
         return { icon: Files.icon(f.name, false) }
     }
 
@@ -75,15 +75,18 @@ FocusScope {
 
     function iconMenu(i, x, y) {
         if (i.program) { App.programMenu(i.program, x, y); return }
-        var many = picked.length > 1
+        var many = picked.length > 1, link = !many && i.id ? App.program(i.id) : null
+        if (link) { App.menu(x, y, [{ t: "Open", icon: "door", key: "Enter", f: () => openAll() }].concat((link.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => q.execute() })), App.pinMenu(i.id),
+            [App.line, { t: "Cut", icon: "scissors", key: "Ctrl + X", f: () => Files.hold(pickedFiles, true) }, { t: "Copy", icon: "copy", key: "Ctrl + C", f: () => Files.hold(pickedFiles, false) }, { t: "Remove from the desktop", icon: "undesktop", key: "Delete", f: () => trash() }], App.aboutMenu(i.id, [App.line, { t: "Uninstall...", icon: "trash", danger: true, f: () => App.uninstall(i.id) }]))); return }
         App.menu(x, y, [ { t: many ? "Open " + picked.length + " items" : "Open", icon: "door", key: "Enter", f: () => openAll() },
             i.isDir && !many ? { t: "Open a terminal here", icon: "tablet", f: () => App.terminal(["-D", i.path]) } : null,
             !i.isDir && !many && i.icon !== "image" ? { t: "Edit in Scribe", icon: "quill", f: () => App.openText(i.path) } : null,
             i.icon === "image" && !many ? { t: "Use as wallpaper", icon: "image", f: () => Config.s.wallpaper = i.path } : null, App.line,
             { t: "Cut", icon: "scissors", key: "Ctrl + X", f: () => Files.hold(pickedFiles, true) }, { t: "Copy", icon: "copy", key: "Ctrl + C", f: () => Files.hold(pickedFiles, false) },
-            { t: "Rename", icon: "quill", key: "F2", off: many, f: () => d.renaming = i.key }, { t: "Compress", icon: "archive", f: () => op(["pack", dir].concat(pickedFiles)) },
+            { t: "Rename", icon: "rename", key: "F2", off: many, f: () => d.renaming = i.key }, { t: "Copy as path", icon: "link", f: () => App.copyText(pickedFiles.join("\n")) }, { t: "Compress", icon: "archive", f: () => op(["pack", dir].concat(pickedFiles)) },
             !many && /\.(zip|tar|tgz|tar\.\w+)$/i.test(i.name) ? { t: "Extract here", icon: "archive", f: () => op(["unpack", dir, i.path]) } : null, App.line,
-            { t: "Move to Trash", icon: "trash", danger: true, key: "Delete", f: () => trash() } ])
+            { t: "Move to Trash", icon: "trash", danger: true, key: "Delete", f: () => trash() }, App.line,
+            { t: "Properties", icon: "info", key: "Alt + Enter", off: many, f: () => App.properties(i.path) } ])
     }
     function deskMenu(x, y) {
         App.menu(x, y, [ { t: "New folder", icon: "folder", f: () => make("mkdir") }, { t: "New note", icon: "file", f: () => make("touch") },
@@ -92,7 +95,7 @@ FocusScope {
             { t: "Icon size", icon: "grid", row: [[48, "S"], [64, "M"], [84, "L"]].map(q => ({ t: q[1], f: () => Config.s.iconSize = q[0] })) },
             { t: "Widgets", icon: "puzzle", f: () => App.settings("Widgets") }, App.line,
             { t: "Next world", icon: "globe", f: () => App.nextWorld() }, { t: "Next style", icon: "palette", key: Config.pretty(Config.keyFor("style")), f: () => App.nextStyle() },
-            { t: Config.s.animate ? "Pause the scenery" : "Wake the scenery", icon: "leaf", f: () => Config.s.animate = !Config.s.animate }, App.line,
+            { t: Config.s.animate ? "Pause the scenery" : "Wake the scenery", icon: "crystal", f: () => Config.s.animate = !Config.s.animate }, App.line,
             { t: "Open the Desktop folder", icon: "satchel", f: () => App.openFiles(dir) }, { t: "Terminal", icon: "tablet", f: () => App.terminal(["-D", dir]) },
             { t: "Desktop settings", icon: "gear", f: () => App.settings("Desktop") } ])
     }
@@ -100,7 +103,7 @@ FocusScope {
     focus: true
     Keys.onPressed: e => { var c = e.modifiers & Qt.ControlModifier; e.accepted = true
         if (c && e.key === Qt.Key_A) { var s = {}; items.forEach(i => s[i.key] = true); sel = s } else if (c && e.key === Qt.Key_C) Files.hold(pickedFiles, false); else if (c && e.key === Qt.Key_X) Files.hold(pickedFiles, true); else if (c && e.key === Qt.Key_V) paste(); else if (c && e.key === Qt.Key_Z) op(["undo"])
-        else if (e.key === Qt.Key_Delete) trash(); else if (e.key === Qt.Key_Return) openAll(); else if (e.key === Qt.Key_F2 && picked.length === 1 && picked[0][0] === "/") renaming = picked[0]; else if (e.key === Qt.Key_Escape) sel = ({})
+        else if (e.key === Qt.Key_Delete) trash(); else if (e.key === Qt.Key_Return && e.modifiers & Qt.AltModifier) { var o = items.find(q => q.key === picked[0]); if (o) App.properties(o.program ? o.key : o.id || o.path) } else if (e.key === Qt.Key_Return) openAll(); else if (e.key === Qt.Key_F2 && picked.length === 1 && picked[0][0] === "/") renaming = picked[0]; else if (e.key === Qt.Key_Escape) sel = ({})
         else if ([Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down].includes(e.key)) { var p = places[picked[picked.length - 1]] || [0, -1], dx = e.key === Qt.Key_Left ? -1 : e.key === Qt.Key_Right ? 1 : 0, dy = e.key === Qt.Key_Up ? -1 : e.key === Qt.Key_Down ? 1 : 0
             for (var x = p[0] + dx, y = p[1] + dy; x >= 0 && y >= 0 && x < cols && y < rows; x += dx, y += dy) { var i = at([x, y]); if (i) { var q = {}; q[i.key] = true; sel = q; break } } }
         else if (e.text && /\w/.test(e.text) && !c) { var i = items.find(i => i.name.toLowerCase().startsWith(e.text.toLowerCase())); if (i) { var q = {}; q[i.key] = true; sel = q } } else e.accepted = false }

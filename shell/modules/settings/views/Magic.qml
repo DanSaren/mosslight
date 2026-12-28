@@ -4,7 +4,7 @@ import qs.core
 import qs.kit
 
 Column { id: v; property var w; spacing: 18
-    readonly property var kinds: [{ id: "style", name: "The style's own", icon: "palette", hint: "Each style knows a school" }].concat(Theme.schools, [{ id: "off", name: "None", icon: "hammer", hint: "Appear and vanish at once" }])
+    readonly property var kinds: [{ id: "style", name: "The style's own", icon: "palette", hint: "Each style knows a school" }].concat(Theme.schools, [{ id: "off", name: "None", icon: "cross", hint: "Appear and vanish at once" }])
     readonly property var now: kinds.find(m => m.id === w.s.windowMagic) || kinds[0]
     readonly property bool none: Theme.magic === "off"
     Plate { visible: !App.ctl; width: parent.width; color: Qt.tint(Theme.panel, Qt.alpha(Theme.accent, .14)); border.color: Theme.accent

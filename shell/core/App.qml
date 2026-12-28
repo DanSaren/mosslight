@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Mpris
 import QtQuick
@@ -134,29 +135,40 @@ Singleton {
     readonly property var line: ({ line: true })
 
     function windowMenu(t, x, y) {
-        var pr = identify(t), all = ToplevelManager.toplevels.values, kin = all.filter(q => identify(q).id === pr.id), pinned = Config.s.panelPins.includes(pr.id), n = Config.s.workspaces
+        var pr = identify(t), all = ToplevelManager.toplevels.values, kin = all.filter(q => identify(q).id === pr.id), pinned = Config.s.panelPins.includes(pr.id), n = Config.s.workspaces, real = pr.entry || pr.mod && !pr.mod.hidden   // not for helpers such as this Properties window
         menu(x, y, [
             { t: t.minimized ? "Bring back" : t.activated ? "Minimise" : "Switch to", icon: t.minimized || !t.activated ? "windows" : "winmin", f: () => t.minimized || !t.activated ? raise(t) : t.minimized = true },
             { t: t.maximized ? "Restore size" : "Maximise", icon: t.maximized ? "windows" : "winmax", f: () => { raise(t); t.maximized = !t.maximized } },
             { t: "Fullscreen", icon: "winfull", on: t.fullscreen, f: () => { raise(t); t.fullscreen = !t.fullscreen } },
             line,
             { t: "Snap left", icon: "winleft", f: () => act(t, "snap left") }, { t: "Snap right", icon: "winright", f: () => act(t, "snap right") },
-            { t: "Keep on top", icon: "pin", f: () => act(t, "top") }, { t: "Show on every workspace", icon: "banner", f: () => act(t, "sticky") }
+            { t: "Keep on top", icon: "ontop", f: () => act(t, "top") }, { t: "Show on every workspace", icon: "banner", f: () => act(t, "sticky") }
         ].concat(n > 1 ? [{ t: "Send to workspace", icon: "door", row: Array.from({ length: n }, (x, i) => ({ t: String(i + 1), f: () => act(t, "send " + (i + 1)) })) }] : [], [
             line,
-            pr.entry || pr.mod ? { t: "New window", icon: "plus", f: () => pr.mod && !pr.mod.multi && !pr.mod.run ? raise(t) : start(pr) } : null,
-            pr.entry || pr.mod ? { t: pinned ? "Unpin from the taskbar" : "Pin to the taskbar", icon: "key", f: () => Config.flip("panelPins", pr.id) } : null,
+            real ? { t: "New window", icon: "plus", f: () => pr.mod && !pr.mod.multi && !pr.mod.run ? raise(t) : start(pr) } : null,
+            real ? { t: pinned ? "Unpin from the taskbar" : "Pin to the taskbar", icon: pinned ? "unpin" : "pin", f: () => Config.flip("panelPins", pr.id) } : null,
+            real ? { t: "Properties", icon: "info", f: () => properties(pr.id) } : null,
             line,
             { t: "Close", icon: "cross", danger: true, key: "Middle click", f: () => t.close() },
             kin.length > 1 ? { t: "Close all " + kin.length + " " + pr.name + " windows", danger: true, f: () => kin.forEach(q => q.close()) } : null,
             all.length > 1 ? { t: "Close everything else", danger: true, f: () => all.filter(q => q !== t).forEach(q => q.close()) } : null ]))
     }
+    // ---- programs and files, looked at from outside: "app:firefox", the id of a module, or a path
+    function properties(what) { overlay = ""; for (var k in windows) if (windows[k].mod === "properties" && windows[k].obj.what === what) { front(windows[k].obj.title); return } open("properties", what) }
+    function copyText(t) { run(["wl-copy", "--", String(t)]) }
+    function reveal(path) { launch("files", { show: path }) }        // a Files window with it selected
+    function uninstall(id) { overlay = ""; terminal([bin + "mosslight-props", "uninstall", id]) }
+    function locate(what, then) { finder.then = then; finder.command = [bin + "mosslight-props", "path", what]; finder.running = true }
+    Process { id: finder; property var then; stdout: StdioCollector { onStreamFinished: { var p = text.trim(); if (p && finder.then) finder.then(p); else if (!p) a.notify("Nothing found", "It may have been removed.") } } }
+    // what every menu of a program ends with. more: entries that belong in between
+    function aboutMenu(id, more) { return [line, { t: "Open file location", icon: "folder", f: () => locate(id, reveal) }, { t: "Copy as path", icon: "link", f: () => locate(id, copyText) }].concat(more || [], [line, { t: "Properties", icon: "info", f: () => properties(id) }]) }
+    function pinMenu(id) { var pin = Config.s.panelPins.includes(id), fav = Config.s.menuPins.includes(id); return [line, { t: fav ? "Remove from favourites" : "Add to favourites", icon: "heart", f: () => Config.flip("menuPins", id) }, { t: pin ? "Unpin from the taskbar" : "Pin to the taskbar", icon: pin ? "unpin" : "pin", f: () => Config.flip("panelPins", id) }] }
+
     function programMenu(pr, x, y, extra) {
-        var pin = Config.s.panelPins.includes(pr.id), fav = Config.s.menuPins.includes(pr.id), key = pr.mod ? Config.keyFor(pr.id) : ""
+        var key = pr.mod ? Config.keyFor(pr.id) : "", desk = Config.s.desktopPins.includes(pr.id)
         menu(x, y, [{ t: "Open", icon: "door", key: key ? Config.pretty(key) : "", f: () => start(pr) }].concat(
             pr.entry ? (pr.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => { overlay = ""; q.execute() } })) : [],
-            [line, { t: fav ? "Remove from favourites" : "Add to favourites", icon: "heart", f: () => Config.flip("menuPins", pr.id) },
-             { t: pin ? "Unpin from the taskbar" : "Pin to the taskbar", icon: "key", f: () => Config.flip("panelPins", pr.id) },
-             { t: Config.s.desktopPins.includes(pr.id) ? "Remove from the desktop" : "Put on the desktop", icon: "map", f: () => Config.flip("desktopPins", pr.id) }], extra || []))
+            pinMenu(pr.id), [{ t: desk ? "Remove from the desktop" : "Put on the desktop", icon: desk ? "undesktop" : "desktop", f: () => Config.flip("desktopPins", pr.id) }], extra || [],
+            aboutMenu(pr.id, pr.entry ? [line, { t: "Uninstall...", icon: "trash", danger: true, f: () => uninstall(pr.id) }] : [])))
     }
 }

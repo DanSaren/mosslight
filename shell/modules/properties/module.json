@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "Properties",
+  "icon": "info",
+  "hint": "All there is to know about a program, a file or a folder",
+  "order": 30,
+  "multi": true,
+  "hidden": true,
+  "titles": "^Properties: "
+}
