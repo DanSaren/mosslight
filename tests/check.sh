@@ -1,6 +1,7 @@
 #!/bin/bash
 # Quick checks that need no screen: scripts parse, data files are valid, everything in shell/ is found.
 cd "$(dirname "$(realpath "$0")")/.." || exit 1; bad=0
+command -v python3 > /dev/null || { echo "These checks need python; ./install.sh brings it."; exit 1; }
 no() { echo "NOT OK  $1"; bad=1; }
 scripts=$(git ls-files 2> /dev/null | grep . || find . -type f | sed 's|^\./||')
 for f in $scripts; do
