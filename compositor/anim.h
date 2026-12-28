@@ -17,6 +17,8 @@ void anim_reload(void);
 void anim_tick(void);
 bool anim_active(void);
 /* an output commit failed: paint again shortly instead of dropping the frame */
+bool anim_may_paint(struct output *output);
+void anim_painted(struct output *output);
 void anim_retry_frame(struct output *output);
 /* now and then, tell the log how many updates the screen refused */
 void anim_report_frames(struct output *output);

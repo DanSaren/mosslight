@@ -70,6 +70,10 @@ The login screen you had before comes back. Settings stay unless you add `--sett
 - Long lists live in a gallery that only makes the cards in sight (`kit/Gallery.qml`), and each page of Settings is loaded when it is opened.
 - `bin/mosslight-shell` starts the interface with an allocator that hands memory back soon after use. Wild magic keeps the pictures of two spells, not of all.
 
+- The window manager paints before other programs run (`go_first()` in `compositor/anim.c`), and keeps time itself on screens that cannot (`anim_may_paint()`), such as those of virtual machines.
+
+**In a virtual machine** the processor draws everything, for programs too: a browser or editor alone can keep two or three cores busy while it starts or shows moving pictures. Give it about half of the computer's cores, not all of them, and 128 MB of video memory. With *3D acceleration* switched on in the settings of the machine you can try *Settings > Display > Draw the desktop with: Graphics card*; if that does not work, the processor takes over by itself.
+
 ## If something breaks
 Press Ctrl+Alt+F2, log in, and read `~/.local/state/mosslight/session.log` (older sessions beside it; the Chronicle program shows and explains them). Moving `settings.json` away restores the defaults. `mosslight-index --check` explains modules that do not show up.
 Locked out by the lock screen? From that console: `rm $XDG_RUNTIME_DIR/mosslight-locked; pkill labwc` (this ends the session).

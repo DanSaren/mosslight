@@ -56,8 +56,9 @@ Item {
         else { take(c < .8 ? "sit" : "stand"); wait = 5 + Math.random() * 10; if (Math.random() < .3) dir *= -1 }
     }
     readonly property bool quick: moving || glad > 0
-    FrameAnimation { running: p.active && p.visible && p.quick && Config.s.friendFps > 30; onTriggered: p.step(Math.min(.1, frameTime)) }
-    Timer { interval: 33; repeat: true; running: p.active && p.visible && p.quick && Config.s.friendFps <= 30; onTriggered: p.step(.033) }
+    readonly property bool brisk: Config.s.friendFps > 30 && !(Config.s.easeOff && App.working && App.drawn)
+    FrameAnimation { running: p.active && p.visible && p.quick && p.brisk; onTriggered: p.step(Math.min(.1, frameTime)) }
+    Timer { interval: 33; repeat: true; running: p.active && p.visible && p.quick && !p.brisk; onTriggered: p.step(.033) }
     Timer { interval: 80; repeat: true; running: p.active && p.visible && !p.quick; onTriggered: p.step(.08) }
 
     // ---- what there is to see

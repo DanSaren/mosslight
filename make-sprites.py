@@ -38,15 +38,26 @@ def runes(x, y):  # the circle that turns behind the start menu's lantern and th
 png('runes', 480, 480, runes, 2)
 png('spore', 24, 24, lambda x, y: (225, 255, 245, 1) if math.hypot(x, y) < .16 else (95, 240, 195, .7 * max(0, 1 - math.hypot(x, y)) ** 2.2))
 png('seed', 28, 28, lambda x, y: (255, 252, 244, .9) if (y < .05 and abs(math.hypot(x, y - .05) - .78) < .09) or (abs(x) < .06 and -.1 < y < .85) or (y < .05 and math.hypot(x, y - .05) < .78 and abs(math.sin(math.atan2(y - .05, x) * 4)) < .16) else None)
-def flame(k):
+# fire that keeps you company: 24 pictures that go round slowly, each hardly different from the last
+def ease(a, b, v): v = max(0, min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v)
+def fire(tongues):
+    """tongues: (x, height, width, sway) at this moment; they melt together, brightest where it is hottest"""
     def f(x, y):
-        u = (1 - y) / 2                       # 0 at the base, 1 at the tip
-        a = k / 8 * 6.2832; sway = .24 * u * math.sin(a + u * 4.5) + .10 * u * math.sin(2 * a - u * 9)
-        w = .60 * (u + .06) ** .38 * (1 - u) ** .85 * 1.55 * (1 + .13 * math.sin(3 * a + u * 11)); d = abs(x - sway) / max(w, .001)
-        if d >= 1 or u > .97: return None
-        h = 1 - d; core = max(0, min(1, h * 1.9 - u * .75)); return (255, 95 + 150 * core, 25 + 165 * max(0, core - .35) * 1.4, min(1, h * 2.6) * (1 - max(0, u - .7) * 1.6))
+        up = (1 - y) / 2; heat = 0
+        for tx, high, wide, sway in tongues:
+            u = up / high
+            if u >= 1.25: continue
+            w = wide * (.62 + .9 * u) * max(0, 1.04 - u) ** .8 if u < .4 else wide * .98 * max(0, 1.04 - u) ** .8 * 1.0
+            d = (x - tx - sway * u * u) / max(w, .001); heat += math.exp(-2.6 * d * d) * ease(1.12, .55, u) * ease(-.02, .10, up)
+        if heat < .02: return None
+        h = min(1.25, heat); return (255, 116 + 104 * ease(.25, .85, h), 26 + 150 * ease(.62, 1.15, h), ease(.05, .62, h) * .95)
     return f
-for k in range(8): png(f'flame{k}', 42, 60, flame(k))
+def candle(k): a = k / 24 * 6.2832; return fire([(0, .84 + .035 * math.sin(a) + .02 * math.sin(3 * a + 1), .82, .16 * math.sin(a + .6) + .06 * math.sin(2 * a))])
+def hearth(k):
+    a = k / 24 * 6.2832; s = math.sin
+    return fire([(-.46, .42 + .05 * s(a + 1), .40, .06 * s(a)), (-.16, .70 + .07 * s(2 * a), .42, .10 * s(a + 2)), (.14, .84 + .06 * s(a + 4), .40, .10 * s(a + 1)), (.42, .50 + .06 * s(2 * a + 2.5), .40, .07 * s(a + 3)),
+                 (0, .24, 1.05, 0)])   # and the coals under them
+for k in range(24): png(f'candle{k}', 36, 56, candle(k)); png(f'hearth{k}', 80, 60, hearth(k))
 png('ember', 24, 24, lambda x, y: (255, 240, 180, 1) if math.hypot(x, y) < .22 else (255, 130, 50, .8 * max(0, 1 - math.hypot(x, y)) ** 2))
 png('spark', 24, 24, lambda x, y: (255, 236, 170, 1) if abs(x) ** .55 + abs(y) ** .55 < .95 else None)
 png('glint', 64, 64, lambda x, y: (255, 246, 205, 1) if abs(x) ** .5 + abs(y) ** .5 < .86 else (255, 205, 95, .45 * max(0, 1 - math.hypot(x, y)) ** 2))

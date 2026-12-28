@@ -2,6 +2,16 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.3.1
+**Several windows at once no longer bring the desktop to its knees**, above all in virtual machines. Log out and in once for it.
+- The screen of a virtual machine has no rhythm of its own, and everything that moved was painted as often as the processor could manage. The window manager now beats time itself: 60 pictures a second, and fewer when painting takes long.
+- When the screen was still busy, the picture was painted again and again, and then the whole screen was reset, which felt like a hiccup. Now it waits.
+- Painting goes before other programs. With thirty busy programs beside it, the window manager used to wait for the processor a quarter of the time; now about one percent. Programs start one step behind the desktop.
+- "Automatic" effort no longer turns everything up because there are many cores, when there is no graphics card to use them.
+- Should drawing with the graphics card fail at login, the processor takes over.
+
+**Fire to sit by.** Candles have small, quiet flames, braziers a low bed of fire, and the campfire of a focus session has calmed down too.
+
 ## 1.3.0
 **Properties**, for every program, file and folder: right-click it, or press Alt+Enter.
 - Programs: version, where it came from, size, when it was installed, whether it is running and how much memory it takes, what it starts, which files it opens, what it needs.

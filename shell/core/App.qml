@@ -18,7 +18,9 @@ Singleton {
     property real cpu: 0
     property int cores: 4; property real memGB: 8
     property var stat: ({ cpu: 0, memUsed: 0, memTotal: 1, cores: [] })
-    readonly property int tier: ({ low: 0, balanced: 1, high: 2 })[Config.s.perf] ?? (cores <= 2 || memGB < 3.2 ? 0 : cores <= 6 ? 1 : 2)
+    readonly property bool drawn: Quickshell.env("QT_QUICK_BACKEND") === "software"   // by the processor: no graphics card helps
+    // more cores do not paint faster, so without a graphics card "automatic" never goes above balanced
+    readonly property int tier: ({ low: 0, balanced: 1, high: 2 })[Config.s.perf] ?? (cores <= 2 || memGB < 3.2 ? 0 : cores <= 6 || drawn ? 1 : 2)
     property bool away: false        // nobody at the keyboard
     property bool working: false     // a window has the focus
     readonly property int fps: { var f = Math.min(Config.s.fps, [12, 24, 60][tier], Theme.skin.maxFps || 60); if (Config.s.easeOff && working) f = Math.min(f, 12); return Math.max(4, f) }
@@ -69,7 +71,9 @@ Singleton {
         if (m.run) { late.cmd = [bin + m.run[0]].concat(m.run.slice(1)); late.interval = m.delay || 1; late.restart() } else open(id, arg)
     }
     Timer { id: late; property var cmd; onTriggered: a.run(cmd) }
-    function launchApp(e) { overlay = ""; Journal.used(e.name); casting(e.name, e.icon); if (e.runInTerminal) terminal(e.command); else e.execute() }
+    function launchApp(e) { overlay = ""; Journal.used(e.name); casting(e.name, e.icon); if (e.runInTerminal) terminal(e.command); else begin(e) }
+    // programs run one step behind the desktop, so that it answers while they load. e: a program, or one of its actions
+    function begin(e) { if (!e.command || !e.command.length) { e.execute(); return } Quickshell.execDetached({ command: ["nice", "-n", "4"].concat(e.command), workingDirectory: e.workingDirectory || home }) }
     function nextStyle() { var l = Registry.styles, i = l.findIndex(s => s.id === Theme.skin.id); Config.s.style = l[(i + 1) % l.length].id }
     function nextWorld() { Config.s.wallpaper = ""; Config.s.journey = false; var w = Registry.worlds, i = w.findIndex(q => q.id === Theme.world); Config.s.world = w[(i + 1) % w.length].id }
 
@@ -167,7 +171,7 @@ Singleton {
     function programMenu(pr, x, y, extra) {
         var key = pr.mod ? Config.keyFor(pr.id) : "", desk = Config.s.desktopPins.includes(pr.id)
         menu(x, y, [{ t: "Open", icon: "door", key: key ? Config.pretty(key) : "", f: () => start(pr) }].concat(
-            pr.entry ? (pr.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => { overlay = ""; q.execute() } })) : [],
+            pr.entry ? (pr.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => { overlay = ""; begin(q) } })) : [],
             pinMenu(pr.id), [{ t: desk ? "Remove from the desktop" : "Put on the desktop", icon: desk ? "undesktop" : "desktop", f: () => Config.flip("desktopPins", pr.id) }], extra || [],
             aboutMenu(pr.id, pr.entry ? [line, { t: "Uninstall...", icon: "trash", danger: true, f: () => uninstall(pr.id) }] : [])))
     }

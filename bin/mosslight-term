@@ -4,6 +4,6 @@ own="$(dirname "$(realpath "$0")")/../native/foot"; "$own" --version >/dev/null 
 cfg="$HOME/.config/mosslight/foot.ini"; rc="$(dirname "$(realpath "$0")")/termrc"
 set -- "$@"; [ -f "$cfg" ] && c="-c" || c=""
 if [ $# -eq 0 ] || { [ "$1" = -D ] && [ $# -eq 2 ]; }; then
-  case "${SHELL##*/}" in bash|"") exec "$own" ${c:+-c "$cfg"} "$@" bash --rcfile "$rc" -i ;; esac
+  case "${SHELL##*/}" in bash|"") exec nice -n 2 "$own" ${c:+-c "$cfg"} "$@" bash --rcfile "$rc" -i ;; esac
 fi
-exec "$own" ${c:+-c "$cfg"} "$@"
+exec nice -n 2 "$own" ${c:+-c "$cfg"} "$@"

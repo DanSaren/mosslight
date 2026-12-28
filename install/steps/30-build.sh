@@ -15,5 +15,9 @@ kept() { "$native/$1" --version > /dev/null 2>&1 && echo "The one you had keeps 
 build scene "gcc" render make -B -C "$ROOT/render" || warn "The helpers did not build. Mosslight works without them, with a slower monitor. Log: $native/scene.log"
 wlroots=$(pacman -Qq | grep '^wlroots')
 build labwc "labwc $wlroots" compositor "$ROOT/compositor/build.sh" || warn "Our own window manager did not build. $(kept labwc "without window effects") Log: $native/labwc.log"
+# so that windows stay smooth while programs are busy; a copy of the file does not keep this, so it is given every time
+if [ -x "$native/labwc" ] && [ "$(getcap "$native/labwc" 2> /dev/null | grep -c cap_sys_nice)" = 0 ]; then
+  sudo setcap cap_sys_nice=ep "$native/labwc" 2> /dev/null || say "Without sudo the window manager gets no priority over programs. It works all the same."
+fi
 build foot "foot fcft" terminal "$ROOT/terminal/build.sh" || warn "Our own terminal did not build. $(kept foot "without a scroll bar") Log: $native/foot.log"
 exit 0

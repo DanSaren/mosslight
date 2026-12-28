@@ -33,7 +33,16 @@ session() {
     [ $r -ne 0 ] && [ $((SECONDS - t)) -lt 10 ] || return
     echo "Mosslight's labwc stopped early ($r); using the stock one."
   fi
-  labwc -C "$cfg/labwc"
+  labwc -C "$cfg/labwc"; r=$?
 }
-session 2>&1 | { grep --line-buffered -v "Atomic commit failed" | head -c 1000000 >> "$logs/session.log"; cat > /dev/null; }
+# A graphics card that does not work (3D acceleration in a virtual machine often half works) ends the session at once:
+# then the processor draws, this time.
+careful() {
+  t0=$SECONDS; session
+  if [ "$mode" = gpu ] && [ $((SECONDS - t0)) -lt 12 ] && [ "$r" != 0 ]; then
+    echo "Drawing with the graphics card failed; using the processor. Settings > Display changes this for good."
+    export WLR_RENDERER=pixman QT_QUICK_BACKEND=software WLR_NO_HARDWARE_CURSORS=1; session
+  fi
+}
+careful 2>&1 | { grep --line-buffered -v "Atomic commit failed" | stdbuf -oL head -c 1000000 >> "$logs/session.log"; cat > /dev/null; }
 "$root/bin/mosslight-look" publish   # so that the login screen knows your level and your world

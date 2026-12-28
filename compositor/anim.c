@@ -12,16 +12,21 @@
  * "effects" in the config directory picks one:
  *     effect arcane|fire|frost|scroll|gentle|off   speed 100   sparks 1   trail 1
  */
-#define _POSIX_C_SOURCE 200809L
+#define _GNU_SOURCE
 #include "anim.h"
 #include "anim-private.h"
 #include <drm_fourcc.h>
+#include <linux/capability.h>
 #include <malloc.h>
 #include <math.h>
+#include <sched.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/prctl.h>
+#include <sys/syscall.h>
 #include <time.h>
+#include <unistd.h>
 #include <wlr/render/allocator.h>
 #include <wlr/render/drm_format_set.h>
 #include <wlr/render/wlr_renderer.h>
@@ -1246,6 +1251,23 @@ anim_active(void)
 	return A.ready && (!wl_list_empty(&A.all) || A.slide.to || hand.tree);
 }
 
+/*
+ * ---- keeping time ----
+ * A real screen asks for the next picture when it has shown the last one, 60 times a second or so. Those of virtual
+ * machines ask at once, and then everything that moves would be painted as often as the processor can manage, which
+ * makes a few windows feel like a hundred. For them we beat time here. Each beat takes at least twice as long as
+ * painting does, so that a slow computer shows fewer pictures and still has time for its programs.
+ */
+#define SLOWEST 66000 /* microseconds: never fewer than 15 pictures a second */
+
+static int64_t
+now_us(void)
+{
+	struct timespec t;
+	clock_gettime(CLOCK_MONOTONIC, &t);
+	return t.tv_sec * 1000000LL + t.tv_nsec / 1000;
+}
+
 static int
 retry(void *data)
 {
@@ -1256,24 +1278,72 @@ retry(void *data)
 	return 0;
 }
 
-void
-anim_retry_frame(struct output *output)
+static void
+paint_later(struct output *output, int64_t us)
 {
 	if (!output->retry_timer) {
 		output->retry_timer = wl_event_loop_add_timer(
 			server.wl_event_loop, retry, output);
 	}
+	if (output->retry_timer) {
+		wl_event_source_timer_update(output->retry_timer, MAX(1, (us + 999) / 1000));
+	}
+}
+
+static bool
+beatless(struct output *output)
+{
+	if (!output->beatless) {
+		/* MOSSLIGHT_BEAT=own|screen overrides */
+		const char *say = getenv("MOSSLIGHT_BEAT");
+		bool own = say && *say ? !strcmp(say, "own")
+			: !strncmp(output->wlr_output->name, "Virtual-", 8);
+		output->beatless = own ? 1 : -1;
+	}
+	return output->beatless > 0;
+}
+
+/* false: too early. It is painted later, together with everything that changes until then */
+bool
+anim_may_paint(struct output *output)
+{
+	int64_t now = now_us();
+	if (now + 900 < output->due && output->due - now < 1000000) {
+		paint_later(output, output->due - now);
+		return false;
+	}
+	output->started = now;
+	return true;
+}
+
+void
+anim_painted(struct output *output)
+{
+	if (!beatless(output)) {
+		output->due = 0;
+		return;
+	}
+	int64_t now = now_us(), hz = output->wlr_output->refresh / 1000;
+	int64_t beat = 1000000 / (hz >= 24 && hz < 60 ? hz : 60);
+	output->cost += (now - output->started - output->cost) / 8;
+	beat = MIN(MAX(beat, output->cost * 2), SLOWEST);
+	/* from beat to beat, not from the end of the painting, or it would drift */
+	output->due = output->due + beat > now ? output->due + beat : now + beat - (now - output->started);
+}
+
+void
+anim_retry_frame(struct output *output)
+{
 	output->refused++;
 	int wait = output->refused < 8 ? 3 : output->refused < 30 ? 12 : 60;
 	if (output->refused == 40) {
-		wlr_log(WLR_ERROR, "The screen %s has refused 40 updates in a row; resetting it",
+		wlr_log(WLR_ERROR, "The screen %s has refused updates for a second; resetting it",
 			output->wlr_output->name);
 	}
 	/* a full reset waits for the screen instead of being told that it is busy */
 	output->insist = output->refused >= 40 && output->refused % 40 == 0;
-	if (output->retry_timer) {
-		wl_event_source_timer_update(output->retry_timer, wait);
-	}
+	output->due = now_us() + wait * 1000;
+	paint_later(output, wait * 1000);
 }
 
 void
@@ -1707,9 +1777,31 @@ anim_reload(void)
 	use(A.effect);
 }
 
+/*
+ * Everything on the screen waits for this one thread, so it goes before the programs when the processor is crowded;
+ * it needs little time, but needs it at once. The permission for that (cap_sys_nice, given by the installer) is
+ * handed back straight away, and nothing that is started from here inherits either. Without it all works as before.
+ */
+static void
+go_first(void)
+{
+	struct sched_param param = { .sched_priority = sched_get_priority_min(SCHED_RR) };
+	const char *say = getenv("MOSSLIGHT_PRIORITY");
+	bool ok = !(say && !strcmp(say, "normal"))
+		&& !sched_setscheduler(0, SCHED_RR | SCHED_RESET_ON_FORK, &param);
+	wlr_log(WLR_INFO, "painting %s other programs", ok ? "goes before" : "has the same priority as");
+
+	struct __user_cap_header_struct who = { .version = _LINUX_CAPABILITY_VERSION_3 };
+	struct __user_cap_data_struct none[2] = { 0 };
+	syscall(SYS_capset, &who, none);
+	/* a program with a permission is closed to its own user, such as for reading its state in /proc */
+	prctl(PR_SET_DUMPABLE, 1);
+}
+
 void
 anim_init(void)
 {
+	go_first();
 	wl_list_init(&A.all);
 	A.tree = lab_wlr_scene_tree_create(&server.scene->tree);
 	wlr_scene_node_place_above(&A.tree->node, &server.workspace_tree->node);

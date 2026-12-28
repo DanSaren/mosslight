@@ -11,15 +11,18 @@ index 2da4475..009cee0 100644
  	} on;
  
 diff --git a/include/output.h b/include/output.h
-index c17defa..c116cdf 100644
+index c17defa..aac96b2 100644
 --- a/include/output.h
 +++ b/include/output.h
-@@ -11,6 +11,11 @@ struct output {
+@@ -11,6 +11,14 @@ struct output {
  	struct wl_list link; /* server.outputs */
  	struct wlr_output *wlr_output;
  	struct wlr_output_state pending;
 +	struct wl_event_source *retry_timer; /* see anim_retry_frame() */
 +	int refused; /* updates in a row */
++	int64_t due; /* microseconds: no update before this, see anim_may_paint() */
++	int64_t started, cost; /* the update being painted; what one takes, on average */
++	int beatless; /* this screen does not keep time by itself: 1 yes, -1 no, 0 not asked yet */
 +	bool insist;
 +	unsigned int painted, dropped; /* since the last report */
 +	int64_t reported;
@@ -164,7 +167,7 @@ index dcea0c0..c872958 100644
  
  	resize_indicator_hide(view);
 diff --git a/src/meson.build b/src/meson.build
-index 05163cf..b0279f3 100644
+index 05163cf..49bff64 100644
 --- a/src/meson.build
 +++ b/src/meson.build
 @@ -1,5 +1,10 @@
@@ -179,7 +182,7 @@ index 05163cf..b0279f3 100644
    'debug.c',
    'desktop.c',
 diff --git a/src/output.c b/src/output.c
-index 1308f56..a10a7d9 100644
+index 1308f56..b0ddb01 100644
 --- a/src/output.c
 +++ b/src/output.c
 @@ -8,6 +8,7 @@
@@ -190,11 +193,14 @@ index 1308f56..a10a7d9 100644
  #include <assert.h>
  #include <drm_fourcc.h>
  #include <glib.h>
-@@ -274,7 +275,27 @@ handle_output_frame(struct wl_listener *listener, void *data)
+@@ -274,7 +275,35 @@ handle_output_frame(struct wl_listener *listener, void *data)
  
  	pending->tearing_page_flip = output_get_tearing_allowance(output);
  
 -	lab_wlr_scene_output_commit(scene_output, pending);
++	if (!anim_may_paint(output)) {
++		return;
++	}
 +	anim_tick();
 +	if (output->insist) {
 +		pending->allow_reconfiguration = true;
@@ -204,6 +210,9 @@ index 1308f56..a10a7d9 100644
 +		pending->allow_reconfiguration = false;
 +		output->dropped++;
 +		anim_retry_frame(output);
++		anim_report_frames(output);
++		/* nobody saw it, so nobody is asked for the next one */
++		return;
 +	} else {
 +		if (output->refused >= 40) {
 +			wlr_log(WLR_ERROR, "The screen %s accepts updates again after %d refusals",
@@ -211,6 +220,8 @@ index 1308f56..a10a7d9 100644
 +		}
 +		output->refused = 0;
 +		output->insist = false;
++		pending->allow_reconfiguration = false;
++		anim_painted(output);
 +	}
 +	anim_report_frames(output);
 +	if (anim_active()) {
@@ -219,7 +230,7 @@ index 1308f56..a10a7d9 100644
  
  	struct timespec now = { 0 };
  	clock_gettime(CLOCK_MONOTONIC, &now);
-@@ -286,6 +307,11 @@ handle_output_destroy(struct wl_listener *listener, void *data)
+@@ -286,6 +315,11 @@ handle_output_destroy(struct wl_listener *listener, void *data)
  {
  	struct output *output = wl_container_of(listener, output, destroy);
  	struct seat *seat = &server.seat;

@@ -76,7 +76,7 @@ FocusScope {
     function iconMenu(i, x, y) {
         if (i.program) { App.programMenu(i.program, x, y); return }
         var many = picked.length > 1, link = !many && i.id ? App.program(i.id) : null
-        if (link) { App.menu(x, y, [{ t: "Open", icon: "door", key: "Enter", f: () => openAll() }].concat((link.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => q.execute() })), App.pinMenu(i.id),
+        if (link) { App.menu(x, y, [{ t: "Open", icon: "door", key: "Enter", f: () => openAll() }].concat((link.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => App.begin(q) })), App.pinMenu(i.id),
             [App.line, { t: "Cut", icon: "scissors", key: "Ctrl + X", f: () => Files.hold(pickedFiles, true) }, { t: "Copy", icon: "copy", key: "Ctrl + C", f: () => Files.hold(pickedFiles, false) }, { t: "Remove from the desktop", icon: "undesktop", key: "Delete", f: () => trash() }], App.aboutMenu(i.id, [App.line, { t: "Uninstall...", icon: "trash", danger: true, f: () => App.uninstall(i.id) }]))); return }
         App.menu(x, y, [ { t: many ? "Open " + picked.length + " items" : "Open", icon: "door", key: "Enter", f: () => openAll() },
             i.isDir && !many ? { t: "Open a terminal here", icon: "tablet", f: () => App.terminal(["-D", i.path]) } : null,
