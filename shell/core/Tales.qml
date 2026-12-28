@@ -60,11 +60,13 @@ Singleton {
     readonly property var board: Journal.d.bounty              // { day, base, paid, more, full }
     function has(of) { return of === "opened" ? Object.values(Journal.d.uses).reduce((a, b) => a + b, 0) : Journal.d[of] !== undefined ? Journal.d[of] : (board.more || {})[of] || 0 }
     function count(what) { var m = Object.assign({}, board.more); m[what] = (m[what] || 0) + 1; Journal.d.bounty = Object.assign({}, board, { more: m }) }
-    readonly property var bounties: { var seed = 7; for (var i = 0; i < today.length; i++) seed = (seed * 31 + today.charCodeAt(i)) % 99991
+    // drawn once and written down, so that they stay the same when an update brings new ones
+    readonly property var bounties: { var l = board.day === today ? (board.ids || []).map(id => T.BOUNTIES.find(b => b.id === id)).filter(b => b) : []; return l.length === 3 ? l : draw() }
+    function draw() { var seed = 7; for (var i = 0; i < today.length; i++) seed = (seed * 31 + today.charCodeAt(i)) % 99991
         var l = T.BOUNTIES.slice(), out = []; while (out.length < 3) { seed = (seed * 7919 + 13) % 99991; var b = l.splice(seed % l.length, 1)[0]; if (!out.some(x => x.of === b.of)) out.push(b) } return out }
     function done(b) { if (board.day !== today) return 0; return Math.max(0, Math.min(b.n, has(b.of) - ((board.base || {})[b.of] || 0))) }
     onTodayChanged: morning(); Component.onCompleted: morning()
-    function morning() { if (board.day === today) return; var base = {}; T.BOUNTIES.forEach(b => base[b.of] = has(b.of)); Journal.d.bounty = Object.assign({}, board, { day: today, base: base, paid: [] }) }
+    function morning() { if (board.day === today) return; var base = {}; T.BOUNTIES.forEach(b => base[b.of] = has(b.of)); Journal.d.bounty = Object.assign({}, board, { day: today, base: base, paid: [], ids: draw().map(b => b.id) }) }
     Timer { interval: 2500; repeat: true; running: true; onTriggered: if (s.board.day === s.today) s.bounties.forEach(b => { if (!(s.board.paid || []).includes(b.id) && s.done(b) >= b.n) s.pay(b) }) }
-    function pay(b) { var paid = (board.paid || []).concat([b.id]), all = paid.length >= 3; Journal.d.bounty = Object.assign({}, board, { paid: paid, full: (board.full || 0) + (all ? 1 : 0) }); Journal.earn(all ? 5 : 2); App.blip("done"); App.notify("Bounty paid: " + b.t, all ? "That was the last one for today. Five glints!" : "Two glints for you.") }
+    function pay(b) { var paid = (board.paid || []).concat([b.id]), all = paid.length === 3; Journal.d.bounty = Object.assign({}, board, { paid: paid, full: (board.full || 0) + (all ? 1 : 0) }); Journal.earn(all ? 5 : 2); App.blip("done"); App.notify("Bounty paid: " + b.t, all ? "That was the last one for today. Five glints!" : "Two glints for you.") }
 }
