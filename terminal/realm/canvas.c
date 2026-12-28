@@ -82,6 +82,10 @@ void gauge(int x, int y, int w, float v, rgb full, rgb empty) {
 }
 
 /* ---- to the terminal */
+/* A drawing is written with auto-wrap off. That also tells our foot (terminal/artrow.h) not to wrap it when the window
+ * becomes narrower, which would leave nothing but loose letters: it cuts it off, and brings it back later. */
+#define NOWRAP "\e[?7l"
+#define WRAP "\e[?7h"
 static void add(const char *s, size_t n) { if (len + n > cap) { cap = (len + n) * 2 + 4096; out = realloc(out, cap); } memcpy(out + len, s, n); len += n; }
 static void adds(const char *s) { add(s, strlen(s)); }
 static void addf(const char *fmt, ...) { char s[128]; va_list ap; va_start(ap, fmt); int n = vsnprintf(s, sizeof s, fmt, ap); va_end(ap); add(s, MIN(n, (int)sizeof s - 1)); }
@@ -117,20 +121,21 @@ void show(void) {
 	if (any) { if (colour) adds("\e[0m"); adds("\e[?2026l"); dry = true; flush(); }
 }
 void print_canvas(void) {
-	dry = true;
+	dry = true; if (tty) adds(NOWRAP);
 	for (int y = 0; y < H; y++) {
 		int e = W; while (e && cv[y * W + e - 1].ch == ' ' && (!colour || cv[y * W + e - 1].bg == NONE)) e--;
 		for (int x = 0; x < e; x++) { Cell *c = &cv[y * W + x]; if (c->ch) { dress(c); add_rune(c->ch); } }
 		if (colour && e) { adds("\e[0m"); dry = true; }
 		adds("\n");
 	}
+	if (tty) adds(WRAP);
 	flush();
 }
 
 /* ---- keys */
 static void on_size(int s) { (void)s; resized = true; }
 static void on_end(int s) {                 /* only what a signal may do */
-	const char *b = stage == FULL ? "\e[?2026l\e[0m\e[?1004l\e[?7h\e[?25h\e[?1049l" : "\e[?2026l\r\e[0m\e[?25h\n";
+	const char *b = stage == FULL ? "\e[?2026l\e[0m\e[?1004l\e[?7h\e[?25h\e[?1049l" : "\e[?2026l\r\e[0m" WRAP "\e[?25h\n";
 	if (stage != OFF && write(1, b, strlen(b)) >= 0) tcsetattr(0, TCSANOW, &before);
 	signal(s, SIG_DFL); raise(s);
 }
@@ -150,17 +155,17 @@ void stage_full(void) {
 	adds("\e[?1049h\e[?25l\e[?7l\e[?1004h\e[2J"); flush(); canvas(cols, rows);
 }
 void stage_here(void) {
-	signal(SIGWINCH, on_size); raw(false); stage = HERE; adds("\e[?25l"); for (int i = 0; i < H; i++) adds("\n"); addf("\e[%dA\r", H); flush(); cur_y = 0;
+	signal(SIGWINCH, on_size); raw(false); stage = HERE; adds(NOWRAP "\e[?25l"); for (int i = 0; i < H; i++) adds("\n"); addf("\e[%dA\r", H); flush(); cur_y = 0;
 	for (int i = 0; i < W * H; i++) seen[i] = (Cell){ ' ', 0, NONE, false };
 }
 void curtain(void) {
 	if (stage == OFF) return;
 	if (stage == FULL) adds("\e[0m\e[?1004l\e[?7h\e[?25h\e[?1049l");
-	else { if (H > cur_y) addf("\e[%dB", H - cur_y); adds("\r\e[0m\e[?25h"); }
+	else { if (H > cur_y) addf("\e[%dB", H - cur_y); adds("\r\e[0m" WRAP "\e[?25h"); }
 	flush(); stage = OFF; tcsetattr(0, TCSANOW, &before);
 }
 /* the window got its size a moment after we began: take the lines back, to begin again */
-bool anew(void) { if (!resized) return false; resized = false; if (cur_y) addf("\e[%dA", cur_y); adds("\r\e[J"); flush(); stage = OFF; tcsetattr(0, TCSANOW, &before); measure(); return true; }
+bool anew(void) { if (!resized) return false; resized = false; if (cur_y) addf("\e[%dA", cur_y); adds("\r\e[J" WRAP); flush(); stage = OFF; tcsetattr(0, TCSANOW, &before); measure(); return true; }
 double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec / 1e9; }
 static bool waiting(int ms) { struct pollfd p = { 0, POLLIN, 0 }; return poll(&p, 1, ms) > 0; }
 bool typed(void) { return waiting(0); }

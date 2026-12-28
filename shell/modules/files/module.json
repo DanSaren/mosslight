@@ -16,6 +16,35 @@
       "d": true
     },
     {
+      "k": "fileSort",
+      "t": "Sort files by",
+      "c": [
+        [
+          "name",
+          "Name"
+        ],
+        [
+          "time",
+          "Date"
+        ],
+        [
+          "size",
+          "Size"
+        ],
+        [
+          "type",
+          "Kind"
+        ]
+      ],
+      "d": "name"
+    },
+    {
+      "k": "fileSortBack",
+      "b": 1,
+      "t": "In reverse order",
+      "d": false
+    },
+    {
       "k": "showHidden",
       "b": 1,
       "t": "Show hidden files",

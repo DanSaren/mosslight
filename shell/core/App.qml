@@ -116,6 +116,9 @@ Singleton {
     }
     function start(pr) { if (pr.entry) launchApp(pr.entry); else if (pr.mod) launch(pr.mod.id) }
 
+    // whether it lies on a page that scrolls: there the wheel turns the page, and does not change a setting by accident
+    function paged(item) { for (var p = item.parent; p; p = p.parent) if (p instanceof Flickable && p.contentHeight > p.height + 1) return true; return false }
+
     // ---- things only our compositor can do to the window in front
     function act(t, action) { if (!ctl) { notify("That needs Mosslight's own compositor", "Log out and in again to start it."); return } raise(t); doer.action = action; doer.restart() }
     Timer { id: doer; property string action; interval: 60; onTriggered: a.run([a.bin + "mosslight-ctl", action]) }

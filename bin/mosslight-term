@@ -1,9 +1,15 @@
 #!/bin/sh
-# Opens the terminal in the desktop's colours. "-D dir" chooses the folder; anything else is run as a command.
+# Opens the terminal in the desktop's colours, as large as the last one was. "-D dir" chooses the folder; anything else
+# is run as a command.
 own="$(dirname "$(realpath "$0")")/../native/foot"; "$own" --version >/dev/null 2>&1 || own=foot   # ours has a scroll bar
 cfg="$HOME/.config/mosslight/foot.ini"; rc="$(dirname "$(realpath "$0")")/termrc"
-set -- "$@"; [ -f "$cfg" ] && c="-c" || c=""
+# our foot writes its size here whenever it has changed (terminal/windowsize.c)
+export MOSSLIGHT_TERM_SIZE="${XDG_STATE_HOME:-$HOME/.local/state}/mosslight/terminal-size"; mkdir -p "${MOSSLIGHT_TERM_SIZE%/*}"
+size=; [ -r "$MOSSLIGHT_TERM_SIZE" ] && read -r size < "$MOSSLIGHT_TERM_SIZE"
+case "$size" in *[!0-9x]*|x*|*x|*x*x*|[0-9]x*|*x[0-9]|??????????*) size= ;; *x*) ;; *) size= ;; esac
+[ -f "$cfg" ] || cfg=
+start() { exec nice -n 2 "$own" ${cfg:+-c "$cfg"} ${size:+--window-size-pixels="$size"} "$@"; }
 if [ $# -eq 0 ] || { [ "$1" = -D ] && [ $# -eq 2 ]; }; then
-  case "${SHELL##*/}" in bash|"") exec nice -n 2 "$own" ${c:+-c "$cfg"} "$@" bash --rcfile "$rc" -i ;; esac
+  case "${SHELL##*/}" in bash|"") start "$@" bash --rcfile "$rc" -i ;; esac
 fi
-exec nice -n 2 "$own" ${c:+-c "$cfg"} "$@"
+start "$@"

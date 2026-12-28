@@ -16,7 +16,7 @@ FloatingWindow {
     property int last: -1
     property string dialog: ""
     property string note: ""
-    property string sort: "name"; property bool rev: false;
+    readonly property string sort: Config.s.fileSort; readonly property bool rev: Config.s.fileSortBack
     property string dropOn: ""
     readonly property string trash: App.home + "/.local/share/Trash/files"
     readonly property bool inTrash: path === trash || path.startsWith(trash + "/")
@@ -31,14 +31,15 @@ FloatingWindow {
     function forth() { if (ahead.length) { var h = ahead.slice(), p = h.pop(); ahead = h; go(p, "ahead") } }
     function up() { if (path !== "/") go(path.replace(/\/[^/]*$/, "") || "/") }
     function open(p, dir) { dir ? go(p) : App.openPath(p) }
-    function by(k) { if (sort === k) rev = !rev; else { sort = k; rev = false } }
+    function by(k) { if (sort === k) Config.s.fileSortBack = !rev; else { Config.s.fileSort = k; Config.s.fileSortBack = false } }
+    function refresh() { var p = path; path = "/"; path = p; space.running = true }
 
     // ---- doing things
     function op(args) { if (fs.running) { note = "Still working on the last request"; return } note = "Working..."; fs.command = [App.bin + "mosslight-fs"].concat(args); fs.running = true; sel = ({}) }
     function hold(cut) { if (picked.length) { Files.hold(picked, cut); note = picked.length + (cut ? " ready to move" : " copied") } }
-    function paste() { Files.paste(path, op) }
+    function paste() { Files.paste(path, op, () => note = "There are no files to paste") }
     function about(p) { App.properties(p) }
-    Process { id: fs; stdout: StdioCollector { onStreamFinished: { try { var r = JSON.parse(text); w.note = r.ok ? r.say || "Done" : r.error } catch (e) { w.note = "That did not work" } space.running = true } } }
+    Process { id: fs; stdout: StdioCollector { onStreamFinished: { try { var r = JSON.parse(text); w.note = r.ok ? r.say || "Done" : r.error } catch (e) { w.note = "That did not work" } space.running = true; Files.look() } } }
     // the one it was opened for, as soon as the list is there
     Timer { interval: 120; repeat: true; running: w.show !== "" && w.visible; property int tries: 0; onTriggered: { var i = fm.indexOf(App.fileUrl(w.show)); if (i >= 0) { w.click(i, fm.get(i, "filePath"), 0); gv.positionViewAtIndex(i, GridView.Center) } if (i >= 0 || ++tries > 25) w.show = "" } }
     property var disk: ({ size: 0, free: 0 })
@@ -65,13 +66,22 @@ FloatingWindow {
             { t: "Compress", icon: "archive", f: () => w.op(["pack", w.path].concat(w.picked)) }, !many && /\.(zip|tar|tgz|tar\.\w+)$/i.test(n) ? { t: "Extract here", icon: "archive", f: () => w.op(["unpack", w.path, p]) } : null, { line: true },
             { t: "Move to Trash", icon: "trash", danger: true, key: "Delete", f: () => w.ask("trash") }, { line: true }, { t: "Properties", icon: "info", key: "Alt + Enter", off: many, f: () => w.about(p) } ].filter(i => i) }
     function trashMenu() { return [{ t: "Put back", icon: "undo", off: !picked.length || path !== trash, f: () => op(["restore"].concat(picked)) }, { t: "Empty Trash", icon: "trash", danger: true, off: !fm.count, f: () => ask("empty") }] }
-    function spaceMenu() { return inTrash ? trashMenu() : [ { t: "New folder", icon: "folder", key: "Ctrl + Shift + N", f: () => w.ask("mkdir") }, { t: "New file", icon: "file", f: () => w.ask("touch") }, { t: "Paste", icon: "paste", key: "Ctrl + V", f: () => w.paste() }, { t: "Undo", icon: "undo", key: "Ctrl + Z", f: () => w.op(["undo"]) }, { line: true },
-        { t: "Sort by", icon: "list", row: [["name", "A–Z"], ["time", "Date"], ["size", "Size"], ["type", "Kind"]].map(q => ({ t: q[1], f: () => w.by(q[0]) })) }, { t: "As a grid", icon: "grid", on: Config.s.fileGrid, f: () => Config.s.fileGrid = !Config.s.fileGrid }, { t: "Hidden files", icon: "eye", key: "Ctrl + H", on: Config.s.showHidden, f: () => Config.s.showHidden = !Config.s.showHidden }, { line: true },
-        { t: "Select all", icon: "tick", key: "Ctrl + A", f: () => w.all() }, { t: "Open a terminal here", icon: "tablet", f: () => App.terminal(["-D", w.path]) }, { t: "Copy as path", icon: "link", f: () => { App.copyText(w.path); w.note = "Path copied" } }, { line: true }, { t: "Properties", icon: "info", f: () => w.about(w.path) } ] }
+    // for the folder itself: a right click where no file is
+    function spaceMenu() { if (inTrash) return trashMenu()
+        var z = Config.s.zoomFiles, g = Config.s.fileGrid, n = Files.clip.paths.length, pinned = Config.s.places.includes(path)
+        var look = (t, grid, size) => ({ t: t, on: grid === g && (!grid || Math.abs(z - size) < .16), f: () => { Config.s.fileGrid = grid; if (grid) Config.s.zoomFiles = size } })
+        return [ { t: "View", icon: g ? "grid" : "list", row: [look("List", false), look("S", true, .7), look("M", true, 1), look("L", true, 1.6)] },
+            { t: "Sort by", icon: "sort", row: [["name", "Name"], ["time", "Date"], ["size", "Size"], ["type", "Kind"]].map(q => ({ t: q[1] + (sort === q[0] ? rev ? " ▾" : " ▴" : ""), on: sort === q[0], f: () => w.by(q[0]) })) },
+            { t: "Hidden files", icon: "eye", key: "Ctrl + H", on: Config.s.showHidden, f: () => Config.s.showHidden = !Config.s.showHidden }, { t: "Refresh", icon: "refresh", key: "F5", f: () => w.refresh() }, App.line,
+            { t: n > 1 ? "Paste " + n + " items" : "Paste", icon: "paste", key: "Ctrl + V", f: () => w.paste() }, { t: "Undo", icon: "undo", key: "Ctrl + Z", off: !Files.canUndo, f: () => w.op(["undo"]) }, { t: "Select all", icon: "tick", key: "Ctrl + A", off: !fm.count, f: () => w.all() }, App.line,
+            { t: "New folder", icon: "folder", key: "Ctrl + Shift + N", f: () => w.ask("mkdir") }, { t: "New file", icon: "file", f: () => w.ask("touch") }, App.line,
+            { t: "Open a terminal here", icon: "tablet", f: () => App.terminal(["-D", w.path]) }, { t: "Open in a new window", icon: "satchel", key: "Ctrl + N", f: () => App.openFiles(w.path) }, { t: pinned ? "Remove from Places" : "Add to Places", icon: "heart", off: path === App.home, f: () => Config.flip("places", w.path) }, { t: "Copy as path", icon: "link", f: () => { App.copyText(w.path); w.note = "Path copied" } }, App.line,
+            { t: "Properties", icon: "info", f: () => w.about(w.path) } ] }
     function all() { var s = {}; for (var i = 0; i < fm.count; i++) s[fm.get(i, "filePath")] = true; sel = s }
 
     // ---- places
     Rectangle { id: side; width: 188; height: parent.height; color: Theme.panel; Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Qt.alpha(Theme.edge, .4) }
+        Glide { view: pf }
         Flickable { id: pf; anchors { fill: parent; bottomMargin: 62 } contentHeight: pc.height + 20; clip: true; boundsBehavior: Flickable.StopAtBounds
             Column { id: pc; x: 10; y: 14; width: parent.width - 20; spacing: 2
                 Title { text: "Places"; x: 4 } Item { width: 1; height: 6 }
@@ -86,6 +96,7 @@ FloatingWindow {
             Label { text: Files.size(w.disk.free) + " free"; faint: true; add: -2 } Item { width: parent.width; height: 12; Surface { role: "field"; anchors.fill: parent } Rectangle { x: 3; y: 3; height: 6; width: (parent.width - 6) * (1 - w.disk.free / Math.max(1, w.disk.size)); color: w.disk.free / w.disk.size < .1 ? Theme.danger : Theme.accent } } } }
 
     Item { id: main; anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 16 }
+        MouseArea { id: rim; anchors { fill: parent; margins: -16 } acceptedButtons: Qt.RightButton; onPressed: m => { keys.forceActiveFocus(); w.sel = ({}); pm.pop(rim, m, w.spaceMenu()) } }
         Item { id: bar; width: parent.width; height: 36
             Row { id: nav; spacing: 4; Btn { width: 36; height: 36; text: "‹"; tip: "Back  (Alt + Left)"; enabled: w.hist.length > 0; onClicked: w.back() } Btn { width: 36; height: 36; text: "›"; tip: "Forward  (Alt + Right)"; enabled: w.ahead.length > 0; onClicked: w.forth() } Btn { width: 36; height: 36; text: "↑"; tip: "Up  (Backspace)"; enabled: w.path !== "/"; onClicked: w.up() } }
             // the path: click a part to go there, click beside it to type
@@ -104,7 +115,7 @@ FloatingWindow {
                 if (c && e.key === Qt.Key_Z) w.op(["undo"]); else if (c && e.key === Qt.Key_D && w.picked.length) w.op(["copy", w.path].concat(w.picked)); else if (c && e.key === Qt.Key_C) w.hold(false); else if (c && e.key === Qt.Key_X) w.hold(true); else if (c && e.key === Qt.Key_V) w.paste()
                 else if (c && e.key === Qt.Key_A) w.all(); else if (c && (e.key === Qt.Key_F)) search.input.forceActiveFocus(); else if (c && e.key === Qt.Key_L) { crumbs.typing = true; loc.text = w.path; loc.input.forceActiveFocus(); loc.input.selectAll() } else if (c && e.key === Qt.Key_N) { if (e.modifiers & Qt.ShiftModifier) w.ask("mkdir"); else App.openFiles(w.path) } else if (c && e.key === Qt.Key_W) w.visible = false
                 else if (alt && e.key === Qt.Key_Left) w.back(); else if (alt && e.key === Qt.Key_Right) w.forth(); else if (alt && e.key === Qt.Key_Up) w.up(); else if (alt && e.key === Qt.Key_Return && w.picked.length === 1) w.about(w.picked[0])
-                else if (c && e.key === Qt.Key_H) Config.s.showHidden = !Config.s.showHidden; else if (e.key === Qt.Key_Backspace) w.up(); else if (e.key === Qt.Key_F5) { var p = w.path; w.path = "/"; w.path = p }
+                else if (c && e.key === Qt.Key_H) Config.s.showHidden = !Config.s.showHidden; else if (e.key === Qt.Key_Backspace) w.up(); else if (e.key === Qt.Key_F5) w.refresh()
                 else if (e.key === Qt.Key_F2 && w.picked.length === 1) w.ask("rename"); else if (e.key === Qt.Key_Delete && w.picked.length && !w.inTrash) w.ask("trash")
                 else if (e.key === Qt.Key_Return && w.last >= 0) w.open(fm.get(w.last, "filePath"), fm.get(w.last, "fileIsDir"))
                 else if ([Qt.Key_Down, Qt.Key_Up, Qt.Key_Left, Qt.Key_Right, Qt.Key_Home, Qt.Key_End].includes(e.key) && fm.count) { var n = Config.s.fileGrid ? Math.floor(gv.width / gv.cellWidth) : 1, d = e.key === Qt.Key_Down ? n : e.key === Qt.Key_Up ? -n : e.key === Qt.Key_Right ? 1 : -1, j = e.key === Qt.Key_Home ? 0 : e.key === Qt.Key_End ? fm.count - 1 : Math.max(0, Math.min(fm.count - 1, w.last < 0 ? 0 : w.last + d)); w.click(j, fm.get(j, "filePath"), e.modifiers & Qt.ShiftModifier); w.last = e.modifiers & Qt.ShiftModifier ? w.last : j; gv.positionViewAtIndex(j, GridView.Contain) }
@@ -118,6 +129,7 @@ FloatingWindow {
             DropArea { anchors.fill: parent; onPositionChanged: g => { var q = mapToItem(gv, g.x, g.y), i = gv.indexAt(q.x, q.y + gv.contentY); w.dropOn = i >= 0 && fm.get(i, "fileIsDir") && !w.sel[fm.get(i, "filePath")] ? fm.get(i, "filePath") : "" } onExited: w.dropOn = ""; onDropped: g => { var t = w.dropOn || w.path; w.dropOn = ""; w.receiveDrop(g, t) } Rectangle { visible: parent.containsDrag && !w.dropOn; anchors.fill: parent; color: Qt.alpha(Theme.spell, .08); radius: Theme.r; border { width: 2; color: Theme.spell } } }
             GridView { id: gv; readonly property bool g: Config.s.fileGrid; readonly property int px: Math.round(56 * Config.s.zoomFiles); anchors { fill: parent; rightMargin: 16 } clip: true; model: fm; interactive: false; boundsBehavior: Flickable.StopAtBounds; cellWidth: g ? Math.floor(width / Math.max(1, Math.floor(width / (px + 64)))) : width; cellHeight: g ? px + 54 : 34
                 add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.ms } }
+                footer: Item { width: 1; height: 40 }   // room to click below the last one, however many there are
                 delegate: Item { id: it; required property string fileName; required property string filePath; required property bool fileIsDir; required property var fileSize; required property var fileModified; required property int index
                     readonly property bool g: gv.g; readonly property bool on: !!w.sel[filePath]
                     width: gv.cellWidth; height: gv.cellHeight; opacity: dr.active || (Files.clip.cut && Files.clip.paths.includes(filePath)) ? 0.45 : 1
@@ -125,19 +137,18 @@ FloatingWindow {
                     Item { id: pic; x: it.g ? (it.width - gv.px) / 2 : 10; y: it.g ? 8 : 5; width: it.g ? gv.px : 24; height: width
                         Icon { visible: !th.visible; name: Files.icon(it.fileName, it.fileIsDir); size: parent.width; scale: ia.containsMouse && it.g ? 1.08 : 1; Behavior on scale { NumberAnimation { duration: Theme.ms; easing.type: Easing.OutBack } } }
                         Image { id: th; visible: status === Image.Ready; asynchronous: true; source: !it.fileIsDir && Files.icon(it.fileName, false) === "image" && it.fileSize < 2e7 ? App.fileUrl(it.filePath) : ""; sourceSize: Qt.size(gv.px * 1.3, gv.px); fillMode: Image.PreserveAspectFit; anchors.centerIn: parent; width: parent.width * 1.2; height: parent.height } }
-                    Label { x: it.g ? 6 : 44; y: it.g ? gv.px + 12 : 0; width: it.g ? it.width - 12 : it.width - 320; height: it.g ? undefined : it.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: it.g ? Text.AlignHCenter : Text.AlignLeft; wrapMode: it.g ? Text.Wrap : Text.NoWrap; maximumLineCount: it.g ? 2 : 1; elide: Text.ElideRight; text: it.fileName; add: -1; lineHeight: .88 }
-                    Label { visible: !it.g; x: it.width - 268; height: parent.height; verticalAlignment: Text.AlignVCenter; text: it.fileIsDir ? "" : Files.size(it.fileSize); faint: true; add: -1 }
-                    Label { visible: !it.g; x: it.width - 168; height: parent.height; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(it.fileModified, "d MMM yyyy HH:mm"); faint: true; add: -1 }
+                    function blank(x) { if (g) return false; var on = l => l.text !== "" && x > l.x - 8 && x < l.x + l.contentWidth + 8; return x > pic.x + pic.width + 4 && !on(nm) && !on(sz) && !on(tm) }
+                    Label { id: nm; x: it.g ? 6 : 44; y: it.g ? gv.px + 12 : 0; width: it.g ? it.width - 12 : it.width - 320; height: it.g ? undefined : it.height; verticalAlignment: Text.AlignVCenter; horizontalAlignment: it.g ? Text.AlignHCenter : Text.AlignLeft; wrapMode: it.g ? Text.Wrap : Text.NoWrap; maximumLineCount: it.g ? 2 : 1; elide: Text.ElideRight; text: it.fileName; add: -1; lineHeight: .88 }
+                    Label { id: sz; visible: !it.g; x: it.width - 268; height: parent.height; verticalAlignment: Text.AlignVCenter; text: it.fileIsDir ? "" : Files.size(it.fileSize); faint: true; add: -1 }
+                    Label { id: tm; visible: !it.g; x: it.width - 168; height: parent.height; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(it.fileModified, "d MMM yyyy HH:mm"); faint: true; add: -1 }
                     HoverTip { over: ia.containsMouse && it.g; title: it.fileName; text: (it.fileIsDir ? "Folder" : Files.size(it.fileSize)) + "  ·  " + Qt.formatDateTime(it.fileModified, "d MMM yyyy HH:mm") }
                     DragOut { id: dr; paths: w.picked }
                     MouseArea { id: ia; anchors.fill: parent; hoverEnabled: true; preventStealing: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton; property point from; property bool was
-                        onPressed: m => { from = Qt.point(m.x, m.y); was = it.on; if (!it.on || m.modifiers) w.click(it.index, it.filePath, m.modifiers); else { w.last = it.index; keys.forceActiveFocus() } if (m.button === Qt.RightButton) pm.pop(ia, m, w.itemMenu(it.filePath, it.fileIsDir)) }
+                        onPressed: m => { from = Qt.point(m.x, m.y); was = it.on; if (m.button === Qt.RightButton && !it.on && it.blank(m.x)) { w.sel = ({}); keys.forceActiveFocus(); pm.pop(ia, m, w.spaceMenu()); return } if (!it.on || m.modifiers) w.click(it.index, it.filePath, m.modifiers); else { w.last = it.index; keys.forceActiveFocus() } if (m.button === Qt.RightButton) pm.pop(ia, m, w.itemMenu(it.filePath, it.fileIsDir)) }
                         onClicked: m => { if (m.button === Qt.MiddleButton && it.fileIsDir) App.openFiles(it.filePath); else if (m.button === Qt.LeftButton && was && !m.modifiers) w.click(it.index, it.filePath, 0) }
                         onPositionChanged: m => { if (pressedButtons & Qt.LeftButton && !dr.active && Math.abs(m.x - from.x) + Math.abs(m.y - from.y) > 9) dr.begin(pic, pic.width / 2, pic.height / 2) }
                         onDoubleClicked: m => { if (m.button === Qt.LeftButton) w.open(it.filePath, it.fileIsDir) }
                         onWheel: q => { q.accepted = false } } } }
-            WheelHandler { acceptedModifiers: Qt.NoModifier; onWheel: q => { var m = Math.max(0, gv.contentHeight - gv.height); glide.to = Math.max(gv.originY, Math.min(gv.originY + m, (glide.running ? glide.to : gv.contentY) - q.angleDelta.y)); glide.restart() } }
-            NumberAnimation { id: glide; target: gv; property: "contentY"; duration: Theme.ms * 1.2; easing.type: Easing.OutCubic }
             Scroll { target: gv }
             Rectangle { id: rub; visible: space_.band; color: Qt.alpha(Theme.spell, .14); border { width: 1; color: Theme.spell } }
             Column { anchors.centerIn: parent; spacing: 10; visible: fm.status === FolderListModel.Ready && fm.count === 0; Icon { anchors.horizontalCenter: parent.horizontalCenter; name: search.text ? "lens" : w.inTrash ? "trash" : "folder"; size: 72; opacity: .5 } Label { anchors.horizontalCenter: parent.horizontalCenter; text: search.text ? "Nothing matches" : w.inTrash ? "The Trash is empty" : "This folder is empty"; faint: true } }

@@ -15,7 +15,7 @@ Item {
     MouseArea { id: a; anchors.fill: parent; hoverEnabled: true; preventStealing: true; cursorShape: Qt.PointingHandCursor
         function go(x) { s.moved(s.from + Math.max(0, Math.min(1, (x - 11) / (width - 22))) * (s.to - s.from)) }
         onPressed: m => go(m.x); onPositionChanged: m => { if (pressed) go(m.x) }
-        onWheel: w => s.nudge(w.angleDelta.y > 0 ? 1 : -1) }
+        onWheel: w => { if (App.paged(s)) w.accepted = false; else s.nudge(w.angleDelta.y > 0 ? 1 : -1) } }
     Keys.onRightPressed: nudge(1)
     Keys.onLeftPressed: nudge(-1)
 }

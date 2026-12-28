@@ -38,10 +38,11 @@ Item { id: n
             Label { visible: !tx.text && !tx.activeFocus; text: "Click to write..."; color: n.ink[3] }
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; cursorShape: Qt.IBeamCursor; onClicked: m => { tx.forceActiveFocus(); var q = mapToItem(null, m.x, m.y); App.menu(q.x, q.y, [{ t: "Cut", icon: "scissors", off: !tx.selectedText, f: () => tx.cut() }, { t: "Copy", icon: "copy", off: !tx.selectedText, f: () => tx.copy() }, { t: "Paste", icon: "paste", off: !tx.canPaste, f: () => tx.paste() }, { t: "Select all", icon: "tick", off: !tx.text, f: () => tx.selectAll() }, App.line,
                 { t: "Make it a quest", icon: "quest", off: !tx.selectedText && !tx.text.trim(), f: () => Journal.addQuest((tx.selectedText || tx.text).split("\n")[0].slice(0, 120)) }, { t: "Another sheet", icon: "plus", f: () => n.host.more() } ]) } } } }
+    Glide { id: gl; view: fl }
     // a scroll bar in the colours of the sheet
     Item { id: sb; readonly property real part: fl.visibleArea.heightRatio; visible: part < .995; anchors { right: parent.right; rightMargin: 7; top: fl.top; bottom: fl.bottom } width: 10
         Rectangle { anchors.fill: parent; radius: 5; color: Qt.alpha(n.ink[2], .12) }
         Rectangle { id: th; width: parent.width; height: Math.max(24, parent.height * sb.part); radius: 5; y: sb.part < 1 ? fl.visibleArea.yPosition / (1 - sb.part) * (parent.height - height) : 0; color: Qt.alpha(n.ink[3], sm.pressed || sm.containsMouse ? 1 : .75) }
-        MouseArea { id: sm; anchors { fill: parent; leftMargin: -4; rightMargin: -4 } hoverEnabled: true; preventStealing: true; property real grab: 0; function go(y) { fl.contentY = Math.max(0, Math.min(1, y / Math.max(1, sb.height - th.height))) * (fl.contentHeight - fl.height) }
+        MouseArea { id: sm; anchors { fill: parent; leftMargin: -4; rightMargin: -4 } hoverEnabled: true; preventStealing: true; property real grab: 0; function go(y) { gl.stop(); fl.contentY = Math.max(0, Math.min(1, y / Math.max(1, sb.height - th.height))) * (fl.contentHeight - fl.height) }
             onPressed: m => { grab = m.y >= th.y && m.y <= th.y + th.height ? m.y - th.y : th.height / 2; go(m.y - grab) } onPositionChanged: m => { if (pressed) go(m.y - grab) } } }
 }

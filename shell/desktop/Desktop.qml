@@ -92,7 +92,7 @@ FocusScope {
         App.menu(x, y, [ { t: "New folder", icon: "folder", f: () => make("mkdir") }, { t: "New note", icon: "file", f: () => make("touch") },
             { t: "Paste", icon: "paste", key: "Ctrl + V", f: () => paste() }, App.line,
             { t: "Sort icons", icon: "list", row: [["name", "A–Z"], ["kind", "Kind"], ["time", "New"]].map(q => ({ t: q[1], f: () => arrange(q[0]) })) },
-            { t: "Icon size", icon: "grid", row: [[48, "S"], [64, "M"], [84, "L"]].map(q => ({ t: q[1], f: () => Config.s.iconSize = q[0] })) },
+            { t: "Icon size", icon: "grid", row: [[48, "S"], [64, "M"], [84, "L"]].map(q => ({ t: q[1], on: Config.s.iconSize === q[0], f: () => Config.s.iconSize = q[0] })) },
             { t: "Widgets", icon: "puzzle", f: () => App.settings("Widgets") }, App.line,
             { t: "Next world", icon: "globe", f: () => App.nextWorld() }, { t: "Next style", icon: "palette", key: Config.pretty(Config.keyFor("style")), f: () => App.nextStyle() },
             { t: Config.s.animate ? "Pause the scenery" : "Wake the scenery", icon: "crystal", f: () => Config.s.animate = !Config.s.animate }, App.line,
