@@ -2,6 +2,25 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.5.0
+**All fifteen worlds are painted anew**, by hand so to speak: brush strokes, ink, leaves and grass instead of plastic-looking scenery, and in every place something is going on. A dragon sleeps on its hoard, a train waits at the last station, a raven keeps the gate of the moor, cats as tall as houses guard the oasis. Sharper as well, made for screens of 1920x1080 and up.
+
+**Every style shows every world.** Retro pixels and Soft paint used to know only a few places properly. They are now a look that any world gets, also your own.
+
+**Calmer.** Fewer things drift by, slower and smaller; the birds, the cartoon fish and the flickering flames are gone, and lanterns breathe instead. The scenery takes about a third of the processor time it did. *Depth*, where the picture follows the mouse, is off unless you switch it on.
+
+**Files**
+- Right-click an empty spot for a menu of the folder: view, sort, refresh, paste, undo, new, terminal, Places, properties. In the list, the empty part of a row counts as an empty spot, and there is always some room below the last file.
+- How files are sorted is remembered.
+
+**The mouse wheel scrolls every window with a scroll bar**, smoothly. In Settings it no longer changes a slider that happens to be under the mouse.
+
+**Terminal**
+- Drawings survive a resize: they are cut off when the window becomes narrower, and whole again when there is room.
+- A new terminal opens as large as the last one was.
+
+**For those who build on it**: a world is one folder with all that belongs to it, and says with `tags` what kind of place it is. Nothing else knows worlds by name. A `worlds/<id>.json` of your own keeps working. See MODULES.md.
+
 ## 1.4.0
 **The terminal got its share of the magic**, drawn in letters and colour. Open a new one, and type `spells`.
 

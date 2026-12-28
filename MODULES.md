@@ -5,7 +5,7 @@ Built-in things live in `shell/`. **Yours go in `~/.config/mosslight/`**, with t
 built-in one with the same id. After adding something: *Settings > Modules > Look again*, or log in again.
 `mosslight-index --check` lists what was found and explains what is wrong with anything that was skipped.
 
-    styles/<id>/style.json      how things are drawn       worlds/<id>.json          a place
+    styles/<id>/style.json      how things are drawn       worlds/<id>/world.json    a place
     modules/<id>/module.json    a feature                  companions/<id>.json      somebody who lives there
     terminal/spells/<name>      a word for the terminal    terminal/prompts/<id>.sh  a prompt
     terminal/art/...            drawings made of letters
@@ -29,7 +29,7 @@ By hand, it is a text file:
 | `palette` | nine colours, or `"world"` to follow the world |
 | `surface` | `art` (carved pictures), `round`, `block`, or a `.qml` file in the folder that draws surfaces itself |
 | `art` | `metal iron stone button on gem gemOn wood`: colours of the carved pieces |
-| `scene` | `rendered` (3D pictures), `painted`, `pixel` |
+| `scene` | how the world is shown: `rendered` (as it was painted), `painted` (softer), `pixel` |
 | `look` | for `round`: `opacity`, `gloss`, `line` (percent) and `lineWidth` |
 | `font`, `titleFont`, `fontAdd`, `fonts` | faces, extra size, and font files in the folder to load |
 | `magic` | window effect it prefers: an `id` from `shell/core/schools.json`, or `off` |
@@ -70,7 +70,9 @@ last entries; `Head`, `Heading`, `Plate`, `Choice` and `Hint` make a window look
                       Hours    start(minutes, name)     Tales    expeditions, trinkets, garden, bounties
                       Friends  main here name(c)
     import qs.kit     Frame Surface Btn Field Slide Check Label Title Icon Slot Rule Scroll Menu MenuPopup HoverTip DragOut
-                      ColorPick Spectrum Friend Burst Unveil
+                      ColorPick Spectrum Friend Burst Unveil Glide
+
+Whatever scrolls gets a `Scroll { target: theList }` beside it: that is the bar and the mouse wheel in one (`Glide` is the wheel alone).
 
 Two rules keep everything consistent and fast: **never ask which style is on** (use `Surface { role: "btn" }` and
 `Theme.*`), and **never animate on your own timer** (multiply durations by `Theme.ms`, use `App.fps`).
@@ -91,12 +93,30 @@ In the `.json`: `gait` is `walk`, `hop` or `fly`; `speed` and all places count i
 round; `lines` is what only this one says (`hello morning day evening night pet call quest rain glint focus busy`).
 
 ## A new world
-`worlds/<id>.json` (copy one) needs `name` and `palette`. `air` picks what drifts by (`fly leaf petal seed spore ember bubble
-sand dust page spray`), `hours` when Journey visits; worlds that share an hour take turns by the day.
-- For the 3D style: `art/scenes/<id>-day-bg.png`, `-fg.png` and `.json`, and `dawn`, `dusk`, `night` if it has a sky. Ours are
-  written in `render/scenes.h` and `scenes-more.h`; `native/scene <id> day 480 270 /tmp/look` shows a small one in seconds.
-- For Soft paint and Retro pixels: `draw.<id>` in `shell/scene/paint.js`, in four layers from the sky to the ground.
-- Keep the band where companions walk (86% of the way down) firm ground.
+A world is one folder, `worlds/<id>/`, with everything that belongs to it. Only the first file has to be there; the rest of the
+desktop asks what a world has and what it is like, never which one it is.
+
+| file | what for |
+|---|---|
+| `world.json` | `name`, `blurb`, `palette` (nine colours), `air` (what drifts by at `day` and `night`: `fly leaf petal seed spore ember bubble sand dust page spray snow`), `hours` when Journey visits (worlds that share an hour take turns by the day), `tags`, and if needed `outdoors: false`, `cold`, `dry`, `ground` (how far down companions walk, 0 to 1, usually .89) and `best` (the time of day for its small picture) |
+| `day.jpg` | the picture. `dawn`, `dusk` and `night` too, if it has a sky; any size, PNG as well. Without one, a simple landscape is drawn in its colours |
+| `day-front.png` | what stands in front of the companions, transparent elsewhere |
+| `day.json` | its lamps, which glow softly: `{"lamps": [{"x": .42, "y": .65, "s": .09, "kind": 2, "c": [1, .7, .35]}]}` with `kind` 1 for fire, 2 for a steady light |
+| `thumb.jpg` | small, for the gallery |
+| `letters.txt` | how it looks in the terminal (see `terminal/art/README.md`); without it, a landscape that fits anywhere |
+| `ambience.wav` | what it sounds like, going round |
+
+**`tags`** say what kind of place it is, in single words: `cave cold ember ghost machine water` decide which fish live there,
+`meadow road barrow stair star` where expeditions lead. A new feature that wants a certain kind of place should ask for a tag:
+`Registry.scenery("cave")` in QML, `world_is("cave cold")` in the terminal's C, `$ML_TAGS` in a shell.
+
+**Painted like ours:** a file `render/worlds/<id>.c` describes the shapes, light, sky and plants (`render/world.h` lists what
+there is, `worlds/props.h` has houses, trees, lanterns, chests...), and `render/all.sh <id>` does the rest: it builds the place in
+three dimensions and paints it with brush strokes, leaves, grass and ink, once for every time of the day.
+`native/worlds <id> 640 360 /tmp dusk` gives a small one in seconds.
+
+**Looks:** a style asks for `"scene": "rendered"`, `"painted"` (soft) or `"pixel"`. That is a filter over the picture, so every
+world has every look. A new one is a function in `LOOKS` in `render/scene.c`.
 
 ## A new school of magic
 `compositor/anim-effects.c`, `anim-spells.c` and `anim-schools.c`: an effect is a play in acts, `CAST` (the spell alone), `REVEAL` (the
@@ -116,7 +136,7 @@ Settings; then a bash function `__ml_face` that sets `PS1`. It may use `$rc` (wh
 `$took`, `$__ml_hp` and `$__ml_most` (half hearts), and the colours `$A $B $E $D $T $R $S` (accent, second accent, edge, dim,
 text, danger, magic; `$X` ends them). Start no programs in it: it runs before every line.
 
-**A drawing:** `terminal/art/README.md` explains the files. A new world without `art/worlds/<id>.txt` gets the forest's.
+**A drawing:** `terminal/art/README.md` explains the files. That of a world lies in the world's own folder, as `letters.txt`.
 
 **A spell in C:** a new file in `terminal/realm/`, nothing else:
 

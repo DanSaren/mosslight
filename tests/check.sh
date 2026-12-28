@@ -17,6 +17,8 @@ for f in $scripts; do
   case "$f" in terminal/prompts/*.sh|bin/termrc) bash -n "$f" || no "$f" ;; esac
 done
 if command -v shellcheck > /dev/null; then shellcheck -S error "${sh[@]}" install/lib.sh || no "shellcheck"; fi
+# a world that comes along has everything that belongs to one
+for d in shell/worlds/*/; do for f in world.json thumb.jpg day.jpg day.json letters.txt ambience.wav; do [ -s "$d$f" ] || no "$d has no $f"; done; done
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 HOME=$tmp bin/mosslight-index --check 2> "$tmp/err" || no "mosslight-index"; [ -s "$tmp/err" ] && { cat "$tmp/err"; no "parts of the desktop were skipped"; }
 if command -v pacman > /dev/null; then

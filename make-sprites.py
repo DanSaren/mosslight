@@ -92,7 +92,7 @@ def amb(name, layers, extra=None):
     if extra: extra(d)
     F = int(1.6 * R)
     for i in range(F): d[i] *= i / F; d[-1 - i] *= i / F
-    save('amb-' + name, d, .5)
+    save('amb-rain' if name == 'rain' else f'../shell/worlds/{name}/ambience', d, .5)
 def chirps(d):
     for _ in range(26):
         s = int(rnd.uniform(1, 34) * R); f = rnd.uniform(3900, 4500)

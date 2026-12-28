@@ -23,7 +23,7 @@ Item { id: r
     property bool none                      // this world has no picture: draw a simple one in its colours
     property string want; property string shown; property string mended
     function fetch() { if (custom || width < 100 || !shown) return; var q = [shown, Theme.phase, Math.round(width) + 2 * pad, Math.round(height) + pad, look].join(" "); if (q === want) return; want = q; fit.kick() }
-    function show(l) { var p = l.split("\t"); none = p.length < 3; back = none ? "" : p[0]; fore = none ? "" : p[1]; try { lamps = none ? [] : JSON.parse(p[2]).lamps } catch (e) { lamps = [] } snap.restart() }
+    function show(l) { var p = l.split("\t"); none = p.length < 3; back = none ? "" : p[0]; fore = none ? "" : p[1]; try { lamps = none ? [] : JSON.parse(p[2]).lamps } catch (e) { lamps = [] } snap.restart(); if (none) reveal() }
     Process { id: fit; property string doing
         function kick() { if (running || !r.want || r.want === doing) return; doing = r.want; command = [App.bin + "mosslight-scenes", "fit"].concat(doing.split(" ")); running = true }
         onExited: if (doing !== r.want) { doing = ""; kick() }
@@ -39,7 +39,9 @@ Item { id: r
     onCustomChanged: fetch()
     Connections { target: Theme; function onPhaseChanged() { r.fetch() } function onWorldChanged() { veil.opacity = 1; swap.restart() } }
     Timer { id: swap; interval: Theme.ms ? 320 : 1; onTriggered: { r.shown = Theme.world; r.fetch(); lift.restart() } }
-    Timer { id: lift; interval: 60; onTriggered: veil.opacity = 0 }
+    // the curtain opens as soon as the new picture is there, and in any case after a moment
+    Timer { id: lift; interval: 1500; onTriggered: r.reveal() }
+    function reveal() { if (!swap.running) { lift.stop(); veil.opacity = 0 } }
     // the lock screen shows the same picture
     Timer { id: snap; interval: 2500; onTriggered: if (r.back && !r.custom) App.run(["ln", "-sfn", r.back, App.home + "/.cache/mosslight-lock.png"]) }
 
@@ -56,7 +58,7 @@ Item { id: r
     Item { anchors.fill: parent; visible: !r.custom
         Sheet { id: far; depth: 10
             Loader { anchors.fill: parent; active: r.none; sourceComponent: Plain {} }
-            Painting { visible: !!r.back; source: r.back ? App.fileUrl(r.back) : "" }
+            Painting { visible: !!r.back; source: r.back ? App.fileUrl(r.back) : ""; onStatusChanged: if (status === Image.Ready) r.reveal() }
             Repeater { model: r.pixel ? [] : r.lamps; Lamp { alive: r.alive; box: far } } }
         Rectangle { anchors.fill: parent; visible: r.weather === "rain"; color: "#1c2c44"; opacity: .2 }
         Rectangle { id: mist; anchors.fill: parent; visible: r.weather === "mist"; opacity: .5; readonly property color c: Theme.phase === "night" ? "#5a6a98" : "#dfe4ea"

@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Synthesises the background sounds of the newer worlds into sounds/ (the older ones are in make-sprites.py).
+"""Synthesises the background sounds of the newer worlds into the folders of those worlds (the older ones are in make-sprites.py).
     make-ambience.py [NAME...]     all of them, or only these"""
 import array, math, os, random, sys, wave
 root = os.path.dirname(os.path.abspath(__file__)); R = 22050; N = 30 * R; TAU = 2 * math.pi
@@ -20,7 +20,7 @@ def save(name, d):
     F = int(1.5 * R)                      # fades at both ends, so that it can go round
     for i in range(F): d[i] *= i / F; d[-1 - i] *= i / F
     k = 32767 * .5 / max(1e-9, max(abs(v) for v in d))
-    with wave.open(f'{root}/sounds/amb-{name}.wav', 'wb') as w: w.setparams((1, 2, R, 0, 'NONE', '')); w.writeframes(array.array('h', (int(v * k) for v in d)).tobytes())
+    with wave.open(f'{root}/shell/worlds/{name}/ambience.wav', 'wb') as w: w.setparams((1, 2, R, 0, 'NONE', '')); w.writeframes(array.array('h', (int(v * k) for v in d)).tobytes())
 def mix(*l): return [sum(q) for q in zip(*l)]
 def harbour(r):
     d = mix(swell(noise(r, .10, .01), 7.5, .06, 0, 2), swell(noise(r, .035, .002), 10, .3, 2), swell(noise(r, .3, .1), 7.5, 0, .5, 5))

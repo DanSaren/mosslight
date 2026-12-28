@@ -7,4 +7,5 @@ tllist
 wayland-protocols
 wlr-protocols
 zlib
+libjpeg-turbo
 libsndfile
