@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "Image viewer",
+  "icon": "image",
+  "hint": "Look at pictures",
+  "order": 6,
+  "multi": true,
+  "titles": "^Image: ",
+  "hidden": true
+}

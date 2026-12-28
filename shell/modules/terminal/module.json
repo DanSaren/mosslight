@@ -1,0 +1,13 @@
+{
+  "kind": "app",
+  "name": "Terminal",
+  "icon": "tablet",
+  "hint": "Command line",
+  "order": 2,
+  "main": "",
+  "run": [
+    "mosslight-term"
+  ],
+  "shortcut": "W-Return",
+  "group": "sys"
+}

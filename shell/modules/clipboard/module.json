@@ -1,0 +1,11 @@
+{
+  "name": "Clipboard",
+  "icon": "scroll",
+  "kind": "overlay",
+  "order": 50,
+  "hint": "Everything you copied",
+  "place": "center",
+  "shortcut": "W-v",
+  "shortcutName": "Clipboard history",
+  "group": "tool"
+}

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Asks Mosslight's own compositor to do something to the window in front:
+#   send N | go N | snap left|right | top | sticky
+#   peek APPID TITLE    saves a small picture of that window and prints where
+[ "$MOSSLIGHT_CTL" = 1 ] && [ -n "$LABWC_PID" ] || exit 1
+f="$XDG_RUNTIME_DIR/mosslight-ctl.$LABWC_PID"
+if [ "$1" = peek ]; then
+  p="$XDG_RUNTIME_DIR/mosslight-peek.$LABWC_PID.ppm"; rm -f "$p"
+  printf 'peek\n%s\n%s\n' "$2" "$3" > "$f" && kill -USR1 "$LABWC_PID"
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ -s "$p" ] && { echo "$p"; exit 0; }; sleep .02; done; exit 1
+fi
+echo "$*" > "$f" && kill -USR1 "$LABWC_PID"

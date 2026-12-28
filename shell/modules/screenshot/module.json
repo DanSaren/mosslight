@@ -1,0 +1,14 @@
+{
+  "kind": "app",
+  "name": "Screenshot",
+  "icon": "eye",
+  "hint": "Drag to capture an area",
+  "order": 8,
+  "main": "",
+  "run": [
+    "mosslight-shot",
+    "area"
+  ],
+  "delay": 350,
+  "group": "tool"
+}

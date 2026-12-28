@@ -1,0 +1,36 @@
+#!/bin/bash
+# Starts the Mosslight session. Run it from a text console.
+root=$(dirname "$(dirname "$(realpath "$0")")"); cfg="$HOME/.config/mosslight"
+for c in labwc qs foot; do command -v $c >/dev/null || { echo "Mosslight needs '$c'. Run $root/install.sh first."; exit 1; }; done
+mkdir -p "$cfg/labwc" "$HOME"/{Desktop,Pictures}
+# the log of this session and the five before it; Settings > Chronicle reads them
+logs="$HOME/.local/state/mosslight"; mkdir -p "$logs"
+for i in 4 3 2 1; do [ -e "$logs/session-$i.log" ] && mv -f "$logs/session-$i.log" "$logs/session-$((i + 1)).log"; done
+[ -e "$logs/session.log" ] && mv -f "$logs/session.log" "$logs/session-1.log"
+# written again when the folder of Mosslight has moved
+grep -qsF "\"$root/bin/mosslight-apply\"" "$cfg/labwc/autostart" || sed "s|@ROOT@|$root|g" "$root/labwc/autostart" > "$cfg/labwc/autostart"
+boot=$("$root/bin/mosslight-apply" --boot) || { echo "Could not write the window manager config."; exit 1; }
+eval "$boot"
+"$root/bin/mosslight-index" 2>> "$logs/session.log"
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+export PATH="$root/bin:$PATH" XCURSOR_THEME=$cursor XCURSOR_SIZE=$csize
+export XDG_CURRENT_DESKTOP=labwc:wlroots QT_QPA_PLATFORM="wayland;xcb" QT_WAYLAND_DISABLE_WINDOWDECORATION=1 MOZ_ENABLE_WAYLAND=1
+# Virtual machines rarely have usable 3D: draw on the CPU there. MOSSLIGHT_RENDER=gpu|cpu overrides.
+mode=${MOSSLIGHT_RENDER:-$set_mode}
+[ "$mode" = auto ] && mode=$(systemd-detect-virt -q && echo cpu || echo gpu)
+if [ "$mode" = cpu ]; then export WLR_RENDERER=pixman QT_QUICK_BACKEND=software WLR_NO_HARDWARE_CURSORS=1; fi
+[ "$legacy" = 1 ] && export WLR_DRM_NO_ATOMIC=1
+# keep the log useful but small: at most about 1 MB, without the repeated screen message
+# Our own labwc (window animations) if it runs on this system; a library update can break it, and then the
+# stock one takes over. If ours stops within ten seconds of starting, the stock one is started instead too.
+session() {
+  own="$root/native/labwc"
+  if [ "$MOSSLIGHT_STOCK" != 1 ] && "$own" --version > /dev/null 2>&1; then
+    t=$SECONDS; MOSSLIGHT_CTL=1 "$own" -C "$cfg/labwc"; r=$?
+    [ $r -ne 0 ] && [ $((SECONDS - t)) -lt 10 ] || return
+    echo "Mosslight's labwc stopped early ($r); using the stock one."
+  fi
+  labwc -C "$cfg/labwc"
+}
+session 2>&1 | { grep --line-buffered -v "Atomic commit failed" | head -c 1000000 >> "$logs/session.log"; cat > /dev/null; }
+"$root/bin/mosslight-look" publish   # so that the login screen knows your level and your world

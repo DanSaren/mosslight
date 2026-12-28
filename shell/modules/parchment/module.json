@@ -1,0 +1,14 @@
+{
+  "name": "Parchment note",
+  "icon": "scroll",
+  "kind": "widget",
+  "order": 30,
+  "hint": "Somewhere to scribble",
+  "place": [
+    0.985,
+    0.55
+  ],
+  "defaults": {
+    "parchment": ""
+  }
+}

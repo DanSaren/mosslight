@@ -1,0 +1,64 @@
+{
+  "name": "Ember throne",
+  "blurb": "Obsidian, brass and living coals",
+  "order": 3,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "fire",
+  "palette": {
+    "bg": "#120a08",
+    "panel": "#1e110d",
+    "raised": "#3a1f18",
+    "edge": "#a8553a",
+    "text": "#fbe9d8",
+    "dim": "#cfae9d",
+    "accent": "#ff9a4a",
+    "accent2": "#ffd071",
+    "danger": "#ff6f91"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#4a2418",
+    "titleBottom": "#1c0f0b"
+  },
+  "orbs": [
+    [
+      "#ff6a2a",
+      "#4a1206"
+    ],
+    [
+      "#ffc04a",
+      "#5a3606"
+    ]
+  ],
+  "ring": [
+    "#ffc48a",
+    "#5a2a14"
+  ],
+  "art": {
+    "metal": "c9743a",
+    "iron": "3a2a28",
+    "stone": "1a100e",
+    "button": "32190f",
+    "on": "70270f",
+    "gem": "ff6a1e",
+    "gemOn": "35a8d8",
+    "wood": "2a1712"
+  }
+}

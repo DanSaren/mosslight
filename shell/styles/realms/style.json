@@ -1,0 +1,64 @@
+{
+  "name": "Old realms",
+  "blurb": "Carved stone, iron and gold",
+  "order": 1,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "fire",
+  "palette": {
+    "bg": "#12100d",
+    "panel": "#1f1a15",
+    "raised": "#352b20",
+    "edge": "#8c6a38",
+    "text": "#f5e9cd",
+    "dim": "#c6b48f",
+    "accent": "#edb54a",
+    "accent2": "#8fb567",
+    "danger": "#e0604a"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#33291d",
+    "titleBottom": "#1a1510"
+  },
+  "orbs": [
+    [
+      "#d8492f",
+      "#5a120c"
+    ],
+    [
+      "#4f8fe0",
+      "#10254f"
+    ]
+  ],
+  "ring": [
+    "#f6d58a",
+    "#5a3c17"
+  ],
+  "art": {
+    "metal": "cda85f",
+    "iron": "656360",
+    "stone": "221e1a",
+    "button": "2f2922",
+    "on": "54371a",
+    "gem": "7b3426",
+    "gemOn": "468840",
+    "wood": "3a2d21"
+  }
+}

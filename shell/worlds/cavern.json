@@ -1,0 +1,29 @@
+{
+  "name": "Ember Caverns",
+  "blurb": "Crystals over a river of fire",
+  "order": 3,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "ember",
+    "day": "ember"
+  },
+  "birds": false,
+  "fish": false,
+  "thumbHour": 12,
+  "hours": [
+    19,
+    20
+  ],
+  "palette": {
+    "bg": "#1d1016",
+    "panel": "#2d1820",
+    "raised": "#45242b",
+    "edge": "#a8553a",
+    "text": "#fbe9d2",
+    "dim": "#c79f8c",
+    "accent": "#ff9a3c",
+    "accent2": "#c08bff",
+    "danger": "#ff5a5a"
+  }
+}

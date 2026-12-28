@@ -1,0 +1,38 @@
+# Mosslight's terminal touches. Your own ~/.bashrc runs first and still applies.
+[ -f ~/.bashrc ] && . ~/.bashrc
+[ -f ~/.config/mosslight/term.env ] && . ~/.config/mosslight/term.env
+__ml_bin=$(dirname "$(realpath "${BASH_SOURCE[0]}")")
+__c() { printf '\e[38;2;%sm' "$1"; }
+quest() { if [ $# -gt 0 ]; then "$__ml_bin/mosslight-ipc" quest "$*"; else "$__ml_bin/mosslight-ipc" quests; fi; }
+scribe() { "$__ml_bin/mosslight-ipc" edit "$(realpath -m -- "${1:?which file?}")"; }
+files() { "$__ml_bin/mosslight-ipc" files "$(realpath -- "${1:-.}")"; }
+export LS_COLORS="di=1;38;2;$ML_A:ln=38;2;$ML_B:ex=1;38;2;$ML_B:*.png=38;2;$ML_E:*.jpg=38;2;$ML_E:*.tar=38;2;$ML_R:*.gz=38;2;$ML_R:*.zip=38;2;$ML_R:*.md=38;2;$ML_T:"
+alias ls='ls --color=auto --group-directories-first' grep='grep --color=auto'
+if [ "$ML_PROMPT" = 1 ]; then
+  # no programs are started here, so the prompt stays instant
+  __ml_t0=
+  trap '[ -z "$__ml_t0" ] && [ "$BASH_COMMAND" != __ml_prompt ] && __ml_t0=$EPOCHREALTIME' DEBUG
+  __ml_prompt() {
+    local rc=$? d= g= p=$PWD h t=$EPOCHREALTIME A="\[\e[1;38;2;${ML_A}m\]" B="\[\e[38;2;${ML_B}m\]" E="\[\e[38;2;${ML_E}m\]" D="\[\e[38;2;${ML_D}m\]" R="\[\e[1;38;2;${ML_R}m\]" X='\[\e[0m\]'
+    if [ -n "$__ml_t0" ]; then local s=$(( (${t/[.,]/} - ${__ml_t0/[.,]/}) / 1000000 )); if [ $s -ge 3600 ]; then d=" ${D}took $((s/3600))h$((s%3600/60))m"; elif [ $s -ge 60 ]; then d=" ${D}took $((s/60))m$((s%60))s"; elif [ $s -ge 3 ]; then d=" ${D}took ${s}s"; fi; fi
+    while [ -n "$p" ]; do if [ -r "$p/.git/HEAD" ]; then read -r h < "$p/.git/HEAD"; case $h in ref:*) g=${h#ref: refs/heads/} ;; *) g=${h:0:7} ;; esac; g=${g//[^A-Za-z0-9._\/-]/}; g=" ${E}on ${B}$g"; break; fi; p=${p%/*}; done
+    PS1="\n${E}╭─${A}◆ \u ${E}in ${B}\w$g$d\n${E}╰─"; if [ $rc -eq 0 ]; then PS1+="${A}❯${X} "; else PS1+="${R}$rc ❯${X} "; fi
+    printf '\e]0;%s\a' "${PWD/#$HOME/\~}"; __ml_t0=
+  }
+  PROMPT_COMMAND=__ml_prompt
+fi
+__ml_greet() {
+  local a=$__ml_bin/../art/scenes h ph f cw=9 r w b=0 line
+  printf -v h '%(%-H)T' -1; case $ML_SKY in dawn|day|dusk|night) ph=$ML_SKY ;; *) if [ $h -lt 6 ] || [ $h -ge 20 ]; then ph=night; elif [ $h -lt 9 ]; then ph=dawn; elif [ $h -lt 17 ]; then ph=day; else ph=dusk; fi ;; esac
+  f=$a/$ML_WORLD-$ph; [ -r "$f-bg.png" ] || f=$a/$ML_WORLD-day
+  if [ -r "$f-bg.png" ] && [ -x "$__ml_bin/../native/scene" ] && [[ $TERM == foot* ]]; then
+    printf '\e[16t'; IFS=';' read -rs -t .4 -d t _ _ r && [[ $r =~ ^[0-9]+$ ]] && cw=$r
+    w=$(( ${COLUMNS:-$(tput cols)} * cw - 2 )); [ $w -gt 1300 ] && w=1300; [ "$ML_STYLE" = pixel ] && b=1
+    [ $w -ge 200 ] && "$__ml_bin/../native/scene" banner "$f-bg.png" "$f-fg.png" $w $(( w / 6 > 168 ? 168 : w / 6 )) $b && echo
+  fi
+  local n; case $ML_WORLD in forest) n="Mosslight Forest" ;; ruins) n="Sunken Ruins" ;; cavern) n="Ember Caverns" ;; isles) n="Skyreach Isles" ;; village) n="Frosthollow" ;; hold) n="Ironmarch Hold" ;; circle) n="The Stone Circle" ;; tumble) n="Tumbledown Hills" ;; station) n="Station Below" ;; raven) n="Ravenmoor" ;; esac
+  local s=("The gate is quiet. What next?" "Your lantern is full." "Fresh ink, clean page." "Somewhere, a kettle is on." "The map has room for more." "Mind the third step."); read -r r _ < /proc/uptime; r=${r%.*}
+  printf ' %s◆ %s%s\e[0m  %s%s  ·  up %dh %dm\e[0m\n' "$(__c "$ML_A")" $'\e[1m' "$n" "$(__c "$ML_D")" "${s[RANDOM % ${#s[@]}]}" $((r/3600)) $((r%3600/60))
+  printf ' %squest%s add or list quests   %sscribe%s edit a file   %sfiles%s open this folder\e[0m\n' "$(__c "$ML_B")" "$(__c "$ML_D")" "$(__c "$ML_B")" "$(__c "$ML_D")" "$(__c "$ML_B")" "$(__c "$ML_D")"
+}
+[ "$ML_GREET" = 1 ] && [ -t 1 ] && __ml_greet

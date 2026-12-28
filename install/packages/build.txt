@@ -1,0 +1,10 @@
+# Needed to build our own window manager, terminal and helpers.
+base-devel
+git
+meson
+ninja
+tllist
+wayland-protocols
+wlr-protocols
+zlib
+libsndfile

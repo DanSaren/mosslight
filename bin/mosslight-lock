@@ -1,0 +1,8 @@
+#!/bin/sh
+# Locks the screen: with the shell's own lock screen when it answers, otherwise with swaylock.
+b=$(dirname "$(realpath "$0")"); ipc="qs -p $b/../shell ipc call lock"
+if [ "$("$b/mosslight-apply" --get lockScreen 2>/dev/null)" != swaylock ] && [ "$(timeout 3 $ipc lock 2>/dev/null)" = ok ]; then
+  for i in 1 2 3 4 5 6 7 8 9 10; do [ "$(timeout 2 $ipc secure 2>/dev/null)" = yes ] && exit 0; sleep .15; done
+fi
+i="$HOME/.cache/mosslight-lock.png"; [ -s "$i" ] && set -- -i "$i" --scaling fill || set --
+exec swaylock -f "$@" -c 10201c --indicator-radius 84 --indicator-thickness 9 --inside-color 14241fd0 --ring-color ffffff50 --key-hl-color ffc857 --bs-hl-color f0705a --line-color 00000000 --separator-color 00000000 --text-color fff6dc --inside-ver-color 23443ad0 --ring-ver-color 7ddc8c --inside-wrong-color 45242bd0 --ring-wrong-color f0705a --text-ver-color fff6dc --text-wrong-color f0705a --font "Nunito" --font-size 26 --indicator-idle-visible

@@ -1,0 +1,5 @@
+adwaita-fonts
+adwaita-icon-theme    # icons of programs, and the cursors ours build on
+noto-fonts-emoji
+ttf-crimson-pro
+ttf-nunito

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Facts for Settings > About, one per line: name, tab, value.
+p() { printf '%s\t%s\n' "$1" "$2"; }
+. /etc/os-release 2>/dev/null
+p "Mosslight" "$(cat "$(dirname "$(realpath "$0")")/../VERSION" 2>/dev/null)"; p "Computer" "$(cat /proc/sys/kernel/hostname)"; p "System" "${PRETTY_NAME:-Linux}"; p "Kernel" "$(uname -r)"
+p "Processor" "$(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -1) ($(nproc) cores)"
+p "Memory" "$(awk '/MemTotal/{printf "%.1f GB", $2/1048576}' /proc/meminfo)"
+p "Disk" "$(df -h --output=used,size / | awk 'NR==2{print $1 " used of " $2}')"
+v=$(systemd-detect-virt 2>/dev/null); [ -n "$v" ] && [ "$v" != none ] && p "Running inside" "$v"
+p "Running for" "$(uptime -p | sed 's/^up //')"
+p "Drawn by" "$([ "$WLR_RENDERER" = pixman ] && echo "the processor" || echo "the graphics card")"
+p "Compositor" "$("$(dirname "$(realpath "$0")")/../native/labwc" --version 2>/dev/null | cut -d' ' -f1,2 || labwc --version | cut -d' ' -f1,2)$([ "$MOSSLIGHT_CTL" = 1 ] && echo ", Mosslight's own" || echo " available; the stock one is running")"
+p "Shell" "$(qs --version 2>/dev/null | head -1)"
+p "Installed packages" "$(ls /var/lib/pacman/local 2>/dev/null | wc -l)"

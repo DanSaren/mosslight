@@ -1,0 +1,1 @@
+greetd                # starts the login screen

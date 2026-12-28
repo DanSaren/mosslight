@@ -1,0 +1,4 @@
+pipewire
+pipewire-pulse
+wireplumber
+rtkit                 # gives sound its own priority, so it does not stutter

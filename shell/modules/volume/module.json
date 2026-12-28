@@ -1,0 +1,7 @@
+{
+  "name": "Volume",
+  "icon": "horn",
+  "kind": "panel",
+  "order": 70,
+  "hint": "Scroll to change, middle-click to mute"
+}

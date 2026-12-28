@@ -1,0 +1,29 @@
+# What the desktop itself runs on. One package per line; everything after # is a remark.
+# Applications such as a web browser do not belong here: people choose those themselves.
+labwc                 # window manager; ours is built from the same version, and this one is the spare
+quickshell            # draws the interface
+qt6-declarative
+qt6-svg
+qt6-wayland
+xorg-xwayland         # older programs
+foot                  # terminal; the spare for ours
+python                # the helpers in bin/
+file                  # what kind of file is this?
+glib2                 # gio: the trash
+nano                  # opens text files
+cliphist              # clipboard history
+wl-clipboard
+grim                  # screenshots
+slurp
+wlr-randr             # screen settings
+wlopm                 # switches the screen off
+swayidle              # locks and sleeps after a while
+swaylock              # the spare lock screen, and the password check of ours
+polkit
+lxqt-policykit        # asks for the password when a program needs it
+libnotify
+networkmanager        # the network menu
+libnewt               # nmtui, for unusual networks
+xdg-user-dirs
+xdg-utils
+arch-audit            # known security issues, shown after installing

@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "Settings",
+  "icon": "gear",
+  "hint": "Styles, worlds, magic, behaviour",
+  "order": 4,
+  "titles": "^Settings",
+  "shortcut": "W-i",
+  "group": "sys"
+}

@@ -1,0 +1,144 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Wayland
+import QtQuick
+
+// Shared state and the one way to open things: App.launch(<module id>, <optional argument>).
+Singleton {
+    id: a
+    readonly property string bin: Quickshell.shellDir + "/../bin/"
+    readonly property string home: Quickshell.env("HOME")
+    readonly property bool ctl: Quickshell.env("MOSSLIGHT_CTL") === "1"   // our own compositor is running
+
+    property string magicState: ""   // without it: "ready" after the next login, or "broken"
+
+    // ---- how hard this machine may work; everything that animates asks here
+    property real cpu: 0
+    property int cores: 4; property real memGB: 8
+    property var stat: ({ cpu: 0, memUsed: 0, memTotal: 1, cores: [] })
+    readonly property int tier: ({ low: 0, balanced: 1, high: 2 })[Config.s.perf] ?? (cores <= 2 || memGB < 3.2 ? 0 : cores <= 6 ? 1 : 2)
+    property bool away: false        // nobody at the keyboard
+    property bool working: false     // a window has the focus
+    readonly property int fps: { var f = Math.min(Config.s.fps, [12, 24, 60][tier], Theme.skin.maxFps || 60); if (Config.s.easeOff && working) f = Math.min(f, 12); return Math.max(4, f) }
+    readonly property real density: Config.s.density * [.45, .8, 1][tier]
+    property string weather: "clear"
+    property bool locked: false
+
+    signal pip(string kind)                    // tell the companion something happened
+    signal zone(string title, string sub)      // big words across the screen: a new place, a new level
+    signal casting(string name, string icon)   // something slow is starting
+
+    // ---- module windows
+    property var windows: ({})
+    property int seq: 0
+    function open(id, arg) {
+        var m = Registry.module(id); if (!m) { notify("Nothing called \"" + id + "\"", "It may have been removed."); return }
+        if (!m.multi) for (var k in windows) if (windows[k].mod === id) { if (arg !== undefined && windows[k].obj.receive) windows[k].obj.receive(arg); front(windows[k].obj.title); return }
+        var c = Qt.createComponent(Registry.url(m))
+        if (c.status !== Component.Ready) { console.warn(c.errorString()); note(m.name, "error", c.errorString()); notify(m.name + " could not open", "The Chronicle has the details."); return }
+        var n = ++seq, w = Object.assign({}, windows); w[n] = { mod: id, obj: c.createObject(a, { ctx: { id: n, arg: arg } }) }; windows = w
+    }
+    function closed(ctx) { var w = Object.assign({}, windows), e = w[ctx.id]; if (!e) return; delete w[ctx.id]; windows = w; e.obj.destroy(1000) }
+    function isOpen(id) { return Object.values(windows).some(w => w.mod === id) }
+    function front(title) { var t = ToplevelManager.toplevels.values.find(t => t.appId === "org.quickshell" && t.title === title); if (t) raise(t) }
+    function raise(t) { t.minimized = false; t.activate() }
+
+    // ---- the order of things on the taskbar, once somebody has moved them: windows, and ids of pinned programs
+    property var taskOrder: []
+    function keepPins() {   // the pinned ones are remembered in the settings
+        var p = Config.s.panelPins, r = id => { var i = taskOrder.indexOf(id); return i < 0 ? 1e6 : i }
+        var l = p.map((id, i) => [r(id), i, id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2])
+        if (!Config.same(l, p)) Config.s.panelPins = l
+    }
+    // changed elsewhere, such as in Settings: that order counts from now on
+    Connections { target: Config; function onChanged(key) { if (key !== "panelPins") return; var l = a.taskOrder.filter(x => typeof x === "string" && Config.s.panelPins.includes(x)); if (!Config.same(l, Config.s.panelPins.filter(x => l.includes(x)))) a.taskOrder = [] } }
+
+    // ---- overlays: one at a time (start menu, power, hearth...)
+    property string overlay: ""
+    function toggle(id) { id = alias[id] || id; overlay = overlay === id ? "" : id; blip(overlay ? "open" : "close") }
+
+    readonly property var alias: ({ hub: "hearth", pip: "burrow", notes: "scribe" })   // older names
+    function launch(id, arg) {
+        id = alias[id] || id
+        if (id === "style") { nextStyle(); return }
+        var m = Registry.module(id); if (!m) { open(id); return }
+        if (m.kind === "overlay") { toggle(id); return }
+        overlay = ""; Journal.used(id)
+        if (m.run) { late.cmd = [bin + m.run[0]].concat(m.run.slice(1)); late.interval = m.delay || 1; late.restart() } else open(id, arg)
+    }
+    Timer { id: late; property var cmd; onTriggered: a.run(cmd) }
+    function launchApp(e) { overlay = ""; Journal.used(e.name); casting(e.name, e.icon); if (e.runInTerminal) terminal(e.command); else e.execute() }
+    function nextStyle() { var l = Registry.styles, i = l.findIndex(s => s.id === Theme.skin.id); Config.s.style = l[(i + 1) % l.length].id }
+    function nextWorld() { Config.s.wallpaper = ""; Config.s.journey = false; var w = Registry.worlds, i = w.findIndex(q => q.id === Theme.world); Config.s.world = w[(i + 1) % w.length].id }
+
+    function openFiles(path) { launch("files", path) }
+    function openText(path) { launch("scribe", path) }
+    function openPath(p) {
+        if (/\.(png|jpe?g|gif|bmp|webp|svg)$/i.test(p)) launch("viewer", p)
+        else if (/\.desktop$/i.test(p)) run(["gio", "launch", p])
+        else if (/\.(txt|md|json|ini|conf|cfg|log|py|sh|js|qml|c|h|css|html|xml|yml|yaml|toml|csv)$/i.test(p) || !/\./.test(p.split("/").pop())) openText(p)
+        else run([bin + "mosslight-open", p])
+    }
+    property string page: ""
+    function settings(p) { page = p || ""; launch("settings", p) }
+    function lock() { run([bin + "mosslight-lock"]) }
+
+    // write something down for the Chronicle: level is "error", "warning" or "info"
+    function note(where, level, text) { run([bin + "mosslight-chronicle", "note", where, level, text]) }
+    function run(cmd) { Quickshell.execDetached(cmd) }
+    function terminal(args) { run([bin + "mosslight-term"].concat(args || [])) }
+    function notify(title, body) { run(["notify-send", "-a", "Mosslight", title, body || ""]) }
+    function blip(n) { if (Config.s.sounds) run(["pw-play", "--volume", String(Config.s.soundVolume / 100), Quickshell.shellDir + "/../sounds/" + (Theme.skin.sounds || "") + n + ".wav"]) }
+    function fileUrl(p) { return "file://" + p.split("/").map(encodeURIComponent).join("/") }
+    function pathOf(url) { return decodeURIComponent(String(url).replace(/^file:\/\//, "")) }
+
+    // ---- which program a window belongs to: { id, name, icon | img, entry, mod }
+    function identify(t) {
+        if (/^foot/.test(t.appId)) return { id: "terminal", name: "Terminal", icon: "tablet", mod: Registry.module("terminal") }
+        if (t.appId === "org.quickshell") { var m = Registry.modules.find(m => m.titles && new RegExp(m.titles).test(t.title)); if (m) return { id: m.id, name: m.name, icon: m.icon, mod: m } }
+        var e = DesktopEntries.heuristicLookup(t.appId)
+        return e ? { id: "app:" + e.id, name: e.name, img: e.icon, entry: e } : { id: "win:" + t.appId, name: t.appId || "Window", icon: "app" }
+    }
+    // the reverse, for pins: "files" is a module, "app:firefox" an installed program
+    function program(id) {
+        if (id.startsWith("app:")) { var e = DesktopEntries.byId(id.slice(4)); return e ? { id: id, name: e.name, hint: e.comment || e.genericName, img: e.icon, entry: e } : null }
+        var m = Registry.module(id); return m ? { id: id, name: m.name, hint: m.hint, icon: m.icon, mod: m } : null
+    }
+    function start(pr) { if (pr.entry) launchApp(pr.entry); else if (pr.mod) launch(pr.mod.id) }
+
+    // ---- things only our compositor can do to the window in front
+    function act(t, action) { if (!ctl) { notify("That needs Mosslight's own compositor", "Log out and in again to start it."); return } raise(t); doer.action = action; doer.restart() }
+    Timer { id: doer; property string action; interval: 60; onTriggered: a.run([a.bin + "mosslight-ctl", action]) }
+
+    // ---- context menus: App.menu(x, y, [{ t, icon, f, off, danger, on, line, key }]) in screen coordinates
+    property var menuAt: null
+    function menu(x, y, items) { menuAt = { x: x, y: y, items: items.filter(i => i) } }
+    readonly property var line: ({ line: true })
+
+    function windowMenu(t, x, y) {
+        var pr = identify(t), all = ToplevelManager.toplevels.values, kin = all.filter(q => identify(q).id === pr.id), pinned = Config.s.panelPins.includes(pr.id), n = Config.s.workspaces
+        menu(x, y, [
+            { t: t.minimized ? "Bring back" : t.activated ? "Minimise" : "Switch to", icon: t.minimized || !t.activated ? "eye" : "moon", f: () => t.minimized || !t.activated ? raise(t) : t.minimized = true },
+            { t: t.maximized ? "Restore size" : "Maximise", icon: "mirror", f: () => { raise(t); t.maximized = !t.maximized } },
+            { t: "Fullscreen", icon: "image", on: t.fullscreen, f: () => { raise(t); t.fullscreen = !t.fullscreen } },
+            line,
+            { t: "Snap left", icon: "map", f: () => act(t, "snap left") }, { t: "Snap right", icon: "map", f: () => act(t, "snap right") },
+            { t: "Keep on top", icon: "crown", f: () => act(t, "top") }, { t: "Show on every workspace", icon: "banner", f: () => act(t, "sticky") }
+        ].concat(n > 1 ? [{ t: "Send to workspace", icon: "door", row: Array.from({ length: n }, (x, i) => ({ t: String(i + 1), f: () => act(t, "send " + (i + 1)) })) }] : [], [
+            line,
+            pr.entry || pr.mod ? { t: "New window", icon: "plus", f: () => pr.mod && !pr.mod.multi && !pr.mod.run ? raise(t) : start(pr) } : null,
+            pr.entry || pr.mod ? { t: pinned ? "Unpin from the taskbar" : "Pin to the taskbar", icon: "key", f: () => Config.flip("panelPins", pr.id) } : null,
+            line,
+            { t: "Close", icon: "fireball", danger: true, key: "Middle click", f: () => t.close() },
+            kin.length > 1 ? { t: "Close all " + kin.length + " " + pr.name + " windows", danger: true, f: () => kin.forEach(q => q.close()) } : null,
+            all.length > 1 ? { t: "Close everything else", danger: true, f: () => all.filter(q => q !== t).forEach(q => q.close()) } : null ]))
+    }
+    function programMenu(pr, x, y, extra) {
+        var pin = Config.s.panelPins.includes(pr.id), fav = Config.s.menuPins.includes(pr.id), key = pr.mod ? Config.keyFor(pr.id) : ""
+        menu(x, y, [{ t: "Open", icon: "door", key: key ? Config.pretty(key) : "", f: () => start(pr) }].concat(
+            pr.entry ? (pr.entry.actions || []).slice(0, 5).map(q => ({ t: q.name, icon: "bolt", f: () => { overlay = ""; q.execute() } })) : [],
+            [line, { t: fav ? "Remove from favourites" : "Add to favourites", icon: "heart", f: () => Config.flip("menuPins", pr.id) },
+             { t: pin ? "Unpin from the taskbar" : "Pin to the taskbar", icon: "key", f: () => Config.flip("panelPins", pr.id) },
+             { t: Config.s.desktopPins.includes(pr.id) ? "Remove from the desktop" : "Put on the desktop", icon: "map", f: () => Config.flip("desktopPins", pr.id) }], extra || []))
+    }
+}

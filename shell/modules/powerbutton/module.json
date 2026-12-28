@@ -1,0 +1,7 @@
+{
+  "name": "Power button",
+  "icon": "power",
+  "kind": "panel",
+  "order": 100,
+  "hint": "Lock, log out, shut down"
+}

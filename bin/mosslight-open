@@ -1,0 +1,9 @@
+#!/bin/sh
+# Text opens in nano; everything else goes to whichever app handles it.
+[ -e "$1" ] || exit 1
+p=$(realpath -- "$1")
+case "$(file -b --mime-type -- "$p")" in
+  text/*|application/json|application/xml|application/javascript|inode/x-empty)
+    exec "$(dirname "$0")/mosslight-term" nano -- "$p" ;;
+esac
+xdg-open "$p" || notify-send "No app for this file yet" "$(basename -- "$p")"

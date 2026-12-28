@@ -1,0 +1,7 @@
+{
+  "name": "Tray icons",
+  "icon": "chest",
+  "kind": "panel",
+  "order": 10,
+  "hint": "Icons of programs running in the background"
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Power",
+  "icon": "power",
+  "kind": "overlay",
+  "order": 90,
+  "hint": "Lock, log out, shut down",
+  "place": "full",
+  "dim": true,
+  "shortcut": "W-Escape",
+  "shortcutName": "Power menu",
+  "group": "sys"
+}

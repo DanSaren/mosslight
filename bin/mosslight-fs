@@ -1,0 +1,134 @@
+#!/usr/bin/python3 -I
+"""File operations for the Files window. Never overwrites; deletes go to Trash."""
+import json, os, pwd, shutil, stat, sys, tarfile, time, urllib.parse, zipfile
+HOME = os.path.expanduser('~')
+TRASH = os.path.join(os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share', 'Trash')
+
+UNDO = (os.environ.get('XDG_DATA_HOME') or HOME + '/.local/share') + '/mosslight/undo.json'
+log = []  # how to take back what this run did, in order
+say = ''
+def free(path):
+    if not os.path.lexists(path): return path
+    base, ext = os.path.splitext(path)
+    if os.path.isdir(path): base, ext = path, ''
+    n = 2
+    while os.path.lexists(f'{base} ({n}){ext}'): n += 1
+    return f'{base} ({n}){ext}'
+
+def name_ok(n):
+    if not n or n in ('.', '..') or '/' in n or '\0' in n: raise ValueError('That name is not allowed')
+    return n
+
+def inside(dst, src):
+    s, d = os.path.realpath(src), os.path.realpath(dst)
+    return os.path.isdir(src) and not os.path.islink(src) and (d == s or d.startswith(s + '/'))
+
+def put(dst, srcs, move):
+    for s in srcs:
+        if inside(dst, s): raise ValueError('A folder cannot go inside itself')
+        t = os.path.join(dst, os.path.basename(s.rstrip('/')))
+        if move:
+            if os.path.dirname(os.path.realpath(s)) != os.path.realpath(dst): q = free(t); shutil.move(s, q); log.append(['back', q, os.path.abspath(s)])
+        elif os.path.isdir(s) and not os.path.islink(s): q = free(t); shutil.copytree(s, q, symlinks=True); log.append(['trash', q])
+        else: q = free(t); shutil.copy2(s, q, follow_symlinks=False); log.append(['trash', q])
+
+def trash(srcs):
+    os.makedirs(TRASH + '/files', mode=0o700, exist_ok=True); os.makedirs(TRASH + '/info', mode=0o700, exist_ok=True)
+    for s in srcs:
+        s = os.path.abspath(s)
+        if s in ('/', HOME) or inside(TRASH, s) or s.startswith(TRASH + '/'): raise ValueError('That folder is protected')
+        t = free(os.path.join(TRASH, 'files', os.path.basename(s)))
+        while True:
+            info = f'{TRASH}/info/{os.path.basename(t)}.trashinfo'
+            try: fd = os.open(info, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600); break
+            except FileExistsError: t += '_'
+        with os.fdopen(fd, 'w') as f:
+            f.write(f'[Trash Info]\nPath={urllib.parse.quote(s)}\nDeletionDate={time.strftime("%Y-%m-%dT%H:%M:%S")}\n')
+        try: shutil.move(s, t); log.append(['restore', t])
+        except BaseException: os.unlink(info); raise
+
+def restore(srcs):
+    for s in srcs:
+        info = f'{TRASH}/info/{os.path.basename(s)}.trashinfo'
+        with open(info) as f: p = next(l[5:].strip() for l in f if l.startswith('Path='))
+        p = urllib.parse.unquote(p); os.makedirs(os.path.dirname(p), exist_ok=True)
+        shutil.move(s, free(p)); os.unlink(info)
+
+def info(p):
+    s = os.lstat(p); d = stat.S_ISDIR(s.st_mode); size, n, end = s.st_size, -1, time.monotonic() + 2
+    if d:
+        size = n = 0
+        for r, ds, fs in os.walk(p):
+            n += len(ds) + len(fs)
+            for f in fs:
+                try: size += os.lstat(os.path.join(r, f)).st_size
+                except OSError: pass
+            if time.monotonic() > end: break
+    try: o = pwd.getpwuid(s.st_uid).pw_name
+    except KeyError: o = str(s.st_uid)
+    return {'name': os.path.basename(p) or p, 'kind': 'Link to ' + os.readlink(p) if stat.S_ISLNK(s.st_mode) else 'Folder' if d else (os.path.splitext(p)[1][1:].upper() or 'Plain') + ' file', 'size': size, 'items': n, 'changed': time.strftime('%d %b %Y %H:%M', time.localtime(s.st_mtime)), 'owner': o, 'mode': stat.filemode(s.st_mode)}
+def pack(dst, srcs):
+    t = free(os.path.join(dst, (os.path.basename(srcs[0].rstrip('/')) if len(srcs) == 1 else 'archive') + '.tar.gz'))
+    with tarfile.open(t + '.part', 'w:gz', compresslevel=6) as z:
+        for s in srcs: z.add(s, os.path.basename(s.rstrip('/')))
+    os.rename(t + '.part', t); log.append(['trash', t])
+def unpack(dst, src):
+    b = os.path.basename(src)
+    for e in ('.tar.gz', '.tar.xz', '.tar.bz2', '.tar.zst', '.tgz', '.tar', '.zip'):
+        if b.lower().endswith(e): b = b[:-len(e)]; break
+    out = free(os.path.join(dst, b or 'archive')); os.mkdir(out)
+    try:
+        if zipfile.is_zipfile(src):
+            with zipfile.ZipFile(src) as z:
+                if sum(i.file_size for i in z.infolist()) > shutil.disk_usage(dst).free: raise ValueError('Not enough space')
+                z.extractall(out)
+        else:
+            with tarfile.open(src) as z: z.extractall(out, filter='data')
+    except BaseException: shutil.rmtree(out, ignore_errors=True); raise
+    log.append(['trash', out])
+def undo():
+    global say
+    try:
+        with open(UNDO) as f: steps = json.load(f)
+    except (OSError, ValueError): raise ValueError('Nothing to undo')
+    if not steps: raise ValueError('Nothing to undo')
+    for st in reversed(steps):
+        if st[0] == 'back':
+            if os.path.lexists(st[2]): raise ValueError('Something else has that name now')
+            shutil.move(st[1], st[2])
+        elif st[0] == 'trash': trash([st[1]])
+        elif st[0] == 'restore': restore([st[1]])
+    log.clear(); os.unlink(UNDO); say = 'Undone'
+
+def empty():
+    for d in ('files', 'info'):
+        with os.scandir(f'{TRASH}/{d}') as it:
+            for e in it: shutil.rmtree(e.path) if e.is_dir(follow_symlinks=False) else os.unlink(e.path)
+
+try:
+    op, a = sys.argv[1], sys.argv[2:]
+    if op == 'copy': put(a[0], a[1:], False)
+    elif op == 'move': put(a[0], a[1:], True)
+    elif op == 'mkdir': q = free(os.path.join(a[0], name_ok(a[1]))); os.mkdir(q); log.append(['trash', q])
+    elif op == 'touch': q = free(os.path.join(a[0], name_ok(a[1]))); open(q, 'x').close(); log.append(['trash', q])
+    elif op == 'rename':
+        t = os.path.join(os.path.dirname(a[0]), name_ok(a[1]))
+        if os.path.lexists(t): raise ValueError('Something already has that name')
+        os.rename(a[0], t); log.append(['back', t, a[0]])
+    elif op == 'trash': trash(a)
+    elif op == 'restore': restore(a)
+    elif op == 'empty': empty()
+    elif op == 'undo': undo()
+    elif op == 'pack': pack(a[0], a[1:])
+    elif op == 'unpack': unpack(a[0], a[1])
+    elif op == 'info': print(json.dumps({'ok': True, 'info': info(a[0])})); sys.exit()
+    elif op == 'draft':
+        d = os.path.dirname(UNDO) + '/drafts'; os.makedirs(d, exist_ok=True); q = free(os.path.join(d, name_ok(a[0])))
+        with open(q, 'w') as f: f.write(a[1])
+    else: raise ValueError('unknown operation')
+    if log:
+        os.makedirs(os.path.dirname(UNDO), exist_ok=True)
+        with open(UNDO, 'w') as f: json.dump(log, f)
+    print(json.dumps({'ok': True, 'say': say}))
+except Exception as e:
+    print(json.dumps({'ok': False, 'error': getattr(e, 'strerror', None) or str(e) or type(e).__name__})); sys.exit(1)

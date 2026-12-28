@@ -1,0 +1,7 @@
+{
+  "name": "Background helpers",
+  "icon": "gear",
+  "kind": "service",
+  "order": 1,
+  "hint": "Idle lock, clipboard history, ambience"
+}

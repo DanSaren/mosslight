@@ -1,0 +1,9 @@
+#!/bin/sh
+# Opens the terminal in the desktop's colours. "-D dir" chooses the folder; anything else is run as a command.
+own="$(dirname "$(realpath "$0")")/../native/foot"; "$own" --version >/dev/null 2>&1 || own=foot   # ours has a scroll bar
+cfg="$HOME/.config/mosslight/foot.ini"; rc="$(dirname "$(realpath "$0")")/termrc"
+set -- "$@"; [ -f "$cfg" ] && c="-c" || c=""
+if [ $# -eq 0 ] || { [ "$1" = -D ] && [ $# -eq 2 ]; }; then
+  case "${SHELL##*/}" in bash|"") exec "$own" ${c:+-c "$cfg"} "$@" bash --rcfile "$rc" -i ;; esac
+fi
+exec "$own" ${c:+-c "$cfg"} "$@"

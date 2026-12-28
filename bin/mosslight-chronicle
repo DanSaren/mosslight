@@ -1,0 +1,88 @@
+#!/usr/bin/python3 -I
+"""Gathers what went wrong, from everywhere it is written down, as JSON for the Chronicle.
+  mosslight-chronicle [SHELL_PID]                 everything since the computer started, and the last crash
+  mosslight-chronicle note WHERE LEVEL TEXT       write something down (level: error, warning, info)
+Messages are explained by shell/modules/chronicle/known.json."""
+import glob, json, os, re, subprocess, sys, time
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+LOGS = os.path.expanduser('~/.local/state/mosslight'); NOTES = LOGS + '/notes.jsonl'
+os.makedirs(LOGS, exist_ok=True)
+
+if sys.argv[1:2] == ['note'] and len(sys.argv) == 5:
+    where, level, text = sys.argv[2:]
+    try:
+        if os.path.getsize(NOTES) > 300000:
+            with open(NOTES) as f: keep = f.readlines()[-400:]
+            with open(NOTES, 'w') as f: f.writelines(keep)
+    except OSError: pass
+    with open(NOTES, 'a') as f: f.write(json.dumps({'t': int(time.time()), 'where': where[:60], 'level': level, 'text': text[:4000]}) + '\n')
+    sys.exit()
+
+with open(ROOT + '/shell/modules/chronicle/known.json') as f: KNOWN = [(re.compile(k['match'], re.I | re.S), k) for k in json.load(f)]
+found = {}
+def add(source, level, text, t, old=False):
+    """the same message again only counts up; numbers and addresses do not make it a different one"""
+    text = re.sub(r'\x1b\[[0-9;]*m', '', text).strip()
+    if not text: return
+    key = (source, re.sub(r'0x[0-9a-f]+|\d+', '#', text)[:300])
+    e = found.get(key)
+    if e: e['count'] += 1; e['last'] = max(e['last'], t); e['old'] = e['old'] and old; return
+    k = next((k for r, k in KNOWN if r.search(text)), None)
+    if k and k.get('level') == 'ignore': return
+    found[key] = {'source': source, 'level': (k or {}).get('level', level), 'text': text[:3000], 'first': t, 'last': t, 'count': 1, 'old': old,
+                  'say': (k or {}).get('say', ''), 'means': (k or {}).get('means', ''), 'fix': (k or {}).get('fix', '')}
+def run(*a):
+    try: return subprocess.run(a, capture_output=True, text=True, timeout=8, errors='replace').stdout
+    except (OSError, subprocess.TimeoutExpired): return ''
+def journal(source, old, *a, limit=400):
+    for l in run('journalctl', '--no-pager', '-o', 'json', '--output-fields=MESSAGE,PRIORITY,SYSLOG_IDENTIFIER,_COMM', '-n', str(limit), *a).splitlines():
+        try: d = json.loads(l)
+        except ValueError: continue
+        m = d.get('MESSAGE'); p = int(d.get('PRIORITY') or 6)
+        if source == 'System' and re.match('pipewire|wireplumber', d.get('SYSLOG_IDENTIFIER') or ''): continue  # told under Sound
+        if isinstance(m, str): add(source, 'error' if p <= 3 else 'warning' if p == 4 else 'info', f"{d.get('SYSLOG_IDENTIFIER') or d.get('_COMM') or '?'}: {m}", int(d['__REALTIME_TIMESTAMP']) // 1000000, old)
+
+boot = time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+# ---- the shell
+pid = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1].isdigit() else ''
+f = f'/run/user/{os.getuid()}/quickshell/by-pid/{pid}/log.log'
+try:
+    t = int(os.path.getmtime(f))
+    with open(f, errors='replace') as h: body = re.sub(r'\x1b\[[0-9;]*m', '', h.read()[-400000:])
+    for m in re.finditer(r'^ *(WARN|ERROR|FATAL|CRIT)([^\n]*(?:\n(?! *(?:WARN|ERROR|INFO|DEBUG|FATAL|CRIT)\b)[^\n]+)*)', body, re.M):
+        add('Desktop', 'warning' if m[1] == 'WARN' else 'error', m[2].lstrip(' :'), t)
+except OSError: pass
+# ---- the window manager, this session and earlier ones
+for p in sorted(glob.glob(LOGS + '/session*.log')):
+    now = p.endswith('/session.log')
+    try:
+        end = os.path.getmtime(p)
+        with open(p, errors='replace') as h: lines = h.read()[-300000:].splitlines()
+    except OSError: continue
+    for l in lines:
+        m = re.match(r'(\d+):(\d+):(\d+)\.\d+ \[(ERROR|INFO)\] (?:\[[^\]]*\] )?(.*)', l)
+        if m and m[4] == 'ERROR': add('Windows', 'error', m[5], int(end), not now)
+        elif not m and re.search(r'error|fail|warn|cannot|stopped early', l, re.I): add('Windows', 'warning', l, int(end), not now)
+# ---- sound, and the system
+journal('Sound', False, '--user', '-b', '-p', 'warning', '-u', 'pipewire', '-u', 'wireplumber', '-u', 'pipewire-pulse')
+journal('System', False, '-b', '-p', 'warning')
+# ---- did the last one end properly?
+boots = run('journalctl', '--list-boots', '--no-pager', '-o', 'json')
+try:
+    b = json.loads(boots); last = next((x for x in b if x.get('index') == -1), None)
+    if last:
+        tail = run('journalctl', '--no-pager', '-b', '-1', '-n', '40', '-o', 'cat')
+        end = last['last_entry'] // 1000000
+        if not re.search(r'systemd-shutdown|Reached target (System )?(Power Off|Reboot|Shutdown)|System is (rebooting|powering down)|Journal stopped', tail, re.I):
+            add('System', 'error', 'UNCLEAN-END The last lines written before it stopped:\n' + '\n'.join(tail.strip().splitlines()[-12:]), end, True)
+        journal('System', True, '-b', '-1', '-p', 'err', limit=120)
+except (ValueError, KeyError, TypeError): pass
+# ---- what the desktop itself wrote down
+try:
+    with open(NOTES) as h:
+        for l in h:
+            try: d = json.loads(l); add(d['where'], d['level'], d['text'], d['t'], d['t'] < boot)
+            except (ValueError, KeyError): pass
+except OSError: pass
+rank = {'error': 0, 'warning': 1, 'info': 2}
+print(json.dumps(sorted(found.values(), key=lambda e: (e['old'], rank.get(e['level'], 2), -e['last']))))

@@ -1,0 +1,4 @@
+{
+  "name": "Chronicle", "icon": "book", "kind": "app", "order": 9, "group": "sys",
+  "hint": "What went wrong, and what to do about it", "titles": "^Chronicle", "words": "log errors warnings crash debug"
+}

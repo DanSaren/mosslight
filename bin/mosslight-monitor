@@ -1,0 +1,3 @@
+#!/bin/sh
+# The native monitor when it is built, otherwise the Python one.
+d=$(dirname "$(realpath "$0")"); [ -x "$d/../native/stat" ] && exec "$d/../native/stat" "$@"; exec "$d/mosslight-stat" "$@"

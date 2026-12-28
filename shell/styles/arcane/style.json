@@ -1,0 +1,64 @@
+{
+  "name": "Arcane sanctum",
+  "blurb": "Moon silver, starlight and violet runes",
+  "order": 2,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "arcane",
+  "palette": {
+    "bg": "#0e0b1a",
+    "panel": "#191430",
+    "raised": "#2c2350",
+    "edge": "#7a68bd",
+    "text": "#ece6ff",
+    "dim": "#b9aedb",
+    "accent": "#c59bff",
+    "accent2": "#69d2f0",
+    "danger": "#ff6f91"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#2e2458",
+    "titleBottom": "#15102a"
+  },
+  "orbs": [
+    [
+      "#b04ff0",
+      "#2a0f52"
+    ],
+    [
+      "#3fb6f0",
+      "#0d2f55"
+    ]
+  ],
+  "ring": [
+    "#e8e4ff",
+    "#463b78"
+  ],
+  "art": {
+    "metal": "aeb0dc",
+    "iron": "4a4570",
+    "stone": "181330",
+    "button": "261e47",
+    "on": "43297f",
+    "gem": "8a3fe0",
+    "gemOn": "35a8d8",
+    "wood": "2a2250"
+  }
+}

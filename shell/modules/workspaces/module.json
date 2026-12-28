@@ -1,0 +1,7 @@
+{
+  "name": "Workspaces",
+  "icon": "banner",
+  "kind": "panel",
+  "order": 40,
+  "hint": "Buttons for each workspace. Scroll to switch."
+}

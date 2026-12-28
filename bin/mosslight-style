@@ -1,0 +1,24 @@
+#!/usr/bin/python3 -I
+"""Makes or repaints a style.
+  mosslight-style new ID [FROM]   copy an existing style to ~/.config/mosslight/styles/ID, ready to edit
+  mosslight-style art [ID...]     carve the interface pieces again from the "art" colours in style.json
+  mosslight-style icons           render the item icons again (after changing render/icons.h)"""
+import glob, json, os, re, shutil, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); MINE = os.path.expanduser('~/.config/mosslight/styles'); SCENE = ROOT + '/native/scene'
+def where(i): return next((d for d in (f'{MINE}/{i}', f'{ROOT}/shell/styles/{i}') if os.path.exists(d + '/style.json')), None)
+def art(d):
+    s = json.load(open(d + '/style.json'))
+    if s.get('surface') != 'art': return
+    subprocess.run([SCENE, 'ui', d] + [f'{k}={v.lstrip("#")}' for k, v in s.get('art', {}).items()], check=True); print('carved', os.path.basename(d))
+cmd, a = (sys.argv + [''])[1], sys.argv[2:]
+if cmd == 'new' and a and re.fullmatch(r'[a-z][a-z0-9-]*', a[0]):
+    src, dst = where(a[1] if len(a) > 1 else 'arcane'), f'{MINE}/{a[0]}'
+    if not src or os.path.exists(dst): sys.exit('No such style to copy' if not src else dst + ' exists already')
+    shutil.copytree(src, dst); p = dst + '/style.json'; s = json.load(open(p)); s['name'] = a[0].capitalize(); s['order'] = 100
+    json.dump(s, open(p, 'w'), indent=2); print(f'Edit {p}\nthen run: mosslight-style art {a[0]}')
+elif cmd == 'art':
+    for d in ([where(i) or sys.exit('No style called ' + i) for i in a] or [os.path.dirname(p) for p in glob.glob(ROOT + '/shell/styles/*/style.json') + glob.glob(MINE + '/*/style.json')]): art(d)
+elif cmd == 'icons':
+    for n, px in (('realm', '128'), ('pixel', '20')): os.makedirs(f'{ROOT}/shell/icons/{n}', exist_ok=True); subprocess.run([SCENE, 'icons', f'{ROOT}/shell/icons/{n}', px], check=True)
+else: sys.exit(__doc__)
+subprocess.run([ROOT + '/bin/mosslight-index'], check=False)

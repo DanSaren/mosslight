@@ -1,0 +1,32 @@
+{
+  "kind": "app",
+  "name": "Files",
+  "icon": "satchel",
+  "hint": "Browse your folders",
+  "order": 1,
+  "multi": true,
+  "titles": " - Files$",
+  "shortcut": "W-e",
+  "group": "tool",
+  "settings": [
+    {
+      "k": "fileGrid",
+      "b": 1,
+      "t": "Show as a grid",
+      "d": true
+    },
+    {
+      "k": "showHidden",
+      "b": 1,
+      "t": "Show hidden files",
+      "words": "dotfiles",
+      "d": false
+    },
+    {
+      "k": "confirmTrash",
+      "b": 1,
+      "t": "Ask before moving to Trash",
+      "d": true
+    }
+  ]
+}

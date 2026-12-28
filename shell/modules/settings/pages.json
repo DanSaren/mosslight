@@ -1,0 +1,1135 @@
+{
+ "categories": [
+  {
+   "name": "The realm",
+   "pages": [
+    "World",
+    "Style",
+    "Magic",
+    "Companion"
+   ]
+  },
+  {
+   "name": "Desktop",
+   "pages": [
+    "Desktop",
+    "Taskbar",
+    "Start menu",
+    "Widgets",
+    "Windows",
+    "Notifications",
+    "Clipboard and screenshots"
+   ]
+  },
+  {
+   "name": "Devices",
+   "pages": [
+    "Display",
+    "Sound",
+    "Network",
+    "Mouse",
+    "Keyboard",
+    "Shortcuts"
+   ]
+  },
+  {
+   "name": "System",
+   "pages": [
+    "Performance",
+    "Terminal",
+    "Files",
+    "Default programs",
+    "Startup",
+    "Lock and power",
+    "Date and time",
+    "Modules",
+    "About"
+   ]
+  }
+ ],
+ "pages": {
+  "World": {
+   "icon": "map",
+   "hint": "Where your desktop is",
+   "view": "world",
+   "keys": [
+    "world",
+    "wallpaper"
+   ],
+   "words": "background wallpaper picture scenery theme",
+   "rows": [
+    {
+     "k": "skyTime",
+     "c": [
+      [
+       "auto",
+       "Real time"
+      ],
+      [
+       "dawn",
+       "Dawn"
+      ],
+      [
+       "day",
+       "Day"
+      ],
+      [
+       "dusk",
+       "Dusk"
+      ],
+      [
+       "night",
+       "Night"
+      ]
+     ],
+     "t": "Light",
+     "h": "Outdoor worlds"
+    },
+    {
+     "k": "weather",
+     "c": [
+      [
+       "auto",
+       "Changing"
+      ],
+      [
+       "clear",
+       "Clear"
+      ],
+      [
+       "mist",
+       "Mist"
+      ],
+      [
+       "rain",
+       "Rain"
+      ],
+      [
+       "snow",
+       "Snow"
+      ]
+     ],
+     "t": "Weather",
+     "h": "Outdoor worlds"
+    },
+    {
+     "k": "journey",
+     "b": 1,
+     "t": "Journey",
+     "h": "Travel to a different world as the day goes by"
+    },
+    {
+     "k": "parallax",
+     "b": 1,
+     "t": "Depth",
+     "h": "The scene shifts gently as you move the mouse"
+    },
+    {
+     "k": "clickSparks",
+     "b": 1,
+     "t": "Sparks when you click",
+     "h": "In the colour of your school of magic"
+    },
+    {
+     "k": "glintHunt",
+     "b": 1,
+     "t": "Glint hunt",
+     "h": "Now and then a glint appears. Click it to collect it."
+    },
+    {
+     "k": "nightTint",
+     "b": 1,
+     "t": "Dim pixel worlds at night"
+    },
+    {
+     "k": "nightFrom",
+     "n": [
+      0,
+      23,
+      1,
+      ":00"
+     ],
+     "t": "Night starts",
+     "if": "nightTint"
+    },
+    {
+     "k": "nightTo",
+     "n": [
+      0,
+      23,
+      1,
+      ":00"
+     ],
+     "t": "Night ends",
+     "if": "nightTint"
+    },
+    {
+     "k": "nightStrength",
+     "n": [
+      5,
+      70,
+      5,
+      "%"
+     ],
+     "t": "Darkness",
+     "if": "nightTint"
+    }
+   ]
+  },
+  "Style": {
+   "icon": "palette",
+   "hint": "How everything is drawn",
+   "view": "style",
+   "keys": [
+    "style",
+    "palette"
+   ],
+   "words": "theme look appearance colours skin accessibility",
+   "rows": [
+    {
+     "k": "fontSize",
+     "n": [
+      11,
+      20,
+      1,
+      " px"
+     ],
+     "t": "Text size",
+     "words": "font bigger"
+    },
+    {
+     "k": "titleFont",
+     "b": 1,
+     "t": "Storybook headings",
+     "h": "Carved capitals for titles, if the style has them"
+    },
+    {
+     "k": "pixelTitles",
+     "b": 1,
+     "t": "Pixel headings",
+     "h": "Retro pixels only"
+    },
+    {
+     "k": "roundness",
+     "n": [
+      0,
+      24,
+      1,
+      " px"
+     ],
+     "t": "Rounded corners",
+     "h": "Soft paint only"
+    },
+    {
+     "k": "shadows",
+     "b": 1,
+     "t": "Shadows"
+    },
+    {
+     "k": "scanlines",
+     "b": 1,
+     "t": "CRT scanlines",
+     "words": "retro"
+    }
+   ]
+  },
+  "Magic": {
+   "icon": "staff",
+   "hint": "Animations and effects",
+   "view": "magic",
+   "keys": [
+    "windowMagic"
+   ],
+   "words": "animation window effect arcane fire frost close open minimise maximise spell storm lightning portal leaves autumn stars wild",
+   "rows": [
+    {
+     "k": "magicSpeed",
+     "n": [
+      50,
+      250,
+      10,
+      "%"
+     ],
+     "t": "Casting speed",
+     "h": "Higher is quicker"
+    },
+    {
+     "k": "magicSparks",
+     "b": 1,
+     "t": "Sparks and motes"
+    },
+    {
+     "k": "magicTrail",
+     "b": 1,
+     "t": "Aura and dust",
+     "h": "On windows you move, resize or call to the front",
+     "words": "drag trail"
+    },
+    {
+     "k": "motion",
+     "b": 1,
+     "t": "Smooth motion in menus and panels",
+     "words": "animation reduce"
+    }
+   ]
+  },
+  "Companion": {
+   "icon": "fox",
+   "hint": "The fox, and time by the fire",
+   "words": "pip pet",
+   "rows": [
+    {
+     "k": "companion",
+     "b": 1,
+     "t": "A fox lives here",
+     "h": "Click to pet, double-click the ground to call"
+    },
+    {
+     "k": "pipName",
+     "x": 1,
+     "t": "Name"
+    },
+    {
+     "k": "pipTalk",
+     "b": 1,
+     "t": "Says things now and then"
+    },
+    {
+     "k": "restReminder",
+     "b": 1,
+     "t": "Reminds you to take a break every hour"
+    },
+    {
+     "k": "focusMinutes",
+     "n": [
+      5,
+      90,
+      5,
+      " min"
+     ],
+     "t": "Focus session",
+     "words": "pomodoro timer"
+    }
+   ]
+  },
+  "Desktop": {
+   "icon": "banner",
+   "hint": "Icons and your hero",
+   "keys": [
+    "desktopLayout",
+    "desktopPins"
+   ],
+   "words": "icons shortcuts",
+   "rows": [
+    {
+     "k": "desktopIcons",
+     "b": 1,
+     "t": "Show icons on the desktop"
+    },
+    {
+     "k": "iconSize",
+     "n": [
+      40,
+      96,
+      4,
+      " px"
+     ],
+     "t": "Icon size"
+    },
+    {
+     "k": "heroName",
+     "x": 1,
+     "t": "Your name",
+     "h": "Greets you in the start menu"
+    },
+    {
+     "k": "levels",
+     "b": 1,
+     "t": "Levels and deeds",
+     "words": "xp experience"
+    }
+   ]
+  },
+  "Taskbar": {
+   "icon": "hammer",
+   "hint": "The bar with your windows",
+   "view": "taskbar",
+   "keys": [
+    "panelOff",
+    "panelPins",
+    "startIcon"
+   ],
+   "words": "panel dock tray clock start button icon order move",
+   "rows": [
+    {
+     "k": "panelTop",
+     "b": 1,
+     "t": "At the top of the screen"
+    },
+    {
+     "k": "floatPanel",
+     "b": 1,
+     "t": "Floating",
+     "h": "With a gap around it"
+    },
+    {
+     "k": "winPreviews",
+     "b": 1,
+     "t": "Window previews",
+     "h": "A small picture when you point at a window"
+    }
+   ]
+  },
+  "Widgets": {
+   "icon": "puzzle",
+   "hint": "Things that live on the desktop",
+   "view": "widgets",
+   "keys": [
+    "widgets",
+    "widgetPlaces"
+   ],
+   "words": "quest clock note",
+   "rows": []
+  },
+  "Start menu": {
+   "icon": "start",
+   "hint": "What it searches",
+   "rows": []
+  },
+  "Windows": {
+   "icon": "mirror",
+   "hint": "Placement, snapping, workspaces",
+   "words": "tiling alt tab border",
+   "rows": [
+    {
+     "k": "workspaces",
+     "n": [
+      1,
+      6,
+      1,
+      ""
+     ],
+     "t": "Workspaces",
+     "words": "virtual desktops"
+    },
+    {
+     "k": "snapEdges",
+     "b": 1,
+     "t": "Snap when dragged to an edge"
+    },
+    {
+     "k": "gap",
+     "n": [
+      0,
+      40,
+      1,
+      " px"
+     ],
+     "t": "Gap around snapped windows"
+    },
+    {
+     "k": "border",
+     "n": [
+      0,
+      10,
+      1,
+      " px"
+     ],
+     "t": "Border thickness"
+    },
+    {
+     "k": "switcher",
+     "c": [
+      [
+       "thumbnail",
+       "Pictures"
+      ],
+      [
+       "classic",
+       "List"
+      ]
+     ],
+     "t": "Alt + Tab shows"
+    },
+    {
+     "k": "placement",
+     "c": [
+      [
+       "cascade",
+       "Cascade"
+      ],
+      [
+       "center",
+       "Centre"
+      ],
+      [
+       "automatic",
+       "Best fit"
+      ],
+      [
+       "cursor",
+       "At cursor"
+      ]
+     ],
+     "t": "New windows open"
+    },
+    {
+     "k": "focusFollows",
+     "b": 1,
+     "t": "Focus follows the mouse"
+    },
+    {
+     "k": "raiseOnFocus",
+     "b": 1,
+     "t": "Bring focused windows to the front"
+    }
+   ]
+  },
+  "Notifications": {
+   "icon": "bell",
+   "hint": "Messages from programs",
+   "words": "alerts do not disturb",
+   "rows": [
+    {
+     "k": "notify",
+     "b": 1,
+     "t": "Show notifications",
+     "h": "Urgent ones always appear"
+    },
+    {
+     "k": "dnd",
+     "b": 1,
+     "t": "Do not disturb",
+     "h": "They are kept in the Sanctum instead"
+    },
+    {
+     "k": "notifySeconds",
+     "n": [
+      2,
+      30,
+      1,
+      " s"
+     ],
+     "t": "Keep them for",
+     "if": "notify"
+    }
+   ]
+  },
+  "Clipboard and screenshots": {
+   "icon": "scroll",
+   "hint": "Copying, and pictures of the screen",
+   "words": "paste capture",
+   "rows": [
+    {
+     "k": "clipHistory",
+     "b": 1,
+     "t": "Clipboard history",
+     "h": "Kept on this computer, including any password you copy"
+    },
+    {
+     "k": "clipMax",
+     "n": [
+      20,
+      750,
+      10,
+      " items"
+     ],
+     "t": "Remember",
+     "if": "clipHistory"
+    },
+    {
+     "k": "hostClipboard",
+     "b": 1,
+     "t": "Share clipboard with VirtualBox host",
+     "h": "Also switch it on in the VM's Devices menu"
+    },
+    {
+     "k": "shotDir",
+     "x": 1,
+     "t": "Screenshots folder"
+    },
+    {
+     "k": "shotCopy",
+     "b": 1,
+     "t": "Copy screenshots to the clipboard"
+    }
+   ]
+  },
+  "Display": {
+   "icon": "mirror",
+   "hint": "Resolution, scale, rotation",
+   "view": "display",
+   "keys": [
+    "displays"
+   ],
+   "words": "screen monitor resolution brightness",
+   "rows": [
+    {
+     "k": "renderer",
+     "c": [
+      [
+       "auto",
+       "Automatic"
+      ],
+      [
+       "cpu",
+       "Processor"
+      ],
+      [
+       "gpu",
+       "Graphics card"
+      ]
+     ],
+     "t": "Draw the desktop with",
+     "h": "Takes effect at next login"
+    },
+    {
+     "k": "legacyScreen",
+     "b": 1,
+     "t": "Compatibility screen mode",
+     "h": "Try this if the picture stutters. Takes effect at next login."
+    }
+   ]
+  },
+  "Sound": {
+   "icon": "horn",
+   "hint": "Speakers, microphone, ambience",
+   "view": "sound",
+   "words": "audio volume music mute",
+   "rows": [
+    {
+     "k": "ambience",
+     "b": 1,
+     "t": "Ambient sounds"
+    },
+    {
+     "k": "ambienceVolume",
+     "n": [
+      5,
+      100,
+      5,
+      "%"
+     ],
+     "t": "Ambience volume",
+     "if": "ambience"
+    },
+    {
+     "k": "melody",
+     "b": 1,
+     "t": "Music",
+     "h": "Songs in ~/.config/mosslight/music play too",
+     "words": "song tune background"
+    },
+    {
+     "k": "melodyVolume",
+     "n": [
+      5,
+      100,
+      5,
+      "%"
+     ],
+     "t": "Music volume",
+     "if": "melody"
+    },
+    {
+     "k": "sounds",
+     "b": 1,
+     "t": "Desktop sound effects"
+    },
+    {
+     "k": "soundVolume",
+     "n": [
+      5,
+      100,
+      5,
+      "%"
+     ],
+     "t": "Effects volume",
+     "if": "sounds"
+    },
+    {
+     "k": "volumeStep",
+     "n": [
+      1,
+      20,
+      1,
+      "%"
+     ],
+     "t": "Volume key step"
+    },
+    {
+     "k": "volumeBoost",
+     "b": 1,
+     "t": "Allow up to 150%"
+    }
+   ]
+  },
+  "Network": {
+   "icon": "net",
+   "hint": "Wi-Fi and cables",
+   "view": "network",
+   "words": "internet wifi ethernet dns connection",
+   "rows": []
+  },
+  "Mouse": {
+   "icon": "mouse",
+   "hint": "Pointer, scrolling, touchpad",
+   "words": "cursor touchpad trackpad",
+   "rows": [
+    {
+     "k": "mouseSpeed",
+     "n": [
+      -1,
+      1,
+      0.05,
+      ""
+     ],
+     "t": "Pointer speed"
+    },
+    {
+     "k": "mouseAccel",
+     "c": [
+      [
+       "adaptive",
+       "Accelerated"
+      ],
+      [
+       "flat",
+       "Constant"
+      ]
+     ],
+     "t": "Movement"
+    },
+    {
+     "k": "scrollSpeed",
+     "n": [
+      0.2,
+      4,
+      0.1,
+      "x"
+     ],
+     "t": "Scroll speed"
+    },
+    {
+     "k": "naturalScroll",
+     "b": 1,
+     "t": "Natural scrolling",
+     "h": "Content follows your fingers"
+    },
+    {
+     "k": "leftHanded",
+     "b": 1,
+     "t": "Left-handed buttons"
+    },
+    {
+     "k": "doubleClick",
+     "n": [
+      200,
+      1000,
+      50,
+      " ms"
+     ],
+     "t": "Double-click time",
+     "h": "For title bars"
+    },
+    {
+     "k": "cursorSize",
+     "c": [
+      [
+       24,
+       "Small"
+      ],
+      [
+       36,
+       "Medium"
+      ],
+      [
+       48,
+       "Large"
+      ]
+     ],
+     "t": "Cursor size",
+     "h": "Open programs update when restarted"
+    },
+    {
+     "k": "tapClick",
+     "b": 1,
+     "t": "Touchpad: tap to click"
+    },
+    {
+     "k": "typingGuard",
+     "b": 1,
+     "t": "Touchpad: ignore while typing"
+    }
+   ]
+  },
+  "Keyboard": {
+   "icon": "runes",
+   "hint": "Layouts and key repeat",
+   "view": "keyboard",
+   "keys": [
+    "layouts"
+   ],
+   "words": "language layout typing caps",
+   "rows": [
+    {
+     "k": "layoutToggle",
+     "c": [
+      [
+       "grp:alt_shift_toggle",
+       "Alt + Shift"
+      ],
+      [
+       "grp:win_space_toggle",
+       "Super + Space"
+      ],
+      [
+       "grp:ctrl_shift_toggle",
+       "Ctrl + Shift"
+      ]
+     ],
+     "t": "Switch layout with"
+    },
+    {
+     "k": "capsKey",
+     "c": [
+      [
+       "",
+       "Caps Lock"
+      ],
+      [
+       "ctrl:nocaps",
+       "Ctrl"
+      ],
+      [
+       "caps:escape",
+       "Escape"
+      ],
+      [
+       "compose:caps",
+       "Compose"
+      ]
+     ],
+     "t": "Caps Lock acts as"
+    },
+    {
+     "k": "repeatDelay",
+     "n": [
+      150,
+      1200,
+      50,
+      " ms"
+     ],
+     "t": "Repeat after"
+    },
+    {
+     "k": "repeatRate",
+     "n": [
+      5,
+      80,
+      5,
+      " /s"
+     ],
+     "t": "Repeat speed"
+    },
+    {
+     "k": "numlock",
+     "b": 1,
+     "t": "Num Lock on at login"
+    }
+   ]
+  },
+  "Shortcuts": {
+   "icon": "bolt",
+   "hint": "Keys that do things",
+   "view": "shortcuts",
+   "keys": [
+    "shortcuts"
+   ],
+   "words": "hotkey keybinding super key",
+   "rows": []
+  },
+  "Performance": {
+   "icon": "fireball",
+   "hint": "How hard the computer works",
+   "words": "fps speed slow battery cpu",
+   "rows": [
+    {
+     "k": "perf",
+     "c": [
+      [
+       "auto",
+       "Automatic"
+      ],
+      [
+       "low",
+       "Light"
+      ],
+      [
+       "balanced",
+       "Balanced"
+      ],
+      [
+       "high",
+       "Full"
+      ]
+     ],
+     "t": "Effort",
+     "h": "Light suits old or small computers"
+    },
+    {
+     "k": "fps",
+     "n": [
+      5,
+      60,
+      1,
+      " fps"
+     ],
+     "t": "Smoothness of the scenery",
+     "h": "The most it will draw"
+    },
+    {
+     "k": "easeOff",
+     "b": 1,
+     "t": "Ease off while I work",
+     "h": "Slows the scenery while a window has the focus"
+    },
+    {
+     "k": "animate",
+     "b": 1,
+     "t": "Animate the background"
+    },
+    {
+     "k": "density",
+     "n": [
+      0,
+      3,
+      0.1,
+      "x"
+     ],
+     "t": "Particles",
+     "words": "snow rain fireflies"
+    }
+   ]
+  },
+  "Terminal": {
+   "icon": "tablet",
+   "hint": "Colours, cursor, prompt",
+   "view": "terminal",
+   "keys": [
+    "termBg",
+    "termFg"
+   ],
+   "words": "console shell command",
+   "rows": [
+    {
+     "k": "termBgMode",
+     "c": [
+      [
+       "black",
+       "Black"
+      ],
+      [
+       "match",
+       "Match the desktop"
+      ],
+      [
+       "custom",
+       "My colour"
+      ]
+     ],
+     "t": "Background",
+     "h": "New terminal windows use it"
+    },
+    {
+     "k": "termOpacity",
+     "n": [
+      30,
+      100,
+      5,
+      "%"
+     ],
+     "t": "Solidness",
+     "h": "Lower lets the world show through",
+     "words": "transparent"
+    },
+    {
+     "k": "termFont",
+     "n": [
+      8,
+      24,
+      1,
+      " pt"
+     ],
+     "t": "Text size"
+    },
+    {
+     "k": "termCursor",
+     "c": [
+      [
+       "beam",
+       "Line"
+      ],
+      [
+       "block",
+       "Block"
+      ],
+      [
+       "underline",
+       "Underline"
+      ]
+     ],
+     "t": "Cursor"
+    },
+    {
+     "k": "termLines",
+     "n": [
+      500,
+      50000,
+      500,
+      " lines"
+     ],
+     "t": "Scrollback"
+    },
+    {
+     "k": "termGreeting",
+     "b": 1,
+     "t": "Greet me with a view of the world"
+    },
+    {
+     "k": "termPrompt",
+     "b": 1,
+     "t": "Mosslight prompt",
+     "h": "Folder, git branch, and how long slow commands took"
+    }
+   ]
+  },
+  "Files": {
+   "icon": "satchel",
+   "hint": "How folders are shown",
+   "keys": [
+    "zoomFiles",
+    "places"
+   ],
+   "rows": []
+  },
+  "Default programs": {
+   "icon": "key",
+   "hint": "What opens what",
+   "view": "defaults",
+   "words": "browser open with mime",
+   "rows": []
+  },
+  "Startup": {
+   "icon": "door",
+   "hint": "What starts when you log in",
+   "view": "startup",
+   "keys": [
+    "startup"
+   ],
+   "words": "autostart login",
+   "rows": []
+  },
+  "Lock and power": {
+   "icon": "lock",
+   "hint": "When nobody is here",
+   "words": "sleep suspend screen off password security idle",
+   "rows": [
+    {
+     "k": "idleLock",
+     "b": 1,
+     "t": "Lock when idle"
+    },
+    {
+     "k": "lockMinutes",
+     "n": [
+      1,
+      120,
+      1,
+      " min"
+     ],
+     "t": "Lock after",
+     "if": "idleLock"
+    },
+    {
+     "k": "lockOnSleep",
+     "b": 1,
+     "t": "Lock before sleep"
+    },
+    {
+     "k": "lockScreen",
+     "c": [
+      [
+       "native",
+       "Mosslight"
+      ],
+      [
+       "swaylock",
+       "Plain"
+      ]
+     ],
+     "t": "Lock screen",
+     "h": "Plain is swaylock"
+    },
+    {
+     "k": "screenOff",
+     "b": 1,
+     "t": "Turn the screen off when idle"
+    },
+    {
+     "k": "screenOffMinutes",
+     "n": [
+      1,
+      180,
+      1,
+      " min"
+     ],
+     "t": "Screen off after",
+     "if": "screenOff"
+    },
+    {
+     "k": "confirmPower",
+     "b": 1,
+     "t": "Ask before logging out or shutting down"
+    }
+   ]
+  },
+  "Date and time": {
+   "icon": "clock",
+   "hint": "Clock and time zone",
+   "view": "date",
+   "words": "timezone calendar ntp",
+   "rows": [
+    {
+     "k": "clock24",
+     "b": 1,
+     "t": "24-hour clock"
+    },
+    {
+     "k": "showSeconds",
+     "b": 1,
+     "t": "Show seconds"
+    },
+    {
+     "k": "showDate",
+     "b": 1,
+     "t": "Show the date"
+    }
+   ]
+  },
+  "Modules": {
+   "icon": "puzzle",
+   "hint": "What the desktop is made of",
+   "view": "modules",
+   "words": "plugins extensions add-ons",
+   "rows": []
+  },
+  "About": {
+   "icon": "orb",
+   "hint": "This computer and Mosslight",
+   "view": "about",
+   "words": "version system info kernel update memory processor",
+   "rows": []
+  }
+ }
+}

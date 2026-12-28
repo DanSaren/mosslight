@@ -1,0 +1,7 @@
+{
+  "name": "Lock screen",
+  "icon": "lock",
+  "kind": "hud",
+  "order": 50,
+  "hint": "Asks for your password"
+}

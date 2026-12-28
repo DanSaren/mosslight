@@ -1,0 +1,43 @@
+#!/bin/bash
+# The login screen, as started by greetd (see /etc/greetd/config.toml). Whatever goes wrong here ends in a plain
+# text login on the same screen, never in a dead one.
+root=$(dirname "$(dirname "$(realpath "$0")")")
+export HOME=${MOSSLIGHT_LOGIN_HOME:-/var/lib/mosslight-login/home} MOSSLIGHT_GREETER=1 LC_ALL=${LANG:-C.UTF-8}
+export XDG_CONFIG_HOME=$HOME/.config XDG_CACHE_HOME=$HOME/.cache XDG_DATA_HOME=$HOME/.local/share
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-$HOME/run}
+cfg=$HOME/.config/mosslight/labwc; up=$HOME/.up; code=$HOME/.code; log=$HOME/login.log
+say() { logger -t mosslight-login -p user.warning -- "$1" 2> /dev/null; echo "$1" >> "$log"; }
+stop() { [ -n "$pid" ] && kill "$pid" 2> /dev/null; exit 0; }
+trap stop TERM HUP
+
+picture() {
+  cd "$HOME" && mkdir -p "$cfg" "$XDG_RUNTIME_DIR" && rm -f "$up" "$code" || return 1
+  "$root/bin/mosslight-look" collect && "$root/bin/mosslight-index" || return 1
+  boot=$("$root/bin/mosslight-apply" --boot) || return 1
+  eval "$boot"
+  echo '<?xml version="1.0"?><openbox_menu/>' > "$cfg/menu.xml"
+  cat > "$cfg/autostart" <<A
+"$root/bin/mosslight-apply" --displays
+qs -p "$root/shell/greeter.qml" >> "$log" 2>&1; echo \$? > "$code"; labwc --exit
+A
+  export XCURSOR_PATH="$root/cursors:/usr/share/icons" XCURSOR_THEME=$cursor XCURSOR_SIZE=$csize
+  export QT_QPA_PLATFORM=wayland QT_WAYLAND_DISABLE_WINDOWDECORATION=1 XDG_CURRENT_DESKTOP=labwc:wlroots
+  [ "$set_mode" = auto ] && set_mode=$(systemd-detect-virt -q && echo cpu || echo gpu)
+  if [ "$set_mode" = cpu ]; then export WLR_RENDERER=pixman QT_QUICK_BACKEND=software WLR_NO_HARDWARE_CURSORS=1; fi
+  [ "$legacy" = 1 ] && export WLR_DRM_NO_ATOMIC=1
+  labwc -C "$cfg" >> "$log" 2>&1 & pid=$!
+  # it has this long to show itself
+  for i in $(seq "${MOSSLIGHT_LOGIN_PATIENCE:-25}"); do [ -e "$up" ] && break; kill -0 $pid 2> /dev/null || break; sleep 1; done
+  if [ ! -e "$up" ]; then say "The login screen did not appear."; kill $pid 2> /dev/null; sleep 1; kill -9 $pid 2> /dev/null; wait $pid; return 1; fi
+  wait $pid; pid=
+  [ "$(cat "$code" 2> /dev/null)" = 0 ]   # 0: somebody logged in
+}
+
+: > "$log"; tries=0
+while [ $tries -lt 2 ]; do
+  t=$SECONDS; picture && exit 0
+  [ $((SECONDS - t)) -gt 120 ] && tries=0 || tries=$((tries + 1))
+done
+say "The login screen failed twice; falling back to a text login. Its log is $log."
+printf '\033c\n  The door is stuck, so here is the plain one. Log in and Mosslight starts as usual.\n\n'
+exec agreety --cmd "/bin/bash -l"

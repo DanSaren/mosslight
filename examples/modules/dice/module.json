@@ -1,0 +1,11 @@
+{
+  "name": "Twenty-sided die",
+  "icon": "bolt",
+  "kind": "widget",
+  "hint": "Click to roll. For decisions large and small.",
+  "place": [0.6, 0.85],
+  "settings": [
+    { "k": "diceSides", "t": "Sides", "c": [[6, "d6"], [12, "d12"], [20, "d20"], [100, "d100"]], "d": 20 },
+    { "k": "diceSpeak", "t": "Pip reacts to a natural 20", "b": 1, "d": true }
+  ]
+}

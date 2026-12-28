@@ -1,0 +1,83 @@
+#!/usr/bin/python3 -I
+"""Carries the look of a desktop to the login screen, which runs as a user that may not read your files.
+  publish   (as you)               write what it needs to /var/lib/mosslight-login/looks/<you>/
+  collect   (as the login screen)  gather everybody's look, and the sessions there are, in ~/login.json"""
+import glob, json, os, pwd, re, shlex, shutil, sys
+STATE = os.environ.get('MOSSLIGHT_LOGIN_STATE', '/var/lib/mosslight-login'); LOOKS = STATE + '/looks'
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__))); HOME = os.path.expanduser('~')
+with open(ROOT + '/shell/core/defaults.json') as f: DEF = json.load(f)['settings']
+# only these leave your home folder
+KEYS = [k for k in ('style world palette journey clock24 heroName pipName companion fontSize roundness titleFont pixelTitles scanlines weather skyTime density animate parallax motion shadows perf fps '
+        'windowMagic magicSparks startIcon cursorSize layouts layoutToggle capsKey numlock repeatRate repeatDelay mouseSpeed mouseAccel leftHanded naturalScroll scrollSpeed tapClick typingGuard displays renderer legacyScreen').split() if k in DEF]
+def read(p, limit=200000):
+    try:
+        if os.path.getsize(p) > limit: return {}
+        with open(p) as f: d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError): return {}
+def good(k, v): return type(v) is type(DEF[k]) or {type(v), type(DEF[k])} == {int, float}
+
+def publish():
+    d = f'{LOOKS}/{pwd.getpwuid(os.getuid()).pw_name}'
+    if not os.access(d, os.W_OK): return   # the login screen is not installed
+    s = read(HOME + '/.config/mosslight/settings.json'); j = read(HOME + '/.local/share/mosslight/journal.json', 5000000)
+    out = {'settings': {k: s[k] for k in KEYS if k in s and good(k, s[k])}, 'journal': {k: j[k] for k in ('xp', 'scarf', 'hat', 'lantern') if k in j}}
+    wall = s.get('wallpaper'); mine = d + '/wallpaper'; out['wallpaper'] = False
+    if isinstance(wall, str) and wall and os.path.isfile(wall) and os.path.getsize(wall) < 4e7:
+        st = os.stat(wall); out['wallpaper'] = True; mark = [wall, int(st.st_mtime)]
+        if read(d + '/look.json').get('_from') != mark or not os.path.exists(mine): shutil.copyfile(wall, mine + '.new'); os.chmod(mine + '.new', 0o644); os.replace(mine + '.new', mine)
+        out['_from'] = mark
+    elif os.path.exists(mine): os.unlink(mine)
+    text = json.dumps(out)
+    try:
+        with open(d + '/look.json') as f:
+            if f.read() == text: return
+    except OSError: pass
+    with open(d + '/look.json.new', 'w') as f: f.write(text)
+    os.chmod(d + '/look.json.new', 0o644); os.replace(d + '/look.json.new', d + '/look.json')
+
+def desktop(p):
+    e, on = {}, False
+    try:
+        with open(p) as f:
+            for l in f:
+                if l.startswith('['): on = l.strip() == '[Desktop Entry]'
+                elif on and '=' in l: k, v = l.split('=', 1); e.setdefault(k.strip(), v.strip())
+        cmd = shlex.split(re.sub(r'%[a-zA-Z]', '', e.get('Exec', '')))
+    except (OSError, ValueError): return None
+    if not cmd or e.get('NoDisplay') == 'true' or e.get('Hidden') == 'true': return None
+    i = os.path.splitext(os.path.basename(p))[0]
+    return {'id': i, 'name': e.get('Name', i)[:40], 'cmd': cmd, 'env': ['XDG_SESSION_TYPE=wayland', 'XDG_SESSION_DESKTOP=' + i, 'XDG_CURRENT_DESKTOP=' + (e.get('DesktopNames', i).strip(';').replace(';', ':'))]}
+
+def collect():
+    last = read(HOME + '/last.json'); people = []
+    try:
+        with open('/etc/shells') as f: shells = {l.strip() for l in f if l.startswith('/')}
+    except OSError: shells = {'/bin/bash', '/usr/bin/bash'}
+    for u in pwd.getpwall():
+        if not 1000 <= u.pw_uid < 60000 or u.pw_shell not in shells or 'nologin' in u.pw_shell: continue
+        l = read(f'{LOOKS}/{u.pw_name}/look.json'); s = l.get('settings') if isinstance(l.get('settings'), dict) else {}; j = l.get('journal') if isinstance(l.get('journal'), dict) else {}
+        s = {k: v for k, v in s.items() if k in KEYS and good(k, v)}
+        wall = f'{LOOKS}/{u.pw_name}/wallpaper'; s['wallpaper'] = wall if l.get('wallpaper') is True and os.path.isfile(wall) else ''
+        # this is a doorstep, not a desktop
+        for k in ('sounds', 'ambience', 'melody', 'glintHunt', 'levels', 'restReminder', 'clickSparks'):
+            if k in DEF: s[k] = False
+        name = str(s.get('heroName') or u.pw_gecos.split(',')[0] or u.pw_name)[:32]
+        j = {k: j[k] for k, t in (('xp', int), ('scarf', str), ('hat', str), ('lantern', str)) if type(j.get(k)) is t and re.fullmatch(r'\w{1,20}', str(j[k]))}
+        people.append({'user': u.pw_name, 'name': name, 'settings': s, 'journal': j, 'known': bool(l)})
+    people.sort(key=lambda p: (p['user'] != last.get('user'), not p['known'], p['user']))
+    sessions, seen = [], set()
+    for d in ('/usr/local/share/wayland-sessions', '/usr/share/wayland-sessions'):
+        for p in sorted(glob.glob(d + '/*.desktop')):
+            s = desktop(p)
+            if s and s['id'] not in seen: seen.add(s['id']); sessions.append(s)
+    sessions.sort(key=lambda s: s['id'] != 'mosslight')
+    sessions.append({'id': 'console', 'name': 'Console', 'cmd': ['bash'], 'env': ['XDG_SESSION_TYPE=tty']})
+    with open(HOME + '/login.json', 'w') as f: json.dump({'people': people, 'sessions': sessions, 'last': last}, f)
+    # dress up as the one who was here last
+    me = people[0] if people else {'settings': {}, 'journal': {}}
+    for p, v in (('/.config/mosslight/settings.json', me['settings']), ('/.local/share/mosslight/journal.json', me['journal'])):
+        os.makedirs(os.path.dirname(HOME + p), exist_ok=True)
+        with open(HOME + p, 'w') as f: json.dump(v, f)
+
+{'publish': publish, 'collect': collect}.get(sys.argv[1] if len(sys.argv) > 1 else '', lambda: sys.exit(__doc__))()

@@ -1,0 +1,12 @@
+{
+  "name": "Hearth",
+  "icon": "flame",
+  "kind": "overlay",
+  "order": 30,
+  "hint": "Calendar, quests and focus timer",
+  "place": "end",
+  "shortcut": "W-h",
+  "shortcutName": "Hearth (calendar, quests, focus)",
+  "group": "tool",
+  "settingsPage": "Companion"
+}

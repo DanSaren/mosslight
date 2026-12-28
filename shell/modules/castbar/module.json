@@ -1,0 +1,17 @@
+{
+  "name": "Cast bar",
+  "icon": "staff",
+  "kind": "hud",
+  "order": 30,
+  "hint": "Shows that a program is on its way",
+  "settingsPage": "Magic",
+  "settings": [
+    {
+      "k": "castBar",
+      "b": 1,
+      "t": "Cast bar",
+      "h": "Fills up while a program is starting",
+      "d": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Station Below",
+  "blurb": "Something still grows down here",
+  "order": 9,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "spore",
+    "day": "spore"
+  },
+  "birds": false,
+  "fish": false,
+  "thumbHour": 12,
+  "hours": [
+    3,
+    4
+  ],
+  "palette": {
+    "bg": "#080f13",
+    "panel": "#0f1a20",
+    "raised": "#1a2c34",
+    "edge": "#3f7480",
+    "text": "#dff2f0",
+    "dim": "#86a5aa",
+    "accent": "#4fe3b4",
+    "accent2": "#f09a3e",
+    "danger": "#ff6472"
+  }
+}

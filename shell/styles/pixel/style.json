@@ -1,0 +1,28 @@
+{
+  "name": "Retro pixels",
+  "blurb": "Big pixels, chunky corners, bleeps",
+  "order": 6,
+  "scene": "pixel",
+  "surface": "block",
+  "icons": "pixel",
+  "sounds": "pixel/",
+  "cursor": "Mosslight",
+  "font": "Adwaita Sans",
+  "fontAdd": 0,
+  "titleFont": "pixel",
+  "radius": 0,
+  "magic": "scroll",
+  "maxFps": 12,
+  "palette": "world",
+  "panel": {
+    "height": 50,
+    "inset": 8,
+    "margin": 0
+  },
+  "window": {
+    "corner": 0,
+    "shadow": false,
+    "titlePad": 3,
+    "buttons": "plain"
+  }
+}

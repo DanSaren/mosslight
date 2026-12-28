@@ -1,0 +1,5 @@
+# built on each computer by install.sh
+/native/
+__pycache__/
+*.new
+*.swp

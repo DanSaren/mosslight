@@ -1,0 +1,268 @@
+diff --git a/input.c b/input.c
+index ed935d0..a8d8e9b 100644
+--- a/input.c
++++ b/input.c
+@@ -1,3 +1,4 @@
++#include "scrollbar.h"
+ #include "input.h"
+ 
+ #include <string.h>
+@@ -2588,6 +2589,8 @@ wl_pointer_leave(void *data, struct wl_pointer *wl_pointer,
+         enum term_surface active_surface = old_moused->active_surface;
+ 
+         old_moused->active_surface = TERM_SURF_NONE;
++        scrollbar_release(old_moused);
++        scrollbar_leave(old_moused);
+ 
+         switch (active_surface) {
+         case TERM_SURF_BUTTON_MINIMIZE:
+@@ -2666,6 +2669,15 @@ wl_pointer_motion(void *data, struct wl_pointer *wl_pointer,
+     int x = wl_fixed_to_int(surface_x) * term->scale;
+     int y = wl_fixed_to_int(surface_y) * term->scale;
+ 
++    if (term->active_surface == TERM_SURF_GRID &&
++        !(tll_length(seat->mouse.buttons) > 0 && !term->bar.dragging) &&
++        scrollbar_motion(term, x, y))
++    {
++        seat->mouse.x = x;
++        seat->mouse.y = y;
++        return;
++    }
++
+     enum term_surface surf_kind = term->active_surface;
+     int button = 0;
+     bool send_to_client = false;
+@@ -3244,6 +3256,14 @@ wl_pointer_button(void *data, struct wl_pointer *wl_pointer,
+         break;
+ 
+     case TERM_SURF_GRID: {
++        if (button == BTN_LEFT &&
++            (state == WL_POINTER_BUTTON_STATE_PRESSED
++             ? scrollbar_press(term, seat->mouse.x, seat->mouse.y)
++             : scrollbar_release(term)))
++        {
++            break;
++        }
++
+         search_cancel(term);
+         urls_reset(term);
+ 
+diff --git a/meson.build b/meson.build
+index f1b81a7..2f41d2c 100644
+--- a/meson.build
++++ b/meson.build
+@@ -332,6 +332,7 @@ executable(
+   'quirks.c', 'quirks.h',
+   'reaper.c', 'reaper.h',
+   'render.c', 'render.h',
++  'scrollbar.c', 'scrollbar.h',
+   'search.c', 'search.h',
+   'server.c', 'server.h', 'client-protocol.h',
+   'shm.c', 'shm.h',
+diff --git a/render.c b/render.c
+index bc1e6ab..abb1e15 100644
+--- a/render.c
++++ b/render.c
+@@ -1,3 +1,4 @@
++#include "scrollbar.h"
+ #include "render.h"
+ 
+ #include <limits.h>
+@@ -2990,157 +2991,6 @@ render_csd(struct terminal *term)
+     render_csd_title(term, &infos[CSD_SURF_TITLE], bufs[CSD_SURF_TITLE]);
+ }
+ 
+-static void
+-render_scrollback_position(struct terminal *term)
+-{
+-    if (term->conf->scrollback.indicator.position == SCROLLBACK_INDICATOR_POSITION_NONE)
+-        return;
+-
+-    struct wl_window *win = term->window;
+-
+-    if (term->grid->view == term->grid->offset) {
+-        if (win->scrollback_indicator.surface.surf != NULL)
+-            wayl_win_subsurface_destroy(&win->scrollback_indicator);
+-        return;
+-    }
+-
+-    if (win->scrollback_indicator.surface.surf == NULL) {
+-        if (!wayl_win_subsurface_new(
+-                win, &win->scrollback_indicator, false))
+-        {
+-            LOG_ERR("failed to create scrollback indicator surface");
+-            return;
+-        }
+-    }
+-
+-    xassert(win->scrollback_indicator.surface.surf != NULL);
+-    xassert(win->scrollback_indicator.sub != NULL);
+-
+-    /* Find absolute row number of the scrollback start */
+-    int scrollback_start = term->grid->offset + term->rows;
+-    int empty_rows = 0;
+-    while (term->grid->rows[scrollback_start & (term->grid->num_rows - 1)] == NULL) {
+-        scrollback_start++;
+-        empty_rows++;
+-    }
+-
+-    /* Rebase viewport against scrollback start (so that 0 is at
+-     * the beginning of the scrollback) */
+-    int rebased_view = term->grid->view - scrollback_start + term->grid->num_rows;
+-    rebased_view &= term->grid->num_rows - 1;
+-
+-    /* How much of the scrollback is actually used? */
+-    int populated_rows = term->grid->num_rows - empty_rows;
+-    xassert(populated_rows > 0);
+-    xassert(populated_rows <= term->grid->num_rows);
+-
+-    /*
+-     * How far down in the scrollback we are.
+-     *
+-     *    0% -> at the beginning of the scrollback
+-     *  100% -> at the bottom, i.e. where new lines are inserted
+-     */
+-    double percent =
+-        rebased_view + term->rows == populated_rows
+-        ? 1.0
+-        : (double)rebased_view / (populated_rows - term->rows);
+-
+-    char32_t _text[64];
+-    const char32_t *text = _text;
+-    int cell_count = 0;
+-
+-    /* *What* to render */
+-    switch (term->conf->scrollback.indicator.format) {
+-    case SCROLLBACK_INDICATOR_FORMAT_PERCENTAGE: {
+-        char percent_str[8];
+-        snprintf(percent_str, sizeof(percent_str), "%u%%", (int)(100 * percent));
+-        mbstoc32(_text, percent_str, ALEN(_text));
+-        cell_count = 3;
+-        break;
+-    }
+-
+-    case SCROLLBACK_INDICATOR_FORMAT_LINENO: {
+-        char lineno_str[64];
+-        snprintf(lineno_str, sizeof(lineno_str), "%d", rebased_view + 1);
+-        mbstoc32(_text, lineno_str, ALEN(_text));
+-        cell_count = (int)ceilf(log10f(term->grid->num_rows));
+-        break;
+-    }
+-
+-    case SCROLLBACK_INDICATOR_FORMAT_TEXT:
+-        text = term->conf->scrollback.indicator.text;
+-        cell_count = c32len(text);
+-        break;
+-    }
+-
+-    const float scale = term->scale;
+-    const int margin = (int)roundf(3. * scale);
+-
+-    int width = margin + cell_count * term->cell_width + margin;
+-    int height = margin + term->cell_height + margin;
+-
+-    width = roundf(scale * ceilf(width / scale));
+-    height = roundf(scale * ceilf(height / scale));
+-
+-    /* *Where* to render - parent relative coordinates */
+-    int surf_top = 0;
+-    switch (term->conf->scrollback.indicator.position) {
+-    case SCROLLBACK_INDICATOR_POSITION_NONE:
+-        BUG("Invalid scrollback indicator position type");
+-        return;
+-
+-    case SCROLLBACK_INDICATOR_POSITION_FIXED:
+-        surf_top = term->cell_height - margin;
+-        break;
+-
+-    case SCROLLBACK_INDICATOR_POSITION_RELATIVE: {
+-        int lines = term->rows - 2;  /* Avoid using first and last rows */
+-        if (term->is_searching) {
+-            /* Make sure we don't collide with the scrollback search box */
+-            lines--;
+-        }
+-
+-        lines = max(lines, 0);
+-
+-        int pixels = max(lines * term->cell_height - height + 2 * margin, 0);
+-        surf_top = term->cell_height - margin + (int)(percent * pixels);
+-        break;
+-    }
+-    }
+-
+-    int x = term->width - margin - width;
+-    int y = term->margins.top + surf_top;
+-
+-    x = roundf(scale * ceilf(x / scale));
+-    y = roundf(scale * ceilf(y / scale));
+-
+-    if (y + height > term->height) {
+-        wl_surface_attach(win->scrollback_indicator.surface.surf, NULL, 0, 0);
+-        wl_surface_commit(win->scrollback_indicator.surface.surf);
+-        return;
+-    }
+-
+-    struct buffer_chain *chain = term->render.chains.scrollback_indicator;
+-    struct buffer *buf = shm_get_buffer(chain, width, height);
+-
+-    wl_subsurface_set_position(
+-        win->scrollback_indicator.sub, roundf(x / scale), roundf(y / scale));
+-
+-    uint32_t fg = term->colors.table[0];
+-    uint32_t bg = term->colors.table[8 + 4];
+-    if (term->conf->colors_dark.use_custom.scrollback_indicator) {
+-        fg = term->conf->colors_dark.scrollback_indicator.fg;
+-        bg = term->conf->colors_dark.scrollback_indicator.bg;
+-    }
+-
+-    render_osd(
+-        term,
+-        &win->scrollback_indicator,
+-        term->fonts[0], buf, text,
+-        fg, 0xffu << 24 | bg,
+-        width - margin - c32len(text) * term->cell_width);
+-}
+-
+ static void
+ render_render_timer(struct terminal *term, struct timespec render_time)
+ {
+@@ -3614,7 +3464,7 @@ grid_render(struct terminal *term)
+ 
+     render_overlay(term);
+     render_ime_preedit(term, buf);
+-    render_scrollback_position(term);
++    scrollbar_draw(term);
+ 
+     if (term->conf->tweak.render_timer != RENDER_TIMER_NONE) {
+         struct timespec end_time;
+diff --git a/terminal.c b/terminal.c
+index e9e10e8..80b3c6c 100644
+--- a/terminal.c
++++ b/terminal.c
+@@ -3634,6 +3634,9 @@ term_xcursor_update_for_seat(struct terminal *term, struct seat *seat)
+         if (seat->pointer.hidden)
+             shape = CURSOR_SHAPE_HIDDEN;
+ 
++        else if (term->bar.hover || term->bar.dragging)
++            shape = CURSOR_SHAPE_LEFT_PTR;
++
+         else if (cursor_string_to_server_shape(
+             term->mouse_user_cursor,
+             term->wl->shape_manager_version) != 0 ||
+diff --git a/terminal.h b/terminal.h
+index 3b5bef7..2fcee21 100644
+--- a/terminal.h
++++ b/terminal.h
+@@ -615,6 +615,12 @@ struct terminal {
+         } auto_scroll;
+     } selection;
+ 
++    struct {
++        bool hover, dragging;
++        int grab;      /* where on the thumb it is held */
++        int drawn[11]; /* what scrollbar.c drew last */
++    } bar;
++
+     bool is_searching;
+     struct {
+         char32_t *buf;

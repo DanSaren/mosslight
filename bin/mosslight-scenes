@@ -1,0 +1,22 @@
+#!/bin/sh
+# Fits shipped artwork to this screen once and remembers the result.
+#   fit WORLD PHASE W H        prints the picture prefix, a tab, then its lights as JSON
+#   pip SCARF HAT LANTERN PCT  prints the path of Pip's sprite sheet at PCT percent size
+root=$(dirname "$(dirname "$(realpath "$0")")"); c="${XDG_CACHE_HOME:-$HOME/.cache}/mosslight"; n="$root/native/scene"
+fresh() { [ -s "$1" ] && [ ! "$2" -nt "$1" ]; }
+case "$1" in
+fit)
+  for p in "$3" dusk night day dawn; do a="$root/art/scenes/$2-$p"; [ -s "$a.json" ] && break; done; [ -s "$a.json" ] && [ -s "$a-bg.png" ] || { echo none; exit; }
+  j=$(cat "$a.json"); o="$c/scenes/$4x$5"; b="$o/$(basename "$a")"
+  if ! fresh "$b-bg.png" "$a-bg.png" || ! fresh "$b-fg.png" "$a-fg.png"; then printf '%s\t%s\n' "$a" "$j"; fi
+  if [ -x "$n" ]; then
+    mkdir -p "$o"
+    for l in bg fg; do fresh "$b-$l.png" "$a-$l.png" || nice -n 10 "$n" resize "$a-$l.png" "$4" "$5" "$b-$l.png" || b="$a"; done
+  else b="$a"; fi
+  printf '%s\t%s\n' "$b" "$j" ;;
+pip)
+  mkdir -p "$c/pip"; k="$c/pip/$2-$3-$4"; full="$root/art/pip.png"
+  if [ "$2-$3-$4" != red-none-none ]; then full="$k.png"; fresh "$full" "$n" || { [ -x "$n" ] && nice -n 15 "$n" pip "$2" "$3" "$4" "$full"; } || full="$root/art/pip.png"; fi
+  [ "$5" = 100 ] && { echo "$full"; exit; }
+  s="$k-$5.png"; fresh "$s" "$full" || nice -n 10 "$n" resize "$full" $((4760 * $5 / 100)) $((220 * $5 / 100)) "$s" || s="$full"; echo "$s" ;;
+esac

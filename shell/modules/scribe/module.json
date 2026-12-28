@@ -1,0 +1,12 @@
+{
+  "kind": "app",
+  "name": "Scribe",
+  "icon": "quill",
+  "hint": "Write and edit text",
+  "order": 5,
+  "multi": true,
+  "titles": "^Scribe",
+  "shortcut": "W-n",
+  "shortcutName": "Scribe (text editor)",
+  "group": "tool"
+}

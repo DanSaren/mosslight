@@ -1,0 +1,7 @@
+{
+  "name": "Clock",
+  "icon": "clock",
+  "kind": "panel",
+  "order": 90,
+  "hint": "Click for the calendar"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Focus timer",
+  "icon": "flame",
+  "kind": "panel",
+  "order": 30,
+  "hint": "Shown while the focus fire burns"
+}

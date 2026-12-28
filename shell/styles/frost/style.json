@@ -1,0 +1,64 @@
+{
+  "name": "Frostglass citadel",
+  "blurb": "Pale steel, deep ice and aurora light",
+  "order": 4,
+  "scene": "rendered",
+  "surface": "art",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightForged",
+  "font": "Crimson Pro",
+  "fontAdd": 3,
+  "titleFont": "Cinzel",
+  "radius": 4,
+  "magic": "frost",
+  "palette": {
+    "bg": "#07121c",
+    "panel": "#0d2030",
+    "raised": "#17384f",
+    "edge": "#5aa0c4",
+    "text": "#eaf7ff",
+    "dim": "#a9cbdd",
+    "accent": "#8fe0ff",
+    "accent2": "#a8f0d0",
+    "danger": "#ff7f93"
+  },
+  "panel": {
+    "height": 56,
+    "inset": 36,
+    "margin": 10
+  },
+  "window": {
+    "corner": 3,
+    "border": 2,
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "gems",
+    "titleTop": "#1c4760",
+    "titleBottom": "#0b1a28"
+  },
+  "orbs": [
+    [
+      "#58c8ff",
+      "#0c3a5c"
+    ],
+    [
+      "#8ff0cf",
+      "#0e4a44"
+    ]
+  ],
+  "ring": [
+    "#f0fbff",
+    "#3a6a86"
+  ],
+  "art": {
+    "metal": "b8d4e4",
+    "iron": "4a6678",
+    "stone": "0c1d2b",
+    "button": "15344a",
+    "on": "13486a",
+    "gem": "4fc8ff",
+    "gemOn": "7ff0c8",
+    "wood": "12303f"
+  }
+}

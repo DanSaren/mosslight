@@ -1,0 +1,10 @@
+{
+  "name": "Welcome",
+  "icon": "hat",
+  "kind": "overlay",
+  "order": 99,
+  "hint": "The first steps",
+  "place": "center",
+  "dim": true,
+  "hidden": true
+}

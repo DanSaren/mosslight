@@ -1,0 +1,32 @@
+#!/bin/bash
+# Brings Mosslight up to date, and installs whatever the new version needs.
+#   mosslight-update           the newest release; or, in a copy that follows a branch, the newest commit of it
+#   mosslight-update --check   only say whether there is something newer
+#   mosslight-update v1.2.0    exactly that release (older ones too)
+root=$(dirname "$(dirname "$(realpath "$0")")"); cd "$root" || exit 1
+stop() { echo "$1" >&2; exit 1; }
+[ -e .git ] || stop "This copy was not made with git, so it cannot update itself. The README shows how to install it with one line."
+git remote get-url origin > /dev/null 2>&1 || stop "This copy does not know where it came from (git remote add origin ADDRESS)."
+here=$(cat VERSION); branch=$(git symbolic-ref -q --short HEAD)
+
+if [ -n "$branch" ] && [[ $1 != v* ]]; then
+  git fetch -q origin "$branch" || stop "Could not reach $(git remote get-url origin)."
+  n=$(git rev-list --count HEAD..FETCH_HEAD)
+  [ "$n" -gt 0 ] || { echo "Mosslight $here is up to date with $branch."; [ "$1" = --check ] && exit 0; }
+  [ "$n" -gt 0 ] && echo "$n new on $branch:" && git log --format='  - %s' HEAD..FETCH_HEAD
+  [ "$1" = --check ] && exit 0
+  [ "$n" -eq 0 ] || git merge -q --ff-only FETCH_HEAD || stop "Your copy has changes of its own that do not fit. Commit or undo them (git status), then: git pull --rebase"
+else
+  # releases are the tags that look like v1.2.3
+  new=$([[ $1 == v* ]] && echo "$1" || git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/||' | grep -E '^v[0-9]+(\.[0-9]+)*$' | sort -V | tail -1)
+  [ -n "$new" ] || stop "Could not find a release at $(git remote get-url origin)."
+  if [ "$new" = "v$here" ]; then echo "Mosslight $here is the newest release."; [ "$1" = --check ] && exit 0
+  else
+    echo "You have $here; $new is available."; [ "$1" = --check ] && exit 0
+    depth=(); [ "$(git rev-parse --is-shallow-repository)" = true ] && depth=(--depth 1)
+    git fetch -q "${depth[@]}" origin "refs/tags/$new:refs/tags/$new" || stop "Could not fetch $new."
+    git checkout -q "$new" || stop "You changed files that are part of Mosslight. Undo that (git stash), and keep your own things in ~/.config/mosslight instead: updates never touch those."
+  fi
+fi
+# also when nothing is new: a system update can ask for a new build of our window manager
+exec "$root/install.sh" --update

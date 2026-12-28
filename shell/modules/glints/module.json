@@ -1,0 +1,7 @@
+{
+  "name": "Glints",
+  "icon": "glint",
+  "kind": "panel",
+  "order": 20,
+  "hint": "How many glints you have found"
+}

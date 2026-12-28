@@ -1,0 +1,8 @@
+#!/bin/sh
+# Saves a screenshot where Settings says, and copies it if asked to.
+b=$(dirname "$(realpath "$0")"); d=$("$b/mosslight-apply" --get shotDir)
+case "$d" in "~"*) d="$HOME${d#"~"}";; esac
+mkdir -p "$d" || exit 1; f="$d/$(date +%Y-%m-%d_%H-%M-%S).png"
+if [ "$1" = area ]; then g=$(slurp -b 00000080 -c ffc857ff -w 2) || exit 0; grim -g "$g" "$f"; else grim "$f"; fi || exit 1
+[ "$("$b/mosslight-apply" --get shotCopy)" = 1 ] && wl-copy --type image/png < "$f"
+notify-send "Screenshot saved" "$f"

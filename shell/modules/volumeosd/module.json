@@ -1,0 +1,7 @@
+{
+  "name": "Volume bubble",
+  "icon": "horn",
+  "kind": "hud",
+  "order": 20,
+  "hint": "Shown when the volume changes"
+}

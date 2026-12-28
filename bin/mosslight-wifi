@@ -1,0 +1,17 @@
+#!/usr/bin/python3 -I
+"""Joins a new Wi-Fi network. Args: SSID SECURITY; the password comes on stdin so it never shows in the process list."""
+import subprocess, sys
+ssid, sec = sys.argv[1], sys.argv[2]; pw = sys.stdin.readline().rstrip('\n')
+run = lambda a, i=None: subprocess.run(['nmcli'] + a, input=i, text=True, capture_output=True)
+def stop(m): print(m.strip().split('\n')[-1] or 'Could not connect'); sys.exit(1)
+if sec and not 8 <= len(pw) <= 63: stop('Wi-Fi passwords have 8 to 63 characters')
+if any(ord(c) < 32 for c in pw + ssid): stop('That contains characters nmcli cannot take')
+a = ['connection', 'add', 'type', 'wifi', 'con-name', ssid, 'ssid', ssid]
+if sec: a += ['wifi-sec.key-mgmt', 'sae' if 'WPA3' in sec and 'WPA2' not in sec else 'wpa-psk']
+r = run(a)
+if r.returncode: stop(r.stderr)
+uuid = r.stdout.split('(')[-1].split(')')[0]
+if sec: run(['connection', 'edit', uuid], f'set wifi-sec.psk {pw}\nsave\nquit\n')
+r = run(['--wait', '30', 'connection', 'up', uuid])
+if r.returncode: run(['connection', 'delete', uuid]); stop(r.stderr)
+print('Connected')

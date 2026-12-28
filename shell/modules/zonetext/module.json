@@ -1,0 +1,17 @@
+{
+  "name": "Zone names",
+  "icon": "map",
+  "kind": "hud",
+  "order": 40,
+  "hint": "Big words when you arrive somewhere",
+  "settingsPage": "Magic",
+  "settings": [
+    {
+      "k": "zoneText",
+      "b": 1,
+      "t": "Announce places",
+      "h": "Names worlds and workspaces as you arrive, and new levels",
+      "d": true
+    }
+  ]
+}

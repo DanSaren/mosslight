@@ -1,0 +1,20 @@
+{
+  "name": "Start menu",
+  "icon": "start",
+  "kind": "overlay",
+  "order": 10,
+  "hint": "Programs, search and sums",
+  "place": "start",
+  "shortcut": "Super_L",
+  "hidden": true,
+  "settingsPage": "Start menu",
+  "settings": [
+    {
+      "k": "menuFiles",
+      "b": 1,
+      "t": "Search files too",
+      "h": "Looks through your home folder as you type",
+      "d": true
+    }
+  ]
+}

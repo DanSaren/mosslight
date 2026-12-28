@@ -1,0 +1,7 @@
+{
+  "name": "Network",
+  "icon": "net",
+  "kind": "panel",
+  "order": 60,
+  "hint": "Your connection"
+}

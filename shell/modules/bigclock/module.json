@@ -1,0 +1,11 @@
+{
+  "name": "Tower clock",
+  "icon": "clock",
+  "kind": "widget",
+  "order": 20,
+  "hint": "The time in large letters",
+  "place": [
+    0.5,
+    0.06
+  ]
+}

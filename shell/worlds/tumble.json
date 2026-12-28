@@ -1,0 +1,29 @@
+{
+  "name": "Tumbledown Hills",
+  "blurb": "Banded hills, giant seed-heads",
+  "order": 8,
+  "outdoors": true,
+  "cold": false,
+  "air": {
+    "night": "seed",
+    "day": "seed"
+  },
+  "birds": true,
+  "fish": false,
+  "thumbHour": 12,
+  "hours": [
+    11,
+    12
+  ],
+  "palette": {
+    "bg": "#241a30",
+    "panel": "#342645",
+    "raised": "#4b3862",
+    "edge": "#a47fb8",
+    "text": "#fdf3f4",
+    "dim": "#c3acc9",
+    "accent": "#ffc48a",
+    "accent2": "#8fdcb0",
+    "danger": "#ff7f88"
+  }
+}

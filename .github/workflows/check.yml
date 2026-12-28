@@ -1,0 +1,37 @@
+# Tries everything on today's Arch Linux: on every change, and every Monday, because Arch moves on by itself.
+name: check
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "0 6 * * 1" }]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    container: { image: "archlinux:latest" }
+    timeout-minutes: 40
+    steps:
+      - name: A user, as on a new computer
+        run: |
+          pacman -Syu --noconfirm sudo git shellcheck
+          useradd -m hero && echo 'hero ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/hero
+      - uses: actions/checkout@v4
+      - name: Quick checks
+        run: |
+          chown -R hero: . && sudo -u hero git config --global --add safe.directory "$PWD"
+          sudo -u hero tests/check.sh
+      - name: Install
+        run: sudo -u hero ./install.sh --yes
+      - name: Our own programs were built
+        run: for p in labwc foot; do sudo -u hero native/$p --version; done; test -x native/scene -a -x native/stat
+      - name: Installing changed no files of the repository
+        run: sudo -u hero git status --porcelain | tee /dev/stderr | wc -l | grep -qx 0
+      - name: The desktop and the login screen start
+        run: |
+          sudo -u hero mkdir -p /tmp/pictures
+          sudo -u hero tests/smoke.sh desktop /tmp/pictures/desktop.png
+          sudo -u hero tests/smoke.sh login /tmp/pictures/login.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: /tmp/pictures, if-no-files-found: ignore }

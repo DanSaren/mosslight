@@ -1,0 +1,2 @@
+#!/bin/sh
+exec qs -p "$(dirname "$(realpath "$0")")/../shell" ipc call shell "$@"

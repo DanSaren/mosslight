@@ -1,0 +1,8 @@
+{
+  "name": "Notifications",
+  "icon": "bell",
+  "kind": "hud",
+  "order": 10,
+  "hint": "Messages in the corner",
+  "settingsPage": "Notifications"
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Quest log",
+  "icon": "quest",
+  "kind": "widget",
+  "order": 10,
+  "hint": "Your open quests, on the desktop",
+  "place": [
+    0.985,
+    0.02
+  ]
+}

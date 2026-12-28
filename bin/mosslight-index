@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+"""Finds every style, world, module and icon and writes ~/.cache/mosslight/index.json.
+Drop a folder (or file) in one of these places and it exists; nothing has to be registered:
+    shell/styles/<id>/style.json     shell/worlds/<id>.json     shell/modules/<id>/module.json
+    ~/.config/mosslight/{styles,worlds,modules}/...   (yours; they win over a built-in with the same id)
+Prints problems it found. Broken entries are skipped and shown in Settings > Modules."""
+import glob, json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+HOME = os.path.expanduser('~'); OUT = HOME + '/.cache/mosslight/index.json'
+MODULE = {'name': str, 'kind': str}
+KINDS = ('app', 'overlay', 'panel', 'widget', 'hud', 'service')
+problems = []
+def load(path, need):
+    try:
+        with open(path) as f: d = json.load(f)
+        if not isinstance(d, dict): raise ValueError('should be an object { ... }')
+        for k, t in need.items():
+            if not isinstance(d.get(k), t): raise ValueError(f'"{k}" is missing')
+        return d
+    except (OSError, ValueError) as e: problems.append({'path': path, 'why': str(e)})
+def scan(sub, pattern, need, check=lambda d, p: None):
+    out = {}
+    for base, mine in ((ROOT + '/shell', False), (HOME + '/.config/mosslight', True)):
+        for p in sorted(glob.glob(f'{base}/{sub}/{pattern}')):
+            d = load(p, need)
+            if d is None: continue
+            i = os.path.splitext(os.path.basename(p))[0] if pattern == '*.json' else os.path.basename(os.path.dirname(p))
+            why = check(d, p)
+            if why: problems.append({'path': p, 'why': why}); continue
+            d.update(id=i, dir=os.path.dirname(p), mine=mine); out[i] = d
+    return sorted(out.values(), key=lambda d: (d.get('order', 500), d['name']))
+def module_ok(d, p):
+    d.setdefault('main', 'Main.qml')
+    if d['kind'] not in KINDS: return f'"kind" must be one of {", ".join(KINDS)}'
+    if d.get('main') and not os.path.exists(os.path.join(os.path.dirname(p), d['main'])): return d['main'] + ' does not exist'
+def style_ok(d, p):
+    pal = d.get('palette')
+    if pal != 'world' and not (isinstance(pal, dict) and all(k in pal for k in ('bg', 'panel', 'raised', 'edge', 'text', 'dim', 'accent', 'accent2', 'danger'))): return 'palette needs all nine colours, or "world"'
+idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': scan('worlds', '*.json', {'name': str, 'palette': dict}),
+       'modules': scan('modules', '*/module.json', MODULE, module_ok), 'icons': {}, 'problems': problems}
+for s in glob.glob(ROOT + '/shell/icons/*/'): idx['icons'][os.path.basename(s[:-1])] = sorted(os.path.splitext(f)[0] for f in os.listdir(s) if f.endswith('.png'))
+idx['music'] = sorted(p for d in (ROOT + '/sounds/music', HOME + '/.config/mosslight/music') for p in glob.glob(d + '/*') if p.lower().endswith(('.flac', '.ogg', '.mp3', '.wav', '.opus')))
+s = json.dumps(idx)
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+try: same = open(OUT).read() == s
+except OSError: same = False
+if not same:
+    with open(OUT + '.new', 'w') as f: f.write(s)
+    os.replace(OUT + '.new', OUT)
+if '--check' in sys.argv:
+    for k in ('styles', 'worlds', 'modules'): print(f'{len(idx[k])} {k}: ' + ', '.join(d['id'] + ('*' if d['mine'] else '') for d in idx[k]))
+    print('* = yours')
+for p in problems: print(f'{p["path"]}: {p["why"]}', file=sys.stderr)

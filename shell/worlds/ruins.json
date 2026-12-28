@@ -1,0 +1,29 @@
+{
+  "name": "Sunken Ruins",
+  "blurb": "Drowned pillars, drifting fish",
+  "order": 2,
+  "outdoors": false,
+  "cold": false,
+  "air": {
+    "night": "bubble",
+    "day": "bubble"
+  },
+  "birds": false,
+  "fish": true,
+  "thumbHour": 12,
+  "hours": [
+    13,
+    14
+  ],
+  "palette": {
+    "bg": "#0b1c2e",
+    "panel": "#112b43",
+    "raised": "#1a3f5c",
+    "edge": "#4a8fa8",
+    "text": "#e2f5f5",
+    "dim": "#8fb6c4",
+    "accent": "#6fe3d6",
+    "accent2": "#f2c879",
+    "danger": "#f27a7a"
+  }
+}

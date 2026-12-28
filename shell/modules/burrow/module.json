@@ -1,0 +1,10 @@
+{
+  "kind": "app",
+  "name": "Pip's burrow",
+  "icon": "fox",
+  "hint": "Visit your companion",
+  "order": 7,
+  "titles": "burrow$",
+  "shortcut": "W-p",
+  "group": "play"
+}

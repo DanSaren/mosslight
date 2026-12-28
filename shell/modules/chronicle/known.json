@@ -1,0 +1,175 @@
+[
+ {
+  "match": "mosslight-login: The login screen",
+  "level": "error",
+  "say": "The login screen had trouble",
+  "means": "It did not appear in time or stopped, so it was tried again or the plain text login took over.",
+  "fix": "Its log is /var/lib/mosslight-login/home/login.log (read it with sudo). Run ~/mosslight/login/install.sh to install it afresh, or login/remove.sh to go back to the text login."
+ },
+ {
+  "match": "^UNCLEAN-END",
+  "level": "error",
+  "say": "The computer stopped without shutting down",
+  "means": "It froze, crashed or was switched off while running. The lines below are the last ones that reached the disk; what happened in the final seconds is usually missing.",
+  "fix": "If it happens again, note what you were doing. In a virtual machine, look at VBox.log on the host too, and give it more processors or graphics memory if you can."
+ },
+ {
+  "match": "has refused 40 updates",
+  "level": "error",
+  "say": "The screen stopped accepting pictures",
+  "means": "The graphics driver kept answering that it was busy. Mosslight reset the screen.",
+  "fix": "If it happens often, try Settings > Display > Compatibility screen mode."
+ },
+ {
+  "match": "accepts updates again",
+  "level": "info",
+  "say": "The screen recovered",
+  "means": "The reset helped.",
+  "fix": ""
+ },
+ {
+  "match": "refused \\d+ of \\d+ updates in five minutes",
+  "level": "info",
+  "say": "The screen skipped some updates",
+  "means": "Normal for VirtualBox's graphics. Mosslight sends them again, so you should not notice.",
+  "fix": ""
+ },
+ {
+  "match": "stopped early",
+  "level": "error",
+  "say": "Mosslight's window manager could not start",
+  "means": "The plain one was used instead, so there are no window effects.",
+  "fix": "Run ~/mosslight/compositor/build.sh, then log in again."
+ },
+ {
+  "match": "Quickshell was built against Qt",
+  "level": "info",
+  "say": "Quickshell is waiting for a rebuild",
+  "means": "Qt was updated and the Quickshell package was not yet built again for it. Usually harmless between small versions.",
+  "fix": "Update the system now and then; the Arch packagers rebuild it."
+ },
+ {
+  "match": "host portal|org\\.freedesktop\\.portal",
+  "level": "info",
+  "say": "No desktop portal is running",
+  "means": "Portals let sandboxed (Flatpak) programs open files. Nothing here needs one.",
+  "fix": "Install xdg-desktop-portal if you want to use Flatpak programs."
+ },
+ {
+  "match": "did not load|is not a type|unavailable|Cannot assign|ReferenceError|TypeError",
+  "level": "error",
+  "say": "A part of the desktop has a mistake in it",
+  "means": "The message names the file and the line.",
+  "fix": "If you just changed that file, look there. Settings > Modules lists what was skipped."
+ },
+ {
+  "match": "out of buffers on port",
+  "level": "warning",
+  "say": "The sound ran short for a moment",
+  "means": "The computer was too busy to deliver the next piece of sound in time.",
+  "fix": "Closing heavy programs helps. In a virtual machine this also happens when the host is busy."
+ },
+ {
+  "match": "libcamera",
+  "level": "info",
+  "say": "Camera support is not installed",
+  "means": "The sound service also looks for cameras and found no support for them.",
+  "fix": ""
+ },
+ {
+  "match": "BlueZ|bluez",
+  "level": "info",
+  "say": "Bluetooth is not running",
+  "means": "There is no Bluetooth service, so no Bluetooth sound.",
+  "fix": "Only matters if you want Bluetooth headphones: install bluez and enable it."
+ },
+ {
+  "match": "UPower",
+  "level": "info",
+  "say": "Nothing reports a battery",
+  "means": "Normal for a computer without one.",
+  "fix": ""
+ },
+ {
+  "match": "vmwgfx.*(unsupported hypervisor|likely broken|supported graphics device)",
+  "level": "info",
+  "say": "The graphics driver does not know VirtualBox",
+  "means": "It was written for VMware. It works, but can be moody.",
+  "fix": "In VirtualBox's settings for this machine, under Display, the VMSVGA controller is the right one for Linux."
+ },
+ {
+  "match": "soft lockup|rcu.*stall|blocked for more than",
+  "level": "error",
+  "say": "The computer froze for several seconds",
+  "means": "The processor was stuck, or the host computer did not give this virtual machine any time.",
+  "fix": "Close heavy programs on the host. If it keeps happening, give the machine fewer processors than the host has."
+ },
+ {
+  "match": "Out of memory|oom-kill",
+  "level": "error",
+  "say": "Memory ran out and a program was ended",
+  "means": "The message says which one.",
+  "fix": "Close some programs, or give the machine more memory."
+ },
+ {
+  "match": "Failed to load icon theme",
+  "level": "info",
+  "say": "The window manager found no icon theme",
+  "means": "Only the small icon in title bars is affected.",
+  "fix": ""
+ },
+ {
+  "match": "FAT-fs.*not properly unmounted",
+  "level": "warning",
+  "say": "The boot partition was not closed properly",
+  "means": "Left over from the last time the computer stopped without shutting down.",
+  "fix": "To check it: sudo fsck.fat -a on that partition, while it is not mounted."
+ },
+ {
+  "match": "journal.*(corrupted|uncleanly)",
+  "level": "info",
+  "say": "The system's own log was cut off",
+  "means": "It was being written when the computer stopped. A new one was started.",
+  "fix": ""
+ },
+ {
+  "match": "Activation request for .*(home1|resolve1|oom1|portable1|hostname1)",
+  "level": "info",
+  "say": "An optional system service is not set up",
+  "means": "A program asked whether it is there. It is not needed.",
+  "fix": ""
+ },
+ {
+  "match": "lxqt-policykit-agent.*(Icon Theme|Oxygen)",
+  "level": "info",
+  "say": "The password window found no icon theme",
+  "means": "It works, only without its icons.",
+  "fix": ""
+ },
+ {
+  "match": "kernel: .*(TDX|mtrr|MMCONFIG|APIC calibration|W.X violation|RETBleed|Spectre|MDS|TAA|MMIO Stale)",
+  "level": "info",
+  "say": "The kernel remarks on this computer's hardware",
+  "means": "Normal inside a virtual machine.",
+  "fix": ""
+ },
+ {
+  "match": "wl_keyboard.leave|textinput|enableSurface",
+  "level": "ignore"
+ },
+ {
+  "match": "Ignoring sourceSize request",
+  "level": "ignore"
+ },
+ {
+  "match": "virtual modifier|xkbcomp|keycode",
+  "level": "ignore"
+ },
+ {
+  "match": "gave no name",
+  "level": "info",
+  "say": "A screen does not say what it is",
+  "means": "Virtual and cheap screens often leave their maker and model empty. This is what showed up as \"(null)\" in Settings.",
+  "fix": "Nothing to do."
+ }
+]

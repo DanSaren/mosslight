@@ -1,0 +1,7 @@
+{
+  "name": "Vitality orbs",
+  "icon": "potion",
+  "kind": "panel",
+  "order": 50,
+  "hint": "Processor and memory, as health and mana"
+}

@@ -1,0 +1,412 @@
+diff --git a/include/foreign-toplevel/wlr-foreign.h b/include/foreign-toplevel/wlr-foreign.h
+index 2da4475..009cee0 100644
+--- a/include/foreign-toplevel/wlr-foreign.h
++++ b/include/foreign-toplevel/wlr-foreign.h
+@@ -15,6 +15,7 @@ struct wlr_foreign_toplevel {
+ 		struct wl_listener request_fullscreen;
+ 		struct wl_listener request_activate;
+ 		struct wl_listener request_close;
++		struct wl_listener set_rectangle;
+ 		struct wl_listener handle_destroy;
+ 	} on;
+ 
+diff --git a/include/output.h b/include/output.h
+index c17defa..c116cdf 100644
+--- a/include/output.h
++++ b/include/output.h
+@@ -11,6 +11,11 @@ struct output {
+ 	struct wl_list link; /* server.outputs */
+ 	struct wlr_output *wlr_output;
+ 	struct wlr_output_state pending;
++	struct wl_event_source *retry_timer; /* see anim_retry_frame() */
++	int refused; /* updates in a row */
++	bool insist;
++	unsigned int painted, dropped; /* since the last report */
++	int64_t reported;
+ 	struct wlr_scene_output *scene_output;
+ 	struct wlr_scene_tree *layer_tree[LAB_NR_LAYERS];
+ 	struct wlr_scene_tree *layer_popup_tree;
+diff --git a/include/view.h b/include/view.h
+index 46943ab..8f068ce 100644
+--- a/include/view.h
++++ b/include/view.h
+@@ -272,6 +272,15 @@ struct view {
+ 
+ 	struct foreign_toplevel *foreign_toplevel;
+ 
++	struct {
++		bool opening, resizing;
++		int64_t asked;
++		struct wlr_box from; /* geometry before a state change */
++		struct wlr_buffer *look; /* and how it looked then */
++		struct wlr_box look_pic;
++		struct wlr_box icon; /* taskbar button, in layout coordinates */
++	} anim;
++
+ 	/* used by scaled_icon_buffer */
+ 	struct {
+ 		char *name;
+diff --git a/src/cycle/cycle.c b/src/cycle/cycle.c
+index c687ff4..0d1d395 100644
+--- a/src/cycle/cycle.c
++++ b/src/cycle/cycle.c
+@@ -1,4 +1,5 @@
+ // SPDX-License-Identifier: GPL-2.0-only
++#include "anim.h"
+ #include "cycle.h"
+ #include <assert.h>
+ #include <wlr/types/wlr_scene.h>
+@@ -158,6 +159,7 @@ void
+ cycle_begin(enum lab_cycle_dir direction,
+ 		struct cycle_filter filter)
+ {
++	anim_finish_all();
+ 	if (server.input_mode != LAB_INPUT_STATE_PASSTHROUGH) {
+ 		return;
+ 	}
+@@ -213,7 +215,12 @@ cycle_finish(bool switch_focus)
+ 		if (rc.window_switcher.unshade) {
+ 			view_set_shade(selected_view, false);
+ 		}
++		bool here = !selected_view->minimized
++			&& selected_view->workspace == server.workspaces.current;
+ 		desktop_focus_view(selected_view, /*raise*/ true);
++		if (here) {
++			anim_notice(selected_view);
++		}
+ 	}
+ }
+ 
+diff --git a/src/foreign-toplevel/wlr-foreign.c b/src/foreign-toplevel/wlr-foreign.c
+index 3e589ef..51d9495 100644
+--- a/src/foreign-toplevel/wlr-foreign.c
++++ b/src/foreign-toplevel/wlr-foreign.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ #include "foreign-toplevel/wlr-foreign.h"
+ #include <assert.h>
++#include "anim.h"
+ #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
+ #include "common/macros.h"
+ #include "labwc.h"
+@@ -47,7 +48,13 @@ handle_request_activate(struct wl_listener *listener, void *data)
+ 		wl_container_of(listener, wlr_toplevel, on.request_activate);
+ 
+ 	/* In a multi-seat world we would select seat based on event->seat here. */
+-	desktop_focus_view(wlr_toplevel->view, /*raise*/ true);
++	struct view *view = wlr_toplevel->view;
++	bool here = view != server.active_view && !view->minimized
++		&& view->workspace == server.workspaces.current;
++	desktop_focus_view(view, /*raise*/ true);
++	if (here) {
++		anim_notice(view);
++	}
+ }
+ 
+ static void
+@@ -59,6 +66,14 @@ handle_request_close(struct wl_listener *listener, void *data)
+ 	view_close(wlr_toplevel->view);
+ }
+ 
++static void
++handle_set_rectangle(struct wl_listener *listener, void *data)
++{
++	struct wlr_foreign_toplevel *wlr_toplevel =
++		wl_container_of(listener, wlr_toplevel, on.set_rectangle);
++	anim_set_rectangle(wlr_toplevel->view, data);
++}
++
+ static void
+ handle_handle_destroy(struct wl_listener *listener, void *data)
+ {
+@@ -71,6 +86,7 @@ handle_handle_destroy(struct wl_listener *listener, void *data)
+ 	wl_list_remove(&wlr_toplevel->on.request_fullscreen.link);
+ 	wl_list_remove(&wlr_toplevel->on.request_activate.link);
+ 	wl_list_remove(&wlr_toplevel->on.request_close.link);
++	wl_list_remove(&wlr_toplevel->on.set_rectangle.link);
+ 	wl_list_remove(&wlr_toplevel->on.handle_destroy.link);
+ 
+ 	/* Compositor side state changes */
+@@ -211,6 +227,7 @@ wlr_foreign_toplevel_init(struct wlr_foreign_toplevel *wlr_toplevel,
+ 	CONNECT_SIGNAL(wlr_toplevel->handle, &wlr_toplevel->on, request_fullscreen);
+ 	CONNECT_SIGNAL(wlr_toplevel->handle, &wlr_toplevel->on, request_activate);
+ 	CONNECT_SIGNAL(wlr_toplevel->handle, &wlr_toplevel->on, request_close);
++	CONNECT_SIGNAL(wlr_toplevel->handle, &wlr_toplevel->on, set_rectangle);
+ 	wlr_toplevel->on.handle_destroy.notify = handle_handle_destroy;
+ 	wl_signal_add(&wlr_toplevel->handle->events.destroy, &wlr_toplevel->on.handle_destroy);
+ 
+diff --git a/src/interactive.c b/src/interactive.c
+index dcea0c0..c872958 100644
+--- a/src/interactive.c
++++ b/src/interactive.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ #include <assert.h>
+ #include <wlr/types/wlr_cursor.h>
++#include "anim.h"
+ #include "config/rcxml.h"
+ #include "edges.h"
+ #include "input/keyboard.h"
+@@ -189,6 +190,7 @@ interactive_begin(struct view *view, enum input_mode mode, enum lab_edge edges)
+ 	if (rc.window_edge_strength) {
+ 		edges_calculate_visibility(view);
+ 	}
++	anim_grab(view, true);
+ }
+ 
+ bool
+@@ -359,6 +361,7 @@ interactive_cancel(struct view *view)
+ 		return;
+ 	}
+ 
++	anim_grab(view, false);
+ 	overlay_finish(&server.seat);
+ 
+ 	resize_indicator_hide(view);
+diff --git a/src/meson.build b/src/meson.build
+index 05163cf..b0279f3 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -1,5 +1,9 @@
+ labwc_sources = files(
+   'action.c',
++  'anim.c',
++  'anim-effects.c',
++  'anim-spells.c',
++  'ctl.c',
+   'buffer.c',
+   'debug.c',
+   'desktop.c',
+diff --git a/src/output.c b/src/output.c
+index 1308f56..a10a7d9 100644
+--- a/src/output.c
++++ b/src/output.c
+@@ -8,6 +8,7 @@
+ 
+ #define _POSIX_C_SOURCE 200809L
+ #include "output.h"
++#include "anim.h"
+ #include <assert.h>
+ #include <drm_fourcc.h>
+ #include <glib.h>
+@@ -274,7 +275,27 @@ handle_output_frame(struct wl_listener *listener, void *data)
+ 
+ 	pending->tearing_page_flip = output_get_tearing_allowance(output);
+ 
+-	lab_wlr_scene_output_commit(scene_output, pending);
++	anim_tick();
++	if (output->insist) {
++		pending->allow_reconfiguration = true;
++	}
++	output->painted++;
++	if (!lab_wlr_scene_output_commit(scene_output, pending)) {
++		pending->allow_reconfiguration = false;
++		output->dropped++;
++		anim_retry_frame(output);
++	} else {
++		if (output->refused >= 40) {
++			wlr_log(WLR_ERROR, "The screen %s accepts updates again after %d refusals",
++				output->wlr_output->name, output->refused);
++		}
++		output->refused = 0;
++		output->insist = false;
++	}
++	anim_report_frames(output);
++	if (anim_active()) {
++		wlr_output_schedule_frame(output->wlr_output);
++	}
+ 
+ 	struct timespec now = { 0 };
+ 	clock_gettime(CLOCK_MONOTONIC, &now);
+@@ -286,6 +307,11 @@ handle_output_destroy(struct wl_listener *listener, void *data)
+ {
+ 	struct output *output = wl_container_of(listener, output, destroy);
+ 	struct seat *seat = &server.seat;
++	anim_finish_all();
++	if (output->retry_timer) {
++		wl_event_source_remove(output->retry_timer);
++		output->retry_timer = NULL;
++	}
+ 	regions_evacuate_output(output);
+ 	regions_destroy(seat, &output->regions);
+ 	if (seat->overlay.active.output == output) {
+diff --git a/src/server.c b/src/server.c
+index e1a91ec..4a2151a 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -52,6 +52,7 @@
+ #endif
+ 
+ #include "action.h"
++#include "anim.h"
+ #include "common/macros.h"
+ #include "common/mem.h"
+ #include "common/nag.h"
+@@ -129,8 +130,10 @@ static int
+ handle_sighup(int signal, void *data)
+ {
+ 	keyboard_cancel_all_keybind_repeats(&server.seat);
++	anim_finish_all();
+ 	session_environment_init();
+ 	reload_config_and_theme();
++	anim_reload();
+ 	output_virtual_update_fallback();
+ 	return 0;
+ }
+@@ -435,6 +438,7 @@ handle_renderer_lost(struct wl_listener *listener, void *data)
+ 			server.allocator, server.renderer);
+ 	}
+ 
++	anim_finish_all();
+ 	reload_config_and_theme();
+ 
+ 	magnifier_reset();
+@@ -692,6 +696,7 @@ server_init(void)
+ 	server.cycle_preview_tree = lab_wlr_scene_tree_create(&server.scene->tree);
+ 
+ 	workspaces_init();
++	anim_init();
+ 
+ 	output_init();
+ 
+diff --git a/src/view-impl-common.c b/src/view-impl-common.c
+index 092ca55..8636fcc 100644
+--- a/src/view-impl-common.c
++++ b/src/view-impl-common.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /* view-impl-common.c: common code for shell view->impl functions */
+ #include "view-impl-common.h"
++#include "anim.h"
+ #include "foreign-toplevel/foreign.h"
+ #include "labwc.h"
+ #include "view.h"
+@@ -37,6 +38,8 @@ view_impl_map(struct view *view)
+ 		}
+ 	}
+ 
++	anim_view_mapped(view);
++
+ 	wlr_log(WLR_DEBUG, "[map] identifier=%s, title=%s",
+ 		view->app_id, view->title);
+ }
+@@ -44,6 +47,8 @@ view_impl_map(struct view *view)
+ void
+ view_impl_unmap(struct view *view)
+ {
++	anim_view_settle(view);
++	anim_view_unmapped(view);
+ 	view_update_visibility(view);
+ 
+ 	/*
+diff --git a/src/view.c b/src/view.c
+index 21005f2..9034224 100644
+--- a/src/view.c
++++ b/src/view.c
+@@ -9,6 +9,7 @@
+ #include <wlr/types/wlr_security_context_v1.h>
+ #include <wlr/types/wlr_xdg_shell.h>
+ #include "action.h"
++#include "anim.h"
+ #include "buffer.h"
+ #include "common/box.h"
+ #include "common/list.h"
+@@ -567,6 +568,7 @@ view_moved(struct view *view)
+ 	if (rc.resize_indicator && server.grabbed_view == view) {
+ 		resize_indicator_update(view);
+ 	}
++	anim_view_moved(view);
+ }
+ 
+ void
+@@ -738,9 +740,11 @@ _minimize(struct view *view, bool minimized, bool *need_refocus)
+ 		view->impl->minimize(view, minimized);
+ 	}
+ 
++	anim_view_minimize_begin(view, minimized);
+ 	view->minimized = minimized;
+ 	wl_signal_emit_mutable(&view->events.minimized, NULL);
+ 	view_update_visibility(view);
++	anim_view_minimize_end(view, minimized);
+ 
+ 	/*
+ 	 * Need to focus a different view when:
+@@ -1424,6 +1428,9 @@ view_maximize(struct view *view, enum view_axis axis)
+ 
+ 	bool store_natural_geometry = !in_interactive_move(view);
+ 	view_set_shade(view, false);
++	if (axis != VIEW_AXIS_NONE || store_natural_geometry) {
++		anim_view_geometry_begin(view);
++	}
+ 
+ 	/*
+ 	 * Maximize/unmaximize via keybind or client request cancels
+@@ -1696,6 +1703,7 @@ view_set_fullscreen(struct view *view, bool fullscreen)
+ 	if (fullscreen == view->fullscreen) {
+ 		return;
+ 	}
++	anim_view_geometry_begin(view);
+ 	if (fullscreen) {
+ 		if (!output_is_usable(view->output)) {
+ 			/* Prevent fullscreen with no available outputs */
+@@ -2037,6 +2045,7 @@ view_snap_to_edge(struct view *view, enum lab_edge edge,
+ 
+ 	bool store_natural_geometry = !in_interactive_move(view);
+ 	view_set_shade(view, false);
++	anim_view_geometry_begin(view);
+ 
+ 	if (lab_edge_is_cardinal(edge) && view->maximized == VIEW_AXIS_NONE
+ 			&& view->tiled != LAB_EDGE_CENTER) {
+@@ -2112,6 +2121,7 @@ view_snap_to_region(struct view *view, struct region *region)
+ 
+ 	bool store_natural_geometry = !in_interactive_move(view);
+ 	view_set_shade(view, false);
++	anim_view_geometry_begin(view);
+ 
+ 	if (view->maximized != VIEW_AXIS_NONE) {
+ 		/* Unmaximize + keep using existing natural_geometry */
+@@ -2374,6 +2384,7 @@ mappable_disconnect(struct mappable *mappable)
+ void
+ view_update_visibility(struct view *view)
+ {
++	anim_view_settle(view);
+ 	bool visible = view->mapped && !view->minimized;
+ 	if (visible == view->scene_tree->node.enabled) {
+ 		return;
+@@ -2493,6 +2504,7 @@ view_destroy(struct view *view)
+ {
+ 	assert(view);
+ 
++	anim_view_destroyed(view);
+ 	wl_signal_emit_mutable(&view->events.destroy, NULL);
+ 	snap_constraints_invalidate(view);
+ 
+diff --git a/src/workspaces.c b/src/workspaces.c
+index f58709f..4c3d9fb 100644
+--- a/src/workspaces.c
++++ b/src/workspaces.c
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ #define _POSIX_C_SOURCE 200809L
+ #include "workspaces.h"
++#include "anim.h"
+ #include <assert.h>
+ #include <cairo.h>
+ #include <pango/pangocairo.h>
+@@ -439,6 +440,7 @@ workspaces_switch_to(struct workspace *target, bool update_focus)
+ 		return;
+ 	}
+ 
++	struct workspace *leaving = server.workspaces.current;
+ 	/* Disable the old workspace */
+ 	wlr_scene_node_set_enabled(
+ 		&server.workspaces.current->tree->node, false);
+@@ -483,6 +485,8 @@ workspaces_switch_to(struct workspace *target, bool update_focus)
+ 		}
+ 	}
+ 
++	anim_workspace(leaving, target);
++
+ 	/* And finally show the OSD */
+ 	_osd_show();
+ 

@@ -1,0 +1,11 @@
+{
+  "name": "Sanctum",
+  "icon": "orb",
+  "kind": "overlay",
+  "order": 35,
+  "hint": "Quick settings, mixer and messages",
+  "place": "end",
+  "shortcut": "W-a",
+  "shortcutName": "Sanctum (quick settings, messages)",
+  "group": "sys"
+}

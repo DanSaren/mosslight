@@ -1,0 +1,25 @@
+{
+  "name": "Soft paint",
+  "blurb": "Rounded, watercolour, takes the world's colours",
+  "order": 5,
+  "scene": "painted",
+  "surface": "round",
+  "icons": "realm",
+  "sounds": "",
+  "cursor": "MosslightSoft",
+  "font": "Nunito",
+  "fontAdd": 0,
+  "titleFont": "Nunito",
+  "magic": "gentle",
+  "palette": "world",
+  "panel": {
+    "height": 50,
+    "inset": 8,
+    "margin": 10
+  },
+  "window": {
+    "shadow": true,
+    "titlePad": 6,
+    "buttons": "dots"
+  }
+}

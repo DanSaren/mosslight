@@ -1,0 +1,7 @@
+{
+  "name": "Messages",
+  "icon": "bell",
+  "kind": "panel",
+  "order": 80,
+  "hint": "Notification history and quick settings"
+}
