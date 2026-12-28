@@ -18,7 +18,7 @@ fit)
   o="$c/scenes/$4x$5"; k="$o/$2-$p-$look"; b="$k.jpg"; f="${front:+$k-front.png}"; [ "$look" = pixel ] && b="$k.png"
   made() { fresh "$2" "$1" && fresh "$2" "$n"; }
   # the first time takes a moment: show it as it is until then
-  made "$back" "$b" || { [ "$look" = rendered ] && tell "$back" "$front"; find "$c/scenes" -type f \( -atime +60 -o -name "*-[bf]g.png" \) -delete; find "$c/scenes" -mindepth 1 -type d -empty -delete; mkdir -p "$o"; nice -n 10 "$n" fit "$back" "$4" "$5" "$b" "$look" || b="$back"; }
+  made "$back" "$b" || { [ "$look" = rendered ] && tell "$back" "$front"; find "$c/scenes" -type f \( -atime +60 -o -name "*-[bf]g.png" \) -delete 2> /dev/null; find "$c/scenes" -mindepth 1 -type d -empty -delete 2> /dev/null; mkdir -p "$o"; nice -n 10 "$n" fit "$back" "$4" "$5" "$b" "$look" || b="$back"; }
   [ -z "$f" ] || made "$front" "$f" || nice -n 10 "$n" fit "$front" "$4" "$5" "$f" "$look" || f="$front"
   tell "$b" "$f" ;;
 friend|portrait|pixels)
