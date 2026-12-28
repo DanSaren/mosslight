@@ -10,19 +10,21 @@ A storybook RPG desktop for Arch Linux, with a login screen to match.
 | ![The Sanctum, with quick switches and messages: Old realms, Frosthollow](docs/realms.jpg) | ![The login screen](docs/login.jpg) |
 | *The Sanctum, in Old realms* | *The login screen* |
 
+![Six of the fifteen worlds: a dragon's hoard, a sunken temple, an oasis, an underground station, banded hills and a library](docs/places.jpg)
+
 **Twelve styles** (Super+S), from carved gold and obsidian to a bright chapel, clear glass and retro pixels, and a **style workshop** (Super+Shift+D) to design your own with sliders. **Fifteen painted worlds**, from a dragon's hoard to a harbour at dusk. **Twelve schools of magic** for windows: fire, frost, storm, tide, void, clockwork and more. **Seven companions** who live on the desktop, go on expeditions and bring things home. Widgets, quests, bounties, a tavern with three games; and for the working day a file manager, a task manager, timers and alarms, an overview of all windows, a calculator and a good deal more. A **terminal full of spells**, drawn in letters: a campfire, a daily chest, a lake to fish in and a dungeon to go down into. Right-click any program or file for its **properties**, its place on the disk and its path. **Super+/** shows every shortcut.
 
 | | |
 |---|---|
 | ![Every world in a gallery that can be searched and filtered: Sunken court, Skyreach Isles](docs/worlds.jpg) | ![The properties of a program, and its menu: Verdant court, Gullwick Harbour](docs/properties.jpg) |
 | *The gallery of worlds, in Sunken court* | *Menus and Properties, in Verdant court* |
-| ![Designing a style with sliders](docs/workshop.jpg) | ![Widgets and companions in Glowcap Hollow](docs/widgets.jpg) |
-| *The style workshop, halfway through a new style* | *Widgets and companions in Glowcap Hollow* |
+| ![The style workshop, with sliders for every colour](docs/workshop.jpg) | ![Widgets and companions in Glowcap Hollow](docs/widgets.jpg) |
+| *The style workshop, in Cogspire* | *Widgets and companions in Glowcap Hollow* |
 
 ## The terminal
 | | |
 |---|---|
-| ![A new terminal: the forest at night, drawn in letters, and a prompt with hearts](docs/terminal.jpg) | ![A lord of the dungeon, and the floor that is about to burn](docs/delve.jpg) |
+| ![A new terminal: the forest at night, drawn in letters, and a prompt with hearts](docs/terminal.jpg) | ![The first room of a dungeon, with its map](docs/delve.jpg) |
 | *A greeting that is different every time, and lit by its lamps* | *`delve`: three floors, keys, loot and lords who say what they will do* |
 | ![Sitting by the fire with a companion](docs/camp.jpg) | ![Fishing in water that mirrors the harbour](docs/fishing.jpg) |
 | *`camp 25`: a fire to work by* | *`fishing`: no hurry* |
