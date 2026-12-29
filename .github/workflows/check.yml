@@ -26,6 +26,8 @@ jobs:
         run: sudo -u hero tests/check.sh
       - name: Our own programs were built
         run: for p in labwc foot; do sudo -u hero native/$p --version; done; test -x native/scene -a -x native/stat -a -x native/realm
+      - name: The computer can start with the login screen
+        run: sudo -u hero login/check.sh
       - name: The spells of the terminal
         run: sudo -u hero tests/terminal.py
       - name: Installing changed no files of the repository

@@ -2,6 +2,9 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.6.1
+**The login screen is checked before the computer relies on it.** Its settings are written in a way that nothing else can get into, looked over afterwards, and if anything is wrong the text login comes back instead of a dead screen. `login/check.sh` does the same check at any time.
+
 ## 1.6.0
 **The Caravan has arrived**: a trader's wagon in the start menu, with good programs and terminal tools. One click installs, one click opens, two clicks remove. Every ware says why it is there and what to know first, terminal tools show what they look like, and everything comes from Arch's own signed repositories. It has [a repository of its own](https://github.com/DanSaren/mosslight-caravan) and gets newer without Mosslight having to.
 

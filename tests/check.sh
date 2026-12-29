@@ -19,6 +19,8 @@ done
 if command -v shellcheck > /dev/null; then shellcheck -S error "${sh[@]}" install/lib.sh || no "shellcheck"; fi
 # a world that comes along has everything that belongs to one
 for d in shell/worlds/*/; do for f in world.json thumb.jpg day.jpg day.json letters.txt ambience.wav; do [ -s "$d$f" ] || no "$d has no $f"; done; done
+# the text of a file never goes through sudo's input: a password given there ends up in the file
+g=$(grep -nE 'sudo [^|;&]*(<<|\btee\b)|(^|[^|])\| *sudo\b' "${sh[@]}" install/lib.sh | grep -v '^tests/check.sh:'); [ -z "$g" ] || { echo "$g"; no "files written through sudo's input; see put() in login/install.sh"; }
 # add-ons: a name and an address each
 while read -r id from more; do [[ $id =~ ^[a-z][a-z0-9-]*$ && $from == https://* && -z $more ]] || no "install/addons.txt: $id"; done < <(sed 's/#.*//' install/addons.txt | grep '[^ ]')
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
