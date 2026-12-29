@@ -2,6 +2,9 @@
 
 Newest first. The part of a version becomes its page under Releases.
 
+## 1.5.1
+**Sound in VirtualBox and VMware**: apps built on WebKitGTK, such as Tauri apps, fell silent after the first blip. They now play on, about half a second late.
+
 ## 1.5.0
 **All fifteen worlds are painted anew**, by hand so to speak: brush strokes, ink, leaves and grass instead of plastic-looking scenery, and in every place something is going on. A dragon sleeps on its hoard, a train waits at the last station, a raven keeps the gate of the moor, cats as tall as houses guard the oasis. Sharper as well, made for screens of 1920x1080 and up.
 
@@ -18,8 +21,6 @@ Newest first. The part of a version becomes its page under Releases.
 **Terminal**
 - Drawings survive a resize: they are cut off when the window becomes narrower, and whole again when there is room.
 - A new terminal opens as large as the last one was.
-
-**Sound in VirtualBox and VMware**: apps built on WebKitGTK, such as Tauri apps, fell silent after the first blip. They now play on, about half a second late.
 
 **For those who build on it**: a world is one folder with all that belongs to it, and says with `tags` what kind of place it is. Nothing else knows worlds by name. A `worlds/<id>.json` of your own keeps working. See MODULES.md.
 
