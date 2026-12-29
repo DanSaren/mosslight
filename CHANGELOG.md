@@ -5,6 +5,8 @@ Newest first. The part of a version becomes its page under Releases.
 ## 1.6.0
 **The Caravan has arrived**: a trader's wagon in the start menu, with good programs and terminal tools. One click installs, one click opens, two clicks remove. Every ware says why it is there and what to know first, terminal tools show what they look like, and everything comes from Arch's own signed repositories. It has [a repository of its own](https://github.com/DanSaren/mosslight-caravan) and gets newer without Mosslight having to.
 
+**The question for your password belongs to the desktop now**, in the style you use, in place of a plain grey window. While it is open it has the keyboard, so a password cannot end up in another program. Log out and in once for it.
+
 **For those who build on it**: *add-ons*, modules that live in a repository of their own. `mosslight-update` keeps them up to date, `mosslight-addon get ID ADDRESS` adds somebody else's. Small files in `~/.config/mosslight/terminal/rc.d` are read by every new terminal. See MODULES.md.
 
 ## 1.5.1

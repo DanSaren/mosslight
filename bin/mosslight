@@ -12,6 +12,8 @@ if ! grep -qsF "\"$root/bin/mosslight-shell\"" "$cfg/labwc/autostart"; then
  [ -e "$cfg/labwc/autostart" ] && cp -f "$cfg/labwc/autostart" "$cfg/labwc/autostart.old"
  sed "s|@ROOT@|$root|g" "$root/labwc/autostart" > "$cfg/labwc/autostart"
 fi
+# since 1.6.0 the desktop asks for passwords itself (modules/seal), and starts this one only when it cannot
+sed -i '/^lxqt-policykit-agent >\/dev\/null 2>&1 &$/d' "$cfg/labwc/autostart"
 boot=$("$root/bin/mosslight-apply" --boot) || { echo "Could not write the window manager config."; exit 1; }
 eval "$boot"
 "$root/bin/mosslight-index" 2>> "$logs/session.log"

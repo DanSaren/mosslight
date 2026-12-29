@@ -25,7 +25,7 @@ brightnessctl         # brightness on laptops
 swayidle              # locks and sleeps after a while
 swaylock              # the spare lock screen, and the password check of ours
 polkit
-lxqt-policykit        # asks for the password when a program needs it
+lxqt-policykit        # asks for the password when our own window (modules/seal) cannot
 libnotify
 networkmanager        # the network menu
 libnewt               # nmtui, for unusual networks

@@ -2,5 +2,4 @@
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DISPLAY XCURSOR_THEME XCURSOR_SIZE
 "@ROOT@/bin/mosslight-apply" --displays
 "@ROOT@/bin/mosslight-shell" >/dev/null 2>&1 &
-lxqt-policykit-agent >/dev/null 2>&1 &
 ( sleep 3; "@ROOT@/bin/mosslight-apply" --startup ) &

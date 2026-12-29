@@ -74,10 +74,21 @@ ICON(save){ float d=rb(p,.80f,.80f,.10f,.05f); d=mx(d,(p.x+p.y-1.30f)*.7f); un(o
 ICON(refresh){ float a=atan2f(p.x,p.y); for(int s=-1;s<2;s+=2){ v3 q=V(p.x*s,p.y*s,p.z); float b=atan2f(q.x,q.y); un(o,mx(ring(q,.62f,.125f),mx(b-2.35f,.42f-b)*.6f),GLOW,V(.10f,1.05f,.42f)); v3 h=rz(P_(0,0,0),0); h=V(q.x-.44f,q.y+.44f,q.z); h=rz(h,.785f); un(o,mx(mx(fabsf(h.x)*.80f-h.y*.60f-.16f,h.y-.16f),fabsf(h.z)-.12f)*.8f,GLOW,V(.10f,1.05f,.42f)); } (void)a; }
 ICON(camera){ un(o,rb(P_(0,-.10f,.04f),.92f,.58f,.24f,.10f),PLAIN,V(.10f,.055f,.035f)); un(o,rb(P_(0,.40f,.04f),.93f,.10f,.25f,.04f),GOLD,cGOLD); un(o,rb(P_(-.10f,.60f,.04f),.30f,.14f,.16f,.05f),GOLD,mul(cGOLD,.9f)); un(o,rb(P_(.62f,.56f,.04f),.13f,.08f,.10f,.03f),PLAIN,V(.80f,.04f,.03f)); v3 q=P_(0,-.12f,-.22f); un(o,ring(q,.40f,.09f),GOLD,mul(cGOLD,1.1f)); un(o,disc(V(q.x,q.y,q.z+.02f),.38f,.05f),PLAIN,V(.02f,.03f,.06f)); un(o,sph(V(q.x,q.y,q.z-.02f),.27f),CRYSTAL,V(.10f,.35f,1.1f)); un(o,sph(V(q.x+.10f,q.y-.10f,q.z+.26f),.055f),GLOW,V(4,4,4)); }
 ICON(gauge){ v3 q=P_(0,-.10f,0); un(o,disc(q,.88f,.11f)-.03f,GOLD,cGOLD); un(o,disc(V(q.x,q.y,q.z+.09f),.75f,.07f),PLAIN,V(.03f,.03f,.05f)); for(int i=0;i<7;i++){ float a=(i-3)*.62f; float t=i/6.f; un(o,cap(V(q.x,q.y,q.z+.17f),V(sinf(a)*.50f,cosf(a)*.50f,0),V(sinf(a)*.64f,cosf(a)*.64f,0),.052f,.052f),GLOW,t<.45f?V(.10f,1.3f,.30f):t<.75f?V(1.7f,.85f,.08f):V(1.9f,.10f,.05f)); } un(o,cap(V(q.x,q.y,q.z+.22f),V(-.06f,-.06f,0),V(.36f,.36f,0),.075f,.03f),GLOW,V(2.2f,2.0f,1.6f)); un(o,sph(V(q.x,q.y,q.z+.20f),.13f),GOLD,mul(cGOLD,1.2f)); }
-// a trader's wagon: bowed roof, a striped awning over the lit hatch, and two large wheels
-ICON(caravan){ v3 q=ry(p,.38f); float X=fabsf(q.x); un(o,rb(V(q.x,q.y+.02f,q.z),.74f,.40f,.40f,.03f),PLAIN,V(.045f,.26f,.17f)); un(o,rb(V(q.x,q.y+.42f,q.z),.80f,.055f,.46f,.02f),GOLD,cGOLD); un(o,rb(V(X-.74f,q.y+.02f,fabsf(q.z)-.40f),.045f,.42f,.045f,.02f),GOLD,cGOLD);
-  float r=hypotf(q.z,q.y-.12f)-.62f; un(o,mx(mx(fabsf(r)-.06f,X-.90f),.42f-q.y)*.9f,PLAIN,V(.62f,.10f,.045f)); un(o,mx(mx(fabsf(r)-.085f,fabsf(X-.88f)-.045f),.40f-q.y)*.9f,GOLD,mul(cGOLD,1.15f)); un(o,mx(mx(r,X-.72f),.38f-q.y),PLAIN,V(.04f,.22f,.15f));
-  un(o,rb(V(q.x,q.y-.06f,q.z+.42f),.46f,.22f,.03f,.02f),GLOW,V(2.0f,1.05f,.25f)); for(int i=0;i<3;i++) un(o,sph(V(q.x-(i-1)*.27f,q.y+.06f,q.z+.50f),.095f),GLOW,i==0?V(.10f,.95f,.75f):i==1?V(1.5f,.12f,.14f):V(.55f,.20f,1.6f)); un(o,rb(V(q.x,q.y+.19f,q.z+.52f),.56f,.035f,.12f,.02f),WOOD,mul(cWOOD,1.9f));
-  v3 a=rx(V(q.x,q.y-.32f,q.z+.60f),-.55f); un(o,rb(a,.60f,.028f,.24f,.015f),CLOTH,((int)floorf(q.x/.20f+20.5f)&1)?V(.80f,.70f,.50f):V(.66f,.04f,.03f));
-  for(int s=-1;s<2;s+=2){ v3 h=V(q.x-s*.50f,q.y+.58f,q.z+.52f); un(o,ring(h,.31f,.055f),PLAIN,V(.58f,.05f,.035f)); un(o,sph(h,.085f),GOLD,mul(cGOLD,1.2f)); float g=hypotf(h.x,h.y),b=atan2f(h.y,h.x); un(o,mx((fabsf(fr(b/6.2832f*6)-.5f)*-1+.5f)*6.2832f/6*g-.030f,mx(g-.29f,fabsf(h.z)-.025f))*.7f,WOOD,mul(cWOOD,2.4f)); }
-  v3 l=V(q.x+.86f,q.y-.14f,q.z+.46f); un(o,rb(l,.055f,.085f,.055f,.02f),GLOW,V(2.4f,1.5f,.5f)); un(o,cone(V(l.x,l.y-.14f,l.z),.10f,.02f,.05f),GOLD,cGOLD); }
+// a trader's cart: a painted box on wheels, a lit hatch, and a striped canopy over it. Few parts, all of them joined
+static const v3 cCREAM={.86f,.72f,.48f},cPAINT={.06f,.42f,.27f},cCLOTHR={.62f,.045f,.035f};
+static void cartwheel(v3 p,hit*o,float R){ float r=hypotf(p.x,p.y),a=atan2f(p.y,p.x)+.26f,k=6.2832f/6; float side=(fr(a/k)-.5f)*k*r; v3 wd=V(.46f,.20f,.065f);
+  un(o,mx(fabsf(r-R*.84f)-R*.105f,fabsf(p.z)-.045f)-.012f,PLAIN,wd); un(o,mx(fabsf(r-R*.985f)-.012f,fabsf(p.z)-.052f)-.006f,PLAIN,V(.055f,.045f,.045f));
+  un(o,mx(mx(fabsf(side)-.024f,fabsf(p.z)-.026f),r-R*.80f)*.8f,PLAIN,mul(wd,1.25f)); un(o,sph(V(p.x,p.y,p.z*.8f),R*.22f),GOLD,cGOLD); }
+ICON(caravan){ v3 q=ry(P_(0,.02f,0),.42f); float X=fabsf(q.x),Z=fabsf(q.z);
+  // the box: boards, with a rail above and below, and posts at its corners
+  float seam=fabsf(fr(q.x/.155f+.5f)-.5f); un(o,rb(V(q.x,q.y+.10f,q.z),.60f,.31f,.36f,.02f)+.010f*sst(.44f,.49f,seam),PLAIN,seam>.455f?mul(cPAINT,.35f):cPAINT);
+  un(o,rb(V(q.x,q.y+.40f,q.z),.66f,.050f,.42f,.015f),GOLD,mul(cGOLD,.85f)); un(o,rb(V(X-.595f,q.y+.10f,Z-.355f),.045f,.31f,.045f,.015f),GOLD,mul(cGOLD,.85f));
+  // the hatch: a frame, light behind it, and a shelf to lean on
+  v3 h=V(q.x,q.y+.105f,q.z+.38f); un(o,rb(h,.36f,.165f,.035f,.015f),WOOD,mul(cWOOD,1.5f)); un(o,rb(V(h.x,h.y,h.z+.022f),.30f,.115f,.030f,.01f),GLOW,V(1.9f,1.05f,.28f)); un(o,rb(V(h.x,h.y,h.z+.045f),.022f,.12f,.020f,.005f),WOOD,mul(cWOOD,1.5f)); un(o,rb(V(h.x,h.y+.165f,h.z+.080f),.38f,.026f,.095f,.012f),WOOD,mul(cWOOD,2.1f));
+  // the canopy: bowed, closed at both ends, with a scalloped edge. Seven stripes, so that it is red on both sides
+  float yy=(q.y-.20f)*1.02f,e=hypotf(q.z,yy)-.505f,ww=.215f,sx=q.x/ww+.5f; int red=!((int)floorf(sx+20)&1); v3 c=red?cCLOTHR:cCREAM;
+  un(o,mx(mx(fabsf(e)-.035f,X-.752f),-yy)*.9f,CLOTH,c); un(o,mx(mx(e,X-.66f),-yy)*.9f,PLAIN,mul(cCREAM,.8f));
+  float drop=.075f+.075f*sqrtf(mx(0,1-4*(fr(sx)-.5f)*(fr(sx)-.5f))); un(o,mx(mx(fabsf(Z-.505f)-.035f,X-.752f),mx(yy-.005f,-yy-drop))*.7f,CLOTH,c);
+  // what it rolls on
+  un(o,rb(V(q.x,q.y+.51f,q.z),.50f,.055f,.26f,.01f),WOOD,mul(cWOOD,.8f));
+  for(int s=-1;s<2;s+=2){ v3 a=V(q.x-s*.42f,q.y+.575f,q.z); un(o,mx(hypotf(a.x,a.y)-.04f,fabsf(a.z)-.46f),WOOD,mul(cWOOD,.8f)); cartwheel(V(a.x,a.y,Z-.475f),o,.285f); } }

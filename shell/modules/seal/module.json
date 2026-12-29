@@ -1,0 +1,7 @@
+{
+  "name": "The seal",
+  "icon": "shield",
+  "kind": "service",
+  "order": 3,
+  "hint": "Asks for your password when a program wants to change the system"
+}
