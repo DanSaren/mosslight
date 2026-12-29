@@ -8,7 +8,7 @@ built-in one with the same id. After adding something: *Settings > Modules > Loo
     styles/<id>/style.json      how things are drawn       worlds/<id>/world.json    a place
     modules/<id>/module.json    a feature                  companions/<id>.json      somebody who lives there
     terminal/spells/<name>      a word for the terminal    terminal/prompts/<id>.sh  a prompt
-    terminal/art/...            drawings made of letters
+    terminal/art/...            drawings made of letters   terminal/rc.d/<name>.sh   read by every new terminal
     shell/icons/<set>/x.png     an icon called "x"
 
 New styles, worlds and companions show up at once; a new module makes the desktop start afresh by itself.
@@ -79,6 +79,21 @@ Two rules keep everything consistent and fast: **never ask which style is on** (
 
 Two traps: a property may not be called `left`, `top`, `x`, `z` or another name every item has already ("Cannot override
 FINAL property"), and lists or maps in `Config.s` and `Journal.d` have to be replaced as a whole to be noticed.
+
+## An add-on: a module with a repository of its own
+A module that grows large, or changes more often than the desktop, can live by itself, as the
+[Caravan](https://github.com/DanSaren/mosslight-caravan) does. The repository is the folder of the module, with `module.json` at its top.
+
+    mosslight-addon get dice https://github.com/somebody/mosslight-dice     # into addons/dice
+    mosslight-addon                                                         # which there are; "update", "check", "drop ID"
+
+`mosslight-update` brings the newest release of each (a tag like `v1.2.0`, or the newest commit if there are none). Besides the module, it may have:
+
+- `VERSION`, shown in Properties, and `"needs": "1.6.0"` in `module.json`, the oldest Mosslight it runs on. Where that is not there yet, the add-on stays as it was.
+- `install.sh`, for what has to be done outside the folder. It runs after every update, so it should do nothing when nothing changed, and undo it all with `--remove`.
+
+While you work on one, link it: `ln -s ~/my-addon ~/mosslight/addons/my-addon`. Linked ones are never touched. Those that come with every
+Mosslight are listed in `install/addons.txt`. An add-on may use whatever a module may, listed above; Mosslight knows nothing about any of them.
 
 ## A new companion
 **With pictures of your own:** a folder `~/.config/mosslight/companions/<id>/` with `companion.json` (copy one from

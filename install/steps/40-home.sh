@@ -3,7 +3,7 @@
 xdg-user-dirs-update
 "$ROOT/make-cursors.py" || warn "The cursors could not be drawn."
 mkdir -p ~/.local/bin
-for c in mosslight mosslight-update; do ln -sfn "$ROOT/bin/$c" ~/.local/bin/$c; done
+for c in mosslight mosslight-update mosslight-addon; do ln -sfn "$ROOT/bin/$c" ~/.local/bin/$c; done
 # sound settings. Yours stay if you changed them
 sound() {  # FILE FOLDER SERVICE...: a file of audio/ goes to a folder of ~/.config/pipewire, and those services read it
   local to=~/.config/pipewire/$2/$1; [ -e "$to" ] && return

@@ -3,6 +3,7 @@
 Drop a folder (or file) in one of these places and it exists; nothing has to be registered:
     shell/styles/<id>/style.json     shell/worlds/<id>/world.json     shell/modules/<id>/module.json     shell/companions/<id>.json
     terminal/prompts/<id>.sh
+    addons/<id>/module.json    (modules from a repository of their own, see bin/mosslight-addon)
     ~/.config/mosslight/{styles,worlds,modules,companions,terminal/prompts}/...   (yours; they win over a built-in with the same id)
 Prints problems it found. Broken entries are skipped and shown in Settings > Modules."""
 import glob, json, os, re, sys
@@ -19,10 +20,10 @@ def load(path, need):
             if not isinstance(d.get(k), t): raise ValueError(f'"{k}" is missing')
         return d
     except (OSError, ValueError) as e: problems.append({'path': path, 'why': str(e)})
-def scan(sub, pattern, need, check=lambda d, p: None):
+def scan(sub, pattern, need, check=lambda d, p: None, more=()):
     out = {}
-    for base, mine in ((ROOT + '/shell', False), (HOME + '/.config/mosslight', True)):
-        for p in sorted(glob.glob(f'{base}/{sub}/{pattern}')):
+    for where, mine in ((f'{ROOT}/shell/{sub}', False), *((m, False) for m in more), (f'{HOME}/.config/mosslight/{sub}', True)):
+        for p in sorted(glob.glob(f'{where}/{pattern}')):
             d = load(p, need)
             if d is None: continue
             i = os.path.splitext(os.path.basename(p))[0] if pattern == '*.json' else os.path.basename(os.path.dirname(p))
@@ -33,6 +34,10 @@ def scan(sub, pattern, need, check=lambda d, p: None):
 def module_ok(d, p):
     d.setdefault('main', 'Main.qml')
     if d['kind'] not in KINDS: return f'"kind" must be one of {", ".join(KINDS)}'
+    if '/addons/' in p:
+        d['addon'] = True
+        try: d['version'] = open(os.path.dirname(p) + '/VERSION').read().strip()
+        except OSError: pass
     if d.get('main') and not os.path.exists(os.path.join(os.path.dirname(p), d['main'])): return d['main'] + ' does not exist'
 def style_ok(d, p):
     pal = d.get('palette')
@@ -40,7 +45,7 @@ def style_ok(d, p):
 def friend_ok(d, p):
     if not os.path.exists(os.path.dirname(p) + '/sheet.png'): return 'sheet.png is missing: 12 pictures in a row, 6 rows'
 idx = {'styles': scan('styles', '*/style.json', {'name': str}, style_ok), 'worlds': [],
-       'modules': scan('modules', '*/module.json', MODULE, module_ok), 'companions': scan('companions', '*.json', {'name': str}) + scan('companions', '*/companion.json', {'name': str}, friend_ok), 'icons': {}, 'problems': problems}
+       'modules': scan('modules', '*/module.json', MODULE, module_ok, [ROOT + '/addons']), 'companions': scan('companions', '*.json', {'name': str}) + scan('companions', '*/companion.json', {'name': str}, friend_ok), 'icons': {}, 'problems': problems}
 # prompts of the terminal: "# name: ..." and the like at the top, then a bash function
 idx['prompts'] = []
 for base, mine in ((ROOT + '/terminal/prompts', False), (HOME + '/.config/mosslight/terminal/prompts', True)):

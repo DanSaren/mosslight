@@ -1,0 +1,63 @@
+#!/bin/bash
+# Add-ons: modules that live in a repository of their own.
+#   mosslight-addon                   which there are, and which version
+#   mosslight-addon update [ID...]    fetches those of install/addons.txt, and the newest version of all that are here
+#   mosslight-addon check             only says what is newer
+#   mosslight-addon get ID ADDRESS    adds somebody else's (it runs as you, so know whose it is)
+#   mosslight-addon drop ID           takes one out
+# One is a folder addons/ID with a module.json. The newest release (a tag like v1.2.0) is taken, or else the newest commit.
+root=$(dirname "$(dirname "$(realpath "$0")")"); addons=$root/addons; list=$root/install/addons.txt
+stop() { echo "$1" >&2; exit 1; }
+known() { sed 's/#.*//' "$list" | awk 'NF == 2'; }                   # "ID ADDRESS" lines
+address() { git -C "$addons/$1" remote get-url origin 2> /dev/null || known | awk -v i="$1" '$1 == i {print $2}'; }
+here() { local d; for d in "$addons"/*/module.json; do [ -e "$d" ] && basename "${d%/module.json}"; done; }
+version() { cat "$addons/$1/VERSION" 2> /dev/null || git -C "$addons/$1" rev-parse --short HEAD 2> /dev/null || echo "?"; }
+# somebody is working on it: a link, a plain folder, or a copy that follows a branch
+own() { [ -L "$addons/$1" ] || { [ -d "$addons/$1" ] && [ ! -e "$addons/$1/.git" ]; } || git -C "$addons/$1" symbolic-ref -q HEAD > /dev/null; }
+key() { sed -n "s/^ *\"$2\": *\"\([^\"]*\)\".*/\1/p" "$1/module.json" | head -1; }
+# newest ADDRESS: "COMMIT NAME" of the newest release, or else of the newest commit
+newest() {
+  local all t; all=$(GIT_TERMINAL_PROMPT=0 timeout 40 git ls-remote "$1" HEAD 'refs/tags/v*' 2> /dev/null) && [ -n "$all" ] || return 1
+  t=$(sed -n 's|.*refs/tags/\(v[0-9.]*\)$|\1|p' <<< "$all" | sort -V | tail -1)
+  if [ -n "$t" ]; then echo "$(awk -v a="refs/tags/$t" '$2 == a {x = $1} $2 == a "^{}" {x = $1; exit} END {print x}' <<< "$all") $t"
+  else echo "$(awk '$2 == "HEAD" {print $1}' <<< "$all") HEAD"; fi
+}
+
+# fetch ID ADDRESS: 0 when it is up to date afterwards. The one that was here stays until the new one is complete
+fetch() {
+  local id=$1 from=$2 commit name new needs; new=$addons/.new-$id
+  if own "$id" 2> /dev/null && [ -e "$addons/$id" ]; then echo "  $id is a copy somebody works on; it is left alone."; return 0; fi
+  read -r commit name <<< "$(newest "$from")"
+  [ -n "$commit" ] || { echo "  $id: $from does not answer." >&2; return 1; }
+  if [ "$(git -C "$addons/$id" rev-parse HEAD 2> /dev/null)" = "$commit" ]; then echo "  $id $(version "$id") is up to date."
+  else
+    mkdir -p "$addons"; rm -rf -- "$new"
+    git -c advice.detachedHead=false clone -q --depth 1 $([ "$name" = HEAD ] || echo "-b $name") "$from" "$new" || { rm -rf -- "$new"; return 1; }
+    git -C "$new" checkout -q --detach
+    [ -e "$new/module.json" ] || { rm -rf -- "$new"; echo "  $id has no module.json, so it is not an add-on." >&2; return 1; }
+    needs=$(key "$new" needs)
+    if [ -n "$needs" ] && [ "$(printf '%s\n' "$needs" "$(cat "$root/VERSION")" | sort -V | tail -1)" != "$(cat "$root/VERSION")" ]; then
+      rm -rf -- "$new"; echo "  The newest $id needs Mosslight $needs. $([ -e "$addons/$id" ] && echo "The one you have stays.")"; return 0; fi
+    rm -rf -- "${addons:?}/$id"; mv "$new" "$addons/$id"; echo "  $id $(version "$id") is here."
+  fi
+  # what it wants done on this computer; it says so itself when there is nothing to do
+  [ ! -x "$addons/$id/install.sh" ] || "$addons/$id/install.sh" || { echo "  $id is not set up completely. Try: $addons/$id/install.sh" >&2; return 1; }
+}
+name_ok() { [[ $1 =~ ^[a-z][a-z0-9-]*$ ]] || stop "Use small letters, digits and dashes for its name."; }
+
+cmd=${1:-list}; [ $# -gt 0 ] && shift; bad=0
+case $cmd in
+  list) for i in $(here); do printf '%-14s %-10s %s\n' "$i" "$(version "$i")" "$(address "$i")"; done ;;
+  check) for i in $( (here; known | cut -d' ' -f1) | sort -u); do
+      own "$i" 2> /dev/null && [ -e "$addons/$i" ] && continue
+      read -r commit name <<< "$(newest "$(address "$i")")"
+      [ -z "$commit" ] || [ "$(git -C "$addons/$i" rev-parse HEAD 2> /dev/null)" = "$commit" ] || echo "Add-on $i: ${name/HEAD/something new} is available."; done ;;
+  update) for i in ${*:-$( (known | cut -d' ' -f1; here) | awk '!s[$0]++')}; do a=$(address "$i"); [ -n "$a" ] || { echo "  There is no add-on called $i." >&2; bad=1; continue; }; fetch "$i" "$a" || bad=1; done
+    "$root/bin/mosslight-index" > /dev/null 2>&1 ;;
+  get) [ $# = 2 ] || stop "mosslight-addon get ID ADDRESS"; name_ok "$1"; [ ! -e "$addons/$1" ] || stop "$1 is here already."; fetch "$1" "$2" || exit 1; "$root/bin/mosslight-index" ;;
+  drop) [ $# = 1 ] || stop "mosslight-addon drop ID"; name_ok "$1"; [ -e "$addons/$1" ] || stop "$1 is not here."
+    if [ -L "$addons/$1" ]; then rm "$addons/$1"; else [ ! -x "$addons/$1/install.sh" ] || "$addons/$1/install.sh" --remove; rm -rf -- "${addons:?}/$1"; fi
+    "$root/bin/mosslight-index"; echo "$1 is gone. mosslight-update brings those of install/addons.txt back." ;;
+  *) sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 1 ;;
+esac
+exit $bad

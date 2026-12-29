@@ -1,0 +1,3 @@
+# Parts of Mosslight that live in a repository of their own and are updated on their own: a name, and where it comes from.
+# install.sh and mosslight-update fetch them into addons/. How to make one: MODULES.md, "An add-on".
+caravan  https://github.com/DanSaren/mosslight-caravan    # good programs and terminal tools, to install with one click

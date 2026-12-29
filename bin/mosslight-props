@@ -96,8 +96,8 @@ def module(i):
         for f in fs: s = os.stat(os.path.join(r, f)); n += 1; b += s.st_size; last = max(last, s.st_mtime)
     try: v = open(ROOT + '/VERSION').read().strip()
     except OSError: v = ''
-    return {'name': m['name'], 'kind': 'Your own module' if m.get('mine') else 'Part of Mosslight', 'icon': m.get('icon') or 'app', 'path': m['dir'], 'tabs': [{'name': 'General', 'groups': [
-        {'rows': rows(('Type', {'app': 'Program', 'overlay': 'Overlay'}.get(m['kind'], m['kind'])), ('About', m.get('hint')), ('Version', '' if m.get('mine') else 'Mosslight ' + v), ('Id', i))},
+    return {'name': m['name'], 'kind': 'Your own module' if m.get('mine') else 'Add-on for Mosslight' if m.get('addon') else 'Part of Mosslight', 'icon': m.get('icon') or 'app', 'path': m['dir'], 'tabs': [{'name': 'General', 'groups': [
+        {'rows': rows(('Type', {'app': 'Program', 'overlay': 'Overlay'}.get(m['kind'], m['kind'])), ('About', m.get('hint')), ('Version', m.get('version', '') if m.get('mine') or m.get('addon') else 'Mosslight ' + v), ('Id', i))},
         {'rows': rows(('Folder', m['dir']), ('Size', f'{size(b)}, {n} file{"" if n == 1 else "s"}'), ('Changed', when(last)), ('Starts', ' '.join(m['run']) if m.get('run') else ''))}]}]}
 
 # ---- files and folders

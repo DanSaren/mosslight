@@ -1,5 +1,7 @@
 # built on each computer by install.sh
 /native/
+# fetched by bin/mosslight-addon
+/addons/
 __pycache__/
 *.new
 *.swp

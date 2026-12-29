@@ -56,6 +56,9 @@ if [ "$ML_PROMPT" = 1 ]; then
 fi
 PROMPT_COMMAND=__ml_prompt
 
+# ---- small files for every terminal: aliases of yours, or tools that want a line here
+for __ml_f in "$__ml_own"/rc.d/*.sh; do [ -r "$__ml_f" ] && . "$__ml_f"; done; unset __ml_f
+
 # ---- what a new terminal opens with
 __ml_picture() {
   local a=$ML_PLACE h ph f cw=9 r w b=0

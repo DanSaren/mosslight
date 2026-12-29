@@ -21,6 +21,11 @@ A storybook RPG desktop for Arch Linux, with a login screen to match.
 | ![The style workshop, with sliders for every colour](docs/workshop.jpg) | ![Widgets and companions in Glowcap Hollow](docs/widgets.jpg) |
 | *The style workshop, in Cogspire* | *Widgets and companions in Glowcap Hollow* |
 
+## The Caravan
+![A trader's wagon at dusk, and programs to install below it](docs/caravan.jpg)
+
+A trader's wagon with good programs and terminal tools. Every ware says why it is there and what to know before you take it. One click installs, one opens, two remove, and everything comes from Arch's own signed repositories. It lives in [a repository of its own](https://github.com/DanSaren/mosslight-caravan), and gets newer without the desktop having to.
+
 ## The terminal
 | | |
 |---|---|
@@ -56,7 +61,7 @@ Rather look first? This does the same:
 
 **On a brand-new Arch:** in `archinstall`, choose the *Minimal* profile, add a user with sudo, and choose *NetworkManager* for the network. Restart, log in as that user, and run the line above. Nothing else has to be prepared.
 
-Applications such as a web browser are not included; install the ones you like with `pacman`, and they appear in the start menu. *Uninstall* in their menu removes them again.
+Applications such as a web browser are not included. The **Caravan** in the start menu has the good ones, each with one click; whatever you install with `pacman` appears in the start menu as well.
 
 `install.sh --help` shows the options: `--yes` asks nothing, `--no-login` keeps your login screen, and a step's name runs only that step.
 
@@ -64,7 +69,7 @@ Applications such as a web browser are not included; install the ones you like w
 
     mosslight-update
 
-That gets the newest release and rebuilds only what changed. It never touches your settings or anything in `~/.config/mosslight`. `mosslight-update --check` only looks, `mosslight-update v1.0.0` goes to exactly that version. A copy you cloned yourself follows its branch instead of the releases.
+That gets the newest release and rebuilds only what changed. It never touches your settings or anything in `~/.config/mosslight`. It brings [add-ons](MODULES.md) such as the Caravan up to date as well. `mosslight-update --check` only looks, `mosslight-update v1.0.0` goes to exactly that version. A copy you cloned yourself follows its branch instead of the releases.
 
 **Taking your desktop along** to another computer: copy `~/.config/mosslight/settings.json`, any `styles`, `worlds`, `modules`, `companions` and `music` folders beside it, and `~/.local/share/mosslight/journal.json` (quests, levels and notes). A single style travels as one file: *Style workshop > Pack it*.
 
