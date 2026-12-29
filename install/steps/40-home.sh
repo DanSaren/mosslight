@@ -2,11 +2,15 @@
 . "$ROOT/install/lib.sh"
 xdg-user-dirs-update
 "$ROOT/make-cursors.py" || warn "The cursors could not be drawn."
-mkdir -p ~/.local/bin ~/.config/pipewire/pipewire.conf.d
+mkdir -p ~/.local/bin
 for c in mosslight mosslight-update; do ln -sfn "$ROOT/bin/$c" ~/.local/bin/$c; done
-# steady sound: larger blocks. Yours stays if you changed it
-conf=~/.config/pipewire/pipewire.conf.d/50-mosslight.conf
-[ -e "$conf" ] || { cp "$ROOT/audio/50-mosslight.conf" "$conf"; systemctl --user try-restart pipewire wireplumber 2> /dev/null; }
+# sound settings. Yours stay if you changed them
+sound() {  # FILE FOLDER SERVICE...: a file of audio/ goes to a folder of ~/.config/pipewire, and those services read it
+  local to=~/.config/pipewire/$2/$1; [ -e "$to" ] && return
+  mkdir -p "${to%/*}" && cp "$ROOT/audio/$1" "$to" && shift 2 && systemctl --user try-restart "$@" 2> /dev/null
+}
+sound 50-mosslight.conf pipewire.conf.d pipewire wireplumber
+case "$(systemd-detect-virt)" in oracle|vmware) sound 60-web-apps.conf pipewire-pulse.conf.d pipewire-pulse ;; esac
 
 p=$(login_profile)
 if [ "$AUTOSTART" = yes ]; then

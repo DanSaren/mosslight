@@ -10,6 +10,7 @@ p=$(login_profile); [ -e "$p" ] && sed -i '/^# mosslight session/,+1d' "$p"
 for c in mosslight mosslight-update; do [ "$(readlink ~/.local/bin/$c)" = "$ROOT/bin/$c" ] && rm ~/.local/bin/$c; done
 rm -rf ~/.local/share/icons/Mosslight{,Soft,Forged} ~/.local/share/icons/hicolor/scalable/apps/org.quickshell.svg ~/.local/share/themes/Mosslight ~/.cache/mosslight
 cmp -s "$ROOT/audio/50-mosslight.conf" ~/.config/pipewire/pipewire.conf.d/50-mosslight.conf && rm ~/.config/pipewire/pipewire.conf.d/50-mosslight.conf
+cmp -s "$ROOT/audio/60-web-apps.conf" ~/.config/pipewire/pipewire-pulse.conf.d/60-web-apps.conf && rm ~/.config/pipewire/pipewire-pulse.conf.d/60-web-apps.conf
 if [ "$1" = --settings-too ]; then rm -rf ~/.config/mosslight ~/.local/share/mosslight ~/.local/state/mosslight; say "Settings and quests are gone too."
 else say "Your settings and quests are still in ~/.config/mosslight and ~/.local/share/mosslight."; fi
 rm -f "$TROUBLE"

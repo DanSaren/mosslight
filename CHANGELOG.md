@@ -19,6 +19,8 @@ Newest first. The part of a version becomes its page under Releases.
 - Drawings survive a resize: they are cut off when the window becomes narrower, and whole again when there is room.
 - A new terminal opens as large as the last one was.
 
+**Sound in VirtualBox and VMware**: apps built on WebKitGTK, such as Tauri apps, fell silent after the first blip. They now play on, about half a second late.
+
 **For those who build on it**: a world is one folder with all that belongs to it, and says with `tags` what kind of place it is. Nothing else knows worlds by name. A `worlds/<id>.json` of your own keeps working. See MODULES.md.
 
 ## 1.4.0
